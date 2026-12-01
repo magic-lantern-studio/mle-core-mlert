@@ -67,6 +67,9 @@ class MLE_RUNTIME_API MlePtrArray
     int m_allocSize;	// number of elements allocated ( must be >= n )
 	void **m_array;		// pointer to elements
 
+    // Where an index that is not in the array leads (see operator []).
+    void *& badIndex(void);
+
   // Declare member functions.
 
   public:
@@ -94,8 +97,13 @@ class MLE_RUNTIME_API MlePtrArray
     /**
      * @brief The array operator allows use of the natural syntax to
      * access array elements.
+     *
+     * An index that is not in the array (less than 0, or not less than
+     * the size) does not touch the array: the result is a NULL that is not
+     * in the array, and a value that is assigned to it is lost.
      */
-    void *& operator[](int index) { return m_array[index]; }
+    void *& operator[](int index)
+    { return ((unsigned int)index < (unsigned int)m_n) ? m_array[index] : badIndex(); }
 
    	/**
 	 * Override operator new.
@@ -152,7 +160,7 @@ template<class T> class MleTPtrArray : public MlePtrArray
     MleTPtrArray<T>(int initSize) : MlePtrArray(initSize) {}
     
     //////////
-    T& operator[](int index) { return *(T *)&m_array[index]; }
+    T& operator[](int index) { return *(T *)&MlePtrArray::operator[](index); }
 
     //////////
     void add(T ptr) { MlePtrArray::add(ptr); }

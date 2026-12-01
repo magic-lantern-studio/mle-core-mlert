@@ -89,6 +89,17 @@ MlePtrArray::add(void *ptr)
 }
 
 
+// An index that is not in the array leads here. Each time, the slot is
+// set to NULL, so that a value that was assigned to it before is not read.
+void *&
+MlePtrArray::badIndex(void)
+{
+    static void *s_none = NULL;
+    s_none = NULL;
+    return s_none;
+}
+
+
 // This function removes an element from the array.
 void
 MlePtrArray::remove(void *ptr)

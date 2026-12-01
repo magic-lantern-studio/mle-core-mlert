@@ -121,10 +121,14 @@ template <class ITEM> class MlePtrContainer : public MleTPtrArray<ITEM>
      * that the dictionary lookup in find() continues to work after a pointer
      * is dropped from the initial list.
      *
-     * @param index The element to clear.
+     * @param index The element to clear. An index that is not in the
+     * array changes nothing.
      */
     void clear( const int index )
-    { MlePtrArray::m_array[index] = NULL; }
+    {
+        if ( index >= 0 && index < MlePtrArray::m_n )
+            MlePtrArray::m_array[index] = NULL;
+    }
 
 
     /**
@@ -230,7 +234,8 @@ template <class ITEM> class MlePtrContainer : public MleTPtrArray<ITEM>
      * @brief Find the element in the container.
      *
      * At runtime the MlePPGroup_* macro converts to int for us
-     * so we can lookup the element easily.
+     * so we can lookup the element easily. An id that is not in the
+     * container gives NULL.
      */
     ITEM find( const int id )
     { return (*this)[id]; }

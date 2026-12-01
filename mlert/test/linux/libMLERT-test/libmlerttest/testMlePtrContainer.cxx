@@ -101,6 +101,42 @@ TEST(MlePtrContainerTest, ClearByIndexLeavesANullAndTheSize)
     EXPECT_EQ(&g_items[2], container[2]);
 }
 
+static void clearIndexesThatAreNotThere(void)
+{
+    int values[3];
+    {
+        TestContainer container;
+        container.add(&values[0]);
+        container.add(&values[1]);
+        container.clear(-1);
+        container.clear(-100000);
+        container.clear(2);
+        container.clear(1000000);
+        if (container.getSize() != 2 || container[0] != &values[0] || container[1] != &values[1])
+            _exit(1);
+    }
+}
+
+// Clear with an index that is not in the container does not write outside it.
+TEST(MlePtrContainerTest, ClearOfAnIndexThatIsNotThereChangesNothing)
+{
+    ChildResult r = runInChild(clearIndexesThatAreNotThere);
+    EXPECT_TRUE(r.exited) << "signal " << r.signal;
+    EXPECT_EQ(0, r.code);
+}
+
+TEST(MlePtrContainerTest, ClearOfTheFirstAndTheLastIndex)
+{
+    TestContainer container;
+    container.add(&g_items[0]);
+    container.add(&g_items[1]);
+    container.clear(0);
+    container.clear(1);
+    EXPECT_EQ(2, container.getSize());
+    EXPECT_TRUE(container[0] == NULL);
+    EXPECT_TRUE(container[1] == NULL);
+}
+
 TEST(MlePtrContainerTest, ClearByPointerLeavesANullAndTheSize)
 {
     TestContainer container;
@@ -141,6 +177,20 @@ TEST(MlePtrContainerTest, FindByNameUsesTheDictionary)
     EXPECT_EQ(&g_items[1], container.find("second"));
 }
 
+// A name in the dictionary whose item is not in the container any more (a
+// Group that was removed) does not lead outside the container.
+TEST(MlePtrContainerTest, FindByANameWhoseItemWasRemovedGivesNull)
+{
+    TestContainer container;
+    container.add(&g_items[0]);
+    container.add(&g_items[1]);
+    container.m_dictionary.set("second", (void *)(size_t)2);
+    container.remove(&g_items[1]);
+    EXPECT_TRUE(container.find("second") == NULL);
+    container.m_dictionary.set("far", (void *)(size_t)100000);
+    EXPECT_TRUE(container.find("far") == NULL);
+}
+
 TEST(MlePtrContainerTest, FindByANameThatIsNotThereGivesNull)
 {
     TestContainer container;
@@ -159,6 +209,18 @@ TEST(MlePtrContainerTest, FindByIdIsTheIndex)
     container.add(&g_items[1]);
     EXPECT_EQ(&g_items[0], container.find(0));
     EXPECT_EQ(&g_items[1], container.find(1));
+}
+
+TEST(MlePtrContainerTest, FindByAnIdThatIsNotThereIsNull)
+{
+    TestContainer container;
+    container.add(&g_items[0]);
+    container.add(&g_items[1]);
+    container.remove(&g_items[1]);
+    EXPECT_TRUE(container.find(1) == NULL);
+    EXPECT_TRUE(container.find(-1) == NULL);
+    EXPECT_TRUE(container.find(100000) == NULL);
+    EXPECT_EQ(&g_items[0], container.find(0));
 }
 
 #endif /* MLE_DIGITAL_WORKPRINT */

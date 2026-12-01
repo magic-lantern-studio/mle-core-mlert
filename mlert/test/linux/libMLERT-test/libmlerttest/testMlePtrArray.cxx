@@ -186,3 +186,64 @@ TEST(MlePtrArrayTest, AnArrayOfSizeZeroCanGrow)
     EXPECT_TRUE(r.exited) << "signal " << r.signal;
     EXPECT_EQ(0, r.code);
 }
+
+/*** Indexes that are not in the array ***/
+
+// A slot after the last element still holds the pointer that was there before
+// a remove, so a read past the end that is not checked finds it.
+TEST(MlePtrArrayTest, AnIndexPastTheEndGivesNull)
+{
+    MlePtrArray array(8);
+    array.add(item(0));
+    array.add(item(1));
+    array.add(item(2));
+    array.remove(item(0));
+    ASSERT_EQ(2, array.getSize());
+    EXPECT_TRUE(array[2] == NULL);
+    EXPECT_TRUE(array[7] == NULL);
+    EXPECT_TRUE(array[1000000] == NULL);
+}
+
+TEST(MlePtrArrayTest, ANegativeIndexGivesNull)
+{
+    MlePtrArray array(4);
+    array.add(item(0));
+    EXPECT_TRUE(array[-1] == NULL);
+    EXPECT_TRUE(array[-1000000] == NULL);
+}
+
+TEST(MlePtrArrayTest, AnEmptyArrayHasNoIndex)
+{
+    MlePtrArray array(4);
+    EXPECT_TRUE(array[0] == NULL);
+}
+
+TEST(MlePtrArrayTest, AValueAssignedToAnIndexThatIsNotThereIsLost)
+{
+    MlePtrArray array(8);
+    array.add(item(0));
+    array.add(item(1));
+    array.add(item(2));
+    array.remove(item(2));
+    array[2] = item(9);
+    array[-1] = item(9);
+    array[500000] = item(9);
+    ASSERT_EQ(2, array.getSize());
+    EXPECT_EQ(item(0), array[0]);
+    EXPECT_EQ(item(1), array[1]);
+    // It is not read back, from there or from another index that is not there.
+    EXPECT_TRUE(array[2] == NULL);
+    EXPECT_TRUE(array[3] == NULL);
+    // And it does not appear when the array grows.
+    array.add(item(3));
+    EXPECT_EQ(item(3), array[2]);
+}
+
+TEST(MlePtrArrayTest, TheLastIndexAndTheFirstAreInTheArray)
+{
+    MlePtrArray array(4);
+    array.add(item(0));
+    array.add(item(1));
+    EXPECT_EQ(item(0), array[0]);
+    EXPECT_EQ(item(1), array[1]);
+}
