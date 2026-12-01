@@ -154,6 +154,10 @@ MlBoolean MlePQ::remove(int priority,MlePQItem **items,unsigned int *numItems)
 
 MlBoolean MlePQ::replace(MlePQItem &item)
 {
+    // A queue that was never given a size has nothing to replace.
+    if (m_fpqQueue == NULL)
+        return(FALSE);
+
     m_fpqQueue[0] = item;
     downHeap(0);
     if ((item.m_key == m_fpqQueue[0].m_key) && (item.m_data == m_fpqQueue[0].m_data))
@@ -285,12 +289,9 @@ void MlePQ::upHeap(unsigned int k)
 
     curItem = m_fpqQueue[k];
 
-    // Put a sentinel key (miximum priority) in m_fpqQueue[0] to stop the
-    // the loop for the case that priority is greater than all the keys
-    // in the heap.
-    m_fpqQueue[0].m_key = MLE_MAX_QPRIORITY;
-
-    while(m_fpqQueue[k/2].m_key <= curItem.m_key)
+    // Stop at the top of the heap. (A sentinel key in m_fpqQueue[0] cannot
+    // do this: an item with the maximum priority is not stopped by it.)
+    while((k > 1) && (m_fpqQueue[k/2].m_key <= curItem.m_key))
     {
         m_fpqQueue[k] = m_fpqQueue[k/2];
         k = k/2;
@@ -510,6 +511,10 @@ void MlePQ::operator =(MlePQ &queue)
 {
     // declare local variables
     MlePQItem item;
+
+    // assignment to itself would clear the queue before it is copied
+    if (&queue == this)
+        return;
 
     // clear the queue
     if (m_fpqNumItems > 0)

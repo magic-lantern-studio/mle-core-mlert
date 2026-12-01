@@ -135,7 +135,11 @@ set(MLERT_COMMON_TESTS
   libmlerttest/fixtures.cxx
   libmlerttest/testInfrastructure.cxx
   libmlerttest/testMleScheduler.cxx
-  libmlerttest/testMleEventDispatcher.cxx)
+  libmlerttest/testMleEventDispatcher.cxx
+  libmlerttest/testMlePtrArray.cxx
+  libmlerttest/testMlePtrContainer.cxx
+  libmlerttest/testMlePtrDict.cxx
+  libmlerttest/testMlePq.cxx)
 if (MLERT_FLAVOR STREQUAL "runtime")
   set(MLERT_FLAVOR_DIR libmlerttest/runtime)
   set(MLERT_FLAVOR_TESTS

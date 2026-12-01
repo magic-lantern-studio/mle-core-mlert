@@ -32,6 +32,10 @@
 // COPYRIGHT_END
 
 #include <string.h>
+#include <signal.h>
+#include <unistd.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
 
 #include "fixtures.h"
 
@@ -56,4 +60,35 @@ void DirectorTest::TearDown()
     g_theTitle = NULL;
     g_theActorPhase = g_thePostActorPhase = g_thePreRolePhase = NULL;
     g_theRolePhase = g_theSetPhase = g_theStagePhase = NULL;
+}
+
+
+ChildResult runInChild(void (*fn)(void), unsigned int seconds)
+{
+    ChildResult result = { false, -1, 0 };
+    fflush(stdout);
+    fflush(stderr);
+    pid_t pid = fork();
+    if (pid < 0)
+        return result;
+    if (pid == 0)
+    {
+        // A crash must end at once and not leave a core file.
+        struct rlimit noCore = { 0, 0 };
+        setrlimit(RLIMIT_CORE, &noCore);
+        alarm(seconds);
+        fn();
+        fflush(stdout);
+        _exit(0);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    if (WIFEXITED(status))
+    {
+        result.exited = true;
+        result.code = WEXITSTATUS(status);
+    }
+    else if (WIFSIGNALED(status))
+        result.signal = WTERMSIG(status);
+    return result;
 }

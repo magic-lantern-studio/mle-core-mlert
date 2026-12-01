@@ -80,7 +80,8 @@ MlePtrArray::add(void *ptr)
 {
     if ( m_n == m_allocSize )
     {
-        m_allocSize *= 2;
+        // An array that was made with no elements still has to grow.
+        m_allocSize = (m_allocSize > 0) ? m_allocSize * 2 : 1;
         m_array = (void **)mlRealloc(m_array,m_allocSize*sizeof(void *));
     }
 

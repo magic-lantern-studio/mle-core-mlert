@@ -58,7 +58,8 @@
 MlePtrDictPool::MlePtrDictPool(int p)
 {
 	/* Initialize variables. */
-	m_poolsize = p;
+	/* A pool of no entries cannot be used (the free list needs one). */
+	m_poolsize = (p > 0) ? p : 1;
 	m_link = NULL;
 
 	/* Allocate the initial entries. */
@@ -75,7 +76,8 @@ MlePtrDictPool::~MlePtrDictPool()
 	while ( m_link )
 	{
 		MlePtrDictEntry *next = m_link->m_next;
-		delete m_link;
+		/* A block is an array. */
+		delete [] m_link;
 		m_link = next;
 	}
 }
@@ -155,7 +157,8 @@ MlePtrDict::MlePtrDict(int hashsize,int poolsize)
 {
 	m_pool = new MlePtrDictPool(poolsize);
 
-	m_nbuckets = hashsize;
+	/* The hash function divides by the number of buckets. */
+	m_nbuckets = (hashsize > 0) ? hashsize : 1;
 	m_bucket = new MlePtrDictEntry*[m_nbuckets];
 
 	/* Zero out the bucket. */
@@ -169,7 +172,7 @@ MlePtrDict::MlePtrDict(int hashsize,MlePtrDictPool *p)
 {
 	m_pool = p;
 
-	m_nbuckets = hashsize;
+	m_nbuckets = (hashsize > 0) ? hashsize : 1;
 	m_bucket = new MlePtrDictEntry*[m_nbuckets];
 
 	/* Zero out the bucket. */

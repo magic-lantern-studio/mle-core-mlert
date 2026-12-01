@@ -34,6 +34,11 @@
 #ifndef __MLERT_FIXTURES_H_
 #define __MLERT_FIXTURES_H_
 
+// Include system header files.
+#include <signal.h>
+#include <unistd.h>
+#include <string>
+
 // Include Google Test header files.
 #include "gtest/gtest.h"
 
@@ -55,5 +60,22 @@ class DirectorTest : public ::testing::Test
 
     MleDirector *m_director;
 };
+
+/**
+ * How a child process ended.
+ */
+struct ChildResult
+{
+    bool exited;     // ended by itself, with status "code"
+    int code;
+    int signal;      // killed by this signal (SIGALRM when it did not end in time)
+};
+
+/**
+ * Runs a function in a forked child process, with core dumps off and a time
+ * limit, so that a test can check that code does not crash or loop for ever.
+ * The function ends the child normally when it returns.
+ */
+ChildResult runInChild(void (*fn)(void), unsigned int seconds = 5);
 
 #endif /* __MLERT_FIXTURES_H_ */
