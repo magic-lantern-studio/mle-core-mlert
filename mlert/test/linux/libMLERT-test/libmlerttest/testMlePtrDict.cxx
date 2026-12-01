@@ -38,6 +38,8 @@
 // (it used size_t without declaring it).
 #include "mle/MlePtrDict.h"
 
+#include <malloc.h>
+
 #include "fixtures.h"
 
 static int g_keys[600];
@@ -200,6 +202,53 @@ TEST(MlePtrDictTest, ADeletedDictionaryReturnsItsEntriesToThePool)
     std::string out = testing::internal::GetCapturedStdout();
     EXPECT_EQ(std::string::npos, out.find("expanding"));
     delete pool;
+}
+
+// Bytes that are allocated now, to see that memory is given back. (Under a
+// sanitizer, which replaces malloc, mallinfo2 gives nothing and the two
+// numbers are equal; a sanitizer reports a leak itself.)
+static size_t bytesInUse()
+{
+    return mallinfo2().uordblks;
+}
+
+static void makeAndDeleteDictionaries(int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        MlePtrDict *dict = new MlePtrDict(8, 4);
+        // More entries than the pool has, so that it has two blocks.
+        for (int k = 0; k < 6; k++)
+            dict->set(key(k), value(k));
+        delete dict;
+    }
+}
+
+// The pool and the buckets that a dictionary makes are given back when it is
+// deleted.
+TEST(MlePtrDictTest, ADictionaryGivesBackWhatItMade)
+{
+    testing::internal::CaptureStdout();
+    makeAndDeleteDictionaries(1);    // the first use may allocate for itself
+    size_t before = bytesInUse();
+    makeAndDeleteDictionaries(500);
+    size_t after = bytesInUse();
+    testing::internal::GetCapturedStdout();
+    EXPECT_EQ(before, after);
+}
+
+// A pool that the dictionary made can be shared by dictionaries that are
+// deleted before it.
+TEST(MlePtrDictTest, APoolThatTheDictionaryMadeCanBeShared)
+{
+    MlePtrDict *owner = new MlePtrDict(4, 8);
+    MlePtrDict *second = new MlePtrDict(4, owner->getPool());
+    owner->set(key(0), value(0));
+    second->set(key(0), value(1));
+    EXPECT_EQ(value(0), owner->find(key(0)));
+    EXPECT_EQ(value(1), second->find(key(0)));
+    delete second;
+    delete owner;
 }
 
 // The hash function and the match function are virtual, for keys that are

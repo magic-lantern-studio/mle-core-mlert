@@ -139,7 +139,10 @@ class MLE_RUNTIME_API MlePtrDict
     //   The constructors differ in how they set their allocation
     //   pool.  The pool can be created in the constructor by
     //   passing in the initial size, or an existing pool can
-    //   be used.
+    //   be used.  A pool that the constructor creates belongs to the
+    //   dictionary and is deleted with it; a pool that is passed in
+    //   belongs to the caller, who must delete it after the dictionaries
+    //   that use it.
     MlePtrDict(int hashsize,int poolsize);
 
     MlePtrDict(int hashsize,MlePtrDictPool *pool);
@@ -167,7 +170,8 @@ class MLE_RUNTIME_API MlePtrDict
     //   getPool() returns a pointer to the pool this dictionary
     //   uses for allocation.  This may be used to create
     //   another dictionary that will share the same allocation
-    //   pool
+    //   pool.  If this dictionary made the pool, the dictionaries that
+    //   share it must be deleted before this one.
     MlePtrDictPool *getPool(void) const;
     
 	/**
@@ -205,6 +209,9 @@ class MLE_RUNTIME_API MlePtrDict
 
 	/** A pointer to the allocation pool. */
 	MlePtrDictPool *m_pool;
+
+	/** True when the dictionary made the pool, and so deletes it. */
+	bool m_ownsPool;
 };
 
 #endif /* __MLE_PTRDICT_H_ */

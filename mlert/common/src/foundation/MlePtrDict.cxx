@@ -156,6 +156,7 @@ MlePtrDictPool::operator delete(void *p)
 MlePtrDict::MlePtrDict(int hashsize,int poolsize)
 {
 	m_pool = new MlePtrDictPool(poolsize);
+	m_ownsPool = true;
 
 	/* The hash function divides by the number of buckets. */
 	m_nbuckets = (hashsize > 0) ? hashsize : 1;
@@ -171,6 +172,7 @@ MlePtrDict::MlePtrDict(int hashsize,int poolsize)
 MlePtrDict::MlePtrDict(int hashsize,MlePtrDictPool *p)
 {
 	m_pool = p;
+	m_ownsPool = false;
 
 	m_nbuckets = (hashsize > 0) ? hashsize : 1;
 	m_bucket = new MlePtrDictEntry*[m_nbuckets];
@@ -201,6 +203,10 @@ MlePtrDict::~MlePtrDict()
 
 	/* The array of buckets was made in the constructor. */
 	delete [] m_bucket;
+
+	/* So was a pool that the dictionary made for itself. */
+	if ( m_ownsPool )
+		delete m_pool;
 }
 
 /*
