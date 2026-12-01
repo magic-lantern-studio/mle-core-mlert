@@ -164,6 +164,9 @@ class MLE_RUNTIME_API MleNotifier
 
 	/** A pointer to the allocation pool. */
 	MleNotifierPool *m_pool;
+
+	/** True when the notifier made the pool, and so deletes it. */
+	bool m_ownsPool;
 };
 
 #endif /* __MLE_NOTIFIER_H_ */

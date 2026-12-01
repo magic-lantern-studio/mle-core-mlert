@@ -78,4 +78,20 @@ struct ChildResult
  */
 ChildResult runInChild(void (*fn)(void), unsigned int seconds = 5);
 
+/**
+ * The bytes of the heap that are allocated now, to see that memory that was
+ * made is given back. Chunks that were freed are kept by malloc for reuse and
+ * may count as allocated, so the number moves by a few kilobytes without a
+ * leak: a test makes enough of what it checks that a leak is far more than
+ * kHeapNoise. A sanitizer replaces malloc and the number does not change, so
+ * there the check passes and the sanitizer reports a leak itself.
+ */
+size_t heapBytesInUse();
+
+/** The growth of the heap since heapBytesInUse() was read as "before". */
+long heapGrowthSince(size_t before);
+
+/** A growth of the heap that is not a leak (see heapBytesInUse). */
+const long kHeapNoise = 16384;
+
 #endif /* __MLERT_FIXTURES_H_ */

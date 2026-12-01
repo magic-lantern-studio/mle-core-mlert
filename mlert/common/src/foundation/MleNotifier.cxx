@@ -55,7 +55,8 @@
 MleNotifierPool::MleNotifierPool(int p)
 {
 	// Initialize variables.
-	m_poolsize = p;
+	// A pool has an entry at least.
+	m_poolsize = (p > 0) ? p : 1;
 	m_link = NULL;
 
 	// Allocate the initial entries.
@@ -72,7 +73,7 @@ MleNotifierPool::~MleNotifierPool()
 	while ( m_link )
 	{
 		MleNotifierEntry *next = m_link->m_next;
-		delete m_link;
+		delete [] m_link;
 		m_link = next;
 	}
 }
@@ -147,6 +148,7 @@ MleNotifierPool::operator delete(void *p)
 MleNotifier::MleNotifier(int hashsize,int poolsize)
 {
 	m_pool = new MleNotifierPool(poolsize);
+	m_ownsPool = true;
 
 	initialize(hashsize);
 }
@@ -155,6 +157,7 @@ MleNotifier::MleNotifier(int hashsize,int poolsize)
 MleNotifier::MleNotifier(int hashsize,MleNotifierPool *p)
 {
 	m_pool = p;
+	m_ownsPool = false;
 
 	initialize(hashsize);
 }
@@ -178,13 +181,21 @@ MleNotifier::~MleNotifier()
 			m_pool->m_unused = m_bucket[i];
 		}
 	}
+
+	// The array of buckets was made in initialize().
+	delete [] m_bucket;
+
+	// So was a pool that the notifier made for itself.
+	if ( m_ownsPool )
+		delete m_pool;
 }
 
 // This is an initialization function that constructors can share.
 void
 MleNotifier::initialize(int hashsize)
 {
-	m_nbuckets = hashsize;
+	// There is a bucket at least.
+	m_nbuckets = (hashsize > 0) ? hashsize : 1;
 	m_bucket = new MleNotifierEntry*[m_nbuckets];
 
 	// Zero out the bucket.

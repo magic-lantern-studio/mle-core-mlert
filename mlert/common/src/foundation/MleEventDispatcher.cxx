@@ -297,10 +297,11 @@ MlBoolean MleEventDispatcher::enableEventCB(MleEvent event,MleCallbackId id)
     if ((node = _findEventNode(event)) == NULL) {
         return(FALSE);
     } else {
-        // Find callback node.
-        if ((cbNode = (MleEventCBNode *)id) == NULL) {
+        // Find callback node. The id must be one of this event's.
+        if (_findEventCBNode(node,id) == 0) {
             return(FALSE);
         } else {
+            cbNode = (MleEventCBNode *)id;
             MLE_ENABLE_EVENT(cbNode);
         }
     }
@@ -319,10 +320,11 @@ MlBoolean MleEventDispatcher::disableEventCB(MleEvent event,MleCallbackId id)
     if ((node = _findEventNode(event)) == NULL) {
         return(FALSE);
     } else {
-        // find callback node
-        if ((cbNode = (MleEventCBNode *)id) == NULL) {
+        // Find callback node. The id must be one of this event's.
+        if (_findEventCBNode(node,id) == 0) {
             return(FALSE);
         } else {
+            cbNode = (MleEventCBNode *)id;
             MLE_DISABLE_EVENT(cbNode);
         }
     }
@@ -377,6 +379,12 @@ int MleEventDispatcher::dispatchEvent(MleEvent event,void *callData)
                 // Remove the items a priori.
                 processQ.remove(item);
                 cbNode = (MleEventCBNode *)item.m_data;
+                // A callback that ran before this one may have uninstalled
+                // it, or the event. The copy of the queue does not know, and
+                // the node is gone, so look in the live structures.
+                MleEventNode *liveNode = _findEventNode(event);
+                if (liveNode == NULL || _findEventCBNode(liveNode,cbNode) == 0)
+                    continue;
                 if (MLE_EVENT_ENABLED(cbNode)) {
 
                     // Envoke callback.

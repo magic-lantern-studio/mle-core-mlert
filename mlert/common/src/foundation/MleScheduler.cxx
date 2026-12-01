@@ -103,18 +103,20 @@ MleScheduler::MleScheduler(unsigned int phases, unsigned int items)
 
     // Create phase array 
     MLE_ASSERT(phases > 0);
-    m_phaseArray = new MleSchedulerPhase* [phases];
-    m_maxPhases = phases;
+    // The array is made with mlMalloc because insertPhase() grows it with
+    // mlRealloc. There is room for one phase at least.
+    m_maxPhases = (phases > 0) ? phases : 1;
+    m_phaseArray = (MleSchedulerPhase**) mlMalloc(m_maxPhases*sizeof(MleSchedulerPhase*));
     
     // Start all the phases empty
     m_inUsePhases = 0;
-    for(index = 0; index<phases; index++)
+    for(index = 0; index<m_maxPhases; index++)
     {
         m_phaseArray[index] = NULL;
     }
     
-    // set initSize to specified size.
-    m_initSize = items;
+    // set initSize to specified size. There is room for one item at least.
+    m_initSize = (items > 0) ? items : 1;
     m_memLink = NULL;
     makeItemMemory();
     
@@ -128,22 +130,34 @@ MleScheduler::~MleScheduler()
     // Delete the contents of the phase array first, then the
     // array itself
     
-    // Iterate through the phases
-    MleSchedulerIterator iter(this);
-    for (MleSchedulerPhase* phase = iter.firstPhase();
-         phase != NULL;
-         phase = iter.nextPhase())
+    // Each phase is removed from the array as it is deleted, so
+    // the first one is always the next to delete.
+    while (m_inUsePhases > 0)
     {
+        MleSchedulerPhase* phase = m_phaseArray[0];
+        for (MleSchedulerItem* item = phase->m_first;
+             item != NULL;
+             item = item->m_next)
+        {
+#if defined(MLE_DEBUG)
+            if (item->m_name != NULL) {
+                mlFree(item->m_name);
+            }
+#endif
+#ifdef MLE_REHEARSAL
+            MleMonitor::g_deleteNotifier.removeCallback(item->m_tag,(MleNotifierFunc)notify,this);
+#endif /* MLE_REHEARSAL */
+        }
         removePhase(phase);
         delete phase;
     }
 
-    delete[] m_phaseArray;
+    mlFree(m_phaseArray);
 
     while (m_memLink)
     {
       MleSchedulerItem *next = m_memLink->m_next;
-      delete m_memLink;
+      delete [] m_memLink;
       m_memLink = next;
     }
 }
@@ -355,8 +369,12 @@ MleScheduler::go(MleSchedulerPhase *phase)
             }
             m_deleteItem->m_next = m_freeItem;
             m_freeItem = m_deleteItem;
-
-           m_deleteItem = NULL;
+#if defined(MLE_DEBUG)
+            if (m_deleteItem->m_name != NULL) {
+                mlFree(m_deleteItem->m_name);
+            }
+#endif
+            m_deleteItem = NULL;
         }
     }
 }
@@ -444,6 +462,11 @@ MleSchedulerItem* MleScheduler::insertFunc(MleSchedulerPhase *phase,
 // Internal function to perform queue remove
 void MleScheduler::remove(MleSchedulerItem* ctrlBlk)
 {
+#ifdef MLE_REHEARSAL
+    // The deletion monitor is not to call us for this item any more.
+    MleMonitor::g_deleteNotifier.removeCallback(ctrlBlk->m_tag,(MleNotifierFunc)notify,this);
+#endif /* MLE_REHEARSAL */
+
     // Determine if are deleting out from under the go() member function
     if (ctrlBlk != m_iterator)
     {

@@ -139,7 +139,15 @@ set(MLERT_COMMON_TESTS
   libmlerttest/testMlePtrArray.cxx
   libmlerttest/testMlePtrContainer.cxx
   libmlerttest/testMlePtrDict.cxx
-  libmlerttest/testMlePq.cxx)
+  libmlerttest/testMlePq.cxx
+  libmlerttest/testMleSchedulerBehavior.cxx
+  libmlerttest/testEventDispatcherBehavior.cxx
+  libmlerttest/testNotifier.cxx
+  libmlerttest/testMonitor.cxx)
+# The inventor library has no MleEvent.cxx.
+if (NOT MLERT_FLAVOR STREQUAL "inventor")
+  list(APPEND MLERT_COMMON_TESTS libmlerttest/testMleEvent.cxx)
+endif()
 if (MLERT_FLAVOR STREQUAL "runtime")
   set(MLERT_FLAVOR_DIR libmlerttest/runtime)
   set(MLERT_FLAVOR_TESTS

@@ -46,7 +46,8 @@
 
 int mleMakeId(short group, short id)
 {
-    int newId = ((group << 16) | id);
+    // The id is the low 16 bits; a negative id does not touch the group.
+    int newId = (int)(((unsigned int)(unsigned short)group << 16) | (unsigned short)id);
     return newId;
 }
 
@@ -58,6 +59,6 @@ short mleGetGroupId(int cid)
 
 short mleGetEventId(int cid)
 {
-    short eventId = (short)(cid & 0x00FF);
+    short eventId = (short)(cid & 0xFFFF);
     return eventId;
 }

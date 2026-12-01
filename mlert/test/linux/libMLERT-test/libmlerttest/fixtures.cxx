@@ -37,6 +37,8 @@
 #include <sys/resource.h>
 #include <sys/wait.h>
 
+#include <malloc.h>
+
 #include "fixtures.h"
 
 void DirectorTest::SetUp()
@@ -91,4 +93,16 @@ ChildResult runInChild(void (*fn)(void), unsigned int seconds)
     else if (WIFSIGNALED(status))
         result.signal = WTERMSIG(status);
     return result;
+}
+
+
+size_t heapBytesInUse()
+{
+    return mallinfo2().uordblks;
+}
+
+
+long heapGrowthSince(size_t before)
+{
+    return (long)heapBytesInUse() - (long)before;
 }
