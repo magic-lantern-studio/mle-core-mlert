@@ -34,10 +34,11 @@
 // Tests of MlePtrDict, the hash table that maps a pointer to a pointer, and
 // of MlePtrDictPool, the pool that it takes its entries from.
 
-#include "fixtures.h"
-
-// Include Magic Lantern header files.
+// The header comes first: it has to compile without another header before it
+// (it used size_t without declaring it).
 #include "mle/MlePtrDict.h"
+
+#include "fixtures.h"
 
 static int g_keys[600];
 static int g_values[600];

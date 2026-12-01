@@ -41,6 +41,10 @@
 #ifndef __MLE_PTRDICT_H_
 #define __MLE_PTRDICT_H_
 
+// Include system header files.
+#include <stddef.h>
+
+// Include Magic Lantern header files.
 #include "mle/MleRuntime.h"
 
 // This is the struct managed by a dictionary
