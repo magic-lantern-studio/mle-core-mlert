@@ -198,6 +198,9 @@ MlePtrDict::~MlePtrDict()
 			m_pool->m_unused = m_bucket[i];
 		}
 	}
+
+	/* The array of buckets was made in the constructor. */
+	delete [] m_bucket;
 }
 
 /*
