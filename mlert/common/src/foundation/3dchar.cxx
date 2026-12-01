@@ -295,7 +295,7 @@ printf("Registry name is %s\n",registry->m_name);
 #endif
                         nItems = fscanf(in,"%ld",&registry->m_numCharacters);
 #ifdef MLE_DEBUG 
-printf("Number of characters is %d\n",registry->m_numCharacters);
+printf("Number of characters is %lu\n",registry->m_numCharacters);
 #endif
                         registry->m_character = new Mle3dCharacter*[registry->m_numCharacters];
 
@@ -311,7 +311,7 @@ printf("Character name is %s\n",character->m_name);
 
                             nItems = fscanf(in,"%ld",&character->m_numSnippets);
 #ifdef MLE_DEBUG 
-printf("Number of snippets is %d\n",character->m_numSnippets);
+printf("Number of snippets is %lu\n",character->m_numSnippets);
 #endif
                                  
                             character->m_snippet = new Mle3dSnippet*[character->m_numSnippets];
@@ -334,7 +334,7 @@ printf("Snippet frame range is from %d to %d\n",snippet->m_startFrame,snippet->m
 
                                 nItems = fscanf(in,"%ld",&snippet->m_numTransitions);
 #ifdef MLE_DEBUG 
-printf("Number of transitions is %d\n",snippet->m_numTransitions);
+printf("Number of transitions is %lu\n",snippet->m_numTransitions);
 #endif
                                  
                                 snippet->m_transition=new Mle3dTransition*[snippet->m_numTransitions];
@@ -430,7 +430,7 @@ void Mle3dCharacter::print(Mle3dCharacter* character, FILE* out)
     if (character)
     {
         fprintf(out,"Character name=%s\n",character->m_name);
-        fprintf(out,"Number of Snippets: %d\n",character->m_numSnippets);
+        fprintf(out,"Number of Snippets: %lu\n",character->m_numSnippets);
      
         Mle3dSnippet* snippet;
         for (unsigned int i = 0; i < character->m_numSnippets; i++)
@@ -449,7 +449,7 @@ void Mle3dCharacterRegistry::print(Mle3dCharacterRegistry* registry, FILE* out)
     if (registry)
     {
         fprintf(out,"Registry name=%s\n",registry->m_name);
-        fprintf(out,"Number of Characters=%d\n",registry->m_numCharacters);
+        fprintf(out,"Number of Characters=%lu\n",registry->m_numCharacters);
         for (unsigned int i = 0; i < registry->m_numCharacters; i++)
             Mle3dCharacter::print(Mle3dCharacterRegistry::getCharacter(registry,i),out);
     }

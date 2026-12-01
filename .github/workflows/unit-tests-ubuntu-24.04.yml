@@ -1,0 +1,67 @@
+name: Unit Tests (Ubuntu 24.04)
+
+# Run the unit tests after the Ubuntu build has completed successfully.
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ main, master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+
+jobs:
+  unit-tests:
+    name: Ubuntu 24.04 Unit Tests (${{ matrix.flavor }}, ${{ matrix.build_type }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [ Release, Debug ]
+        # The same common sources are built into three libraries, which are
+        # installed into lib/runtime, lib/rehearsal and lib/inventor.
+        flavor: [ runtime, rehearsal, inventor ]
+    # Skip the tests if the build failed or was cancelled.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # libgtest-dev provides Google Test. libx11-dev is for the rehearsal
+      # library, which calls Xlib.
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libgtest-dev libx11-dev libxt-dev
+
+      # Download what the Ubuntu build installed into $MLE_ROOT: the libraries
+      # of mle-core-mlert, with mle-core-dpp, mle-core-dwp, mle-core-math and
+      # mle-core-util. The Debug libraries have assertions enabled; the
+      # Release libraries are the ones that ship. When started manually, the
+      # latest successful build is used.
+      - name: Download mle-core-mlert artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-core-mlert-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir "$MLE_ROOT"
+          ls -R "$MLE_ROOT/lib" | head -80
+
+      - name: Build unit tests
+        run: |
+          cmake -S mlert/test/linux/libMLERT-test -B build/libMLERT-test -G "Unix Makefiles" \
+            -DMLERT_FLAVOR=${{ matrix.flavor }} \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/libMLERT-test --parallel 4
+
+      - name: Run unit tests
+        run: ctest --test-dir build/libMLERT-test --output-on-failure --verbose

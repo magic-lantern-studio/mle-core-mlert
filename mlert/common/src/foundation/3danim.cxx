@@ -232,7 +232,7 @@ void Mle3dSequence::print(Mle3dSequence* sequence, FILE* out)
     if (sequence)
     { 
 	    fprintf(out,"Name=%s\n",sequence->m_name);
-	    fprintf(out,"            parent=%d\n",sequence->m_parent);
+	    fprintf(out,"            parent=%lu\n",sequence->m_parent);
 	    fprintf(out,"            startFrame=%d\n",sequence->m_startFrame);
 	    fprintf(out,"            type=%d\n",sequence->m_type);
 	    fprintf(out,"            First Transform:\n");
@@ -250,8 +250,8 @@ void Mle3dAnimation::print(Mle3dAnimation* animation, FILE* out)
     if (animation)
 	{
         fprintf(out,"Animation name=%s\n",animation->m_name);
-        fprintf(out,"Number of Sequences: %d\n",animation->m_numSequences);
-        fprintf(out,"Number of Frames: %d\n",animation->m_numFrames);
+        fprintf(out,"Number of Sequences: %lu\n",animation->m_numSequences);
+        fprintf(out,"Number of Frames: %lu\n",animation->m_numFrames);
      
         Mle3dSequence* sequence;
         for (unsigned int i=0;i<animation->m_numSequences;i++)
@@ -270,7 +270,7 @@ void Mle3dAnimationRegistry::print(Mle3dAnimationRegistry* registry, FILE* out)
     if (registry)
     {
 		fprintf(out,"Registry name=%s\n",registry->m_name);
-        fprintf(out,"Number of Animations=%d\n",registry->m_numAnimations);
+        fprintf(out,"Number of Animations=%lu\n",registry->m_numAnimations);
         for (unsigned int i = 0; i < registry->m_numAnimations; i++)
             Mle3dAnimation::print(Mle3dAnimationRegistry::getAnimation(registry,i),out);
 	}

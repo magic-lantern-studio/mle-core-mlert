@@ -342,7 +342,7 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
         //   has a separate mechanism for notifying that a key
         //   is not present.
         // Register with the group.
-        group->m_dictionary.set(wpa->getName(), (void*) (1 + numActors));
+        group->m_dictionary.set(wpa->getName(), (void*) (size_t) (1 + numActors));
 
         // Check to see if actor got created.
         //   Note we do this *after* the return value is
@@ -372,7 +372,7 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
             //   would be to use a dictionary that returns ints that
             //   has a separate mechanism for notifying that a key
             //   is not present.
-            actorDict.set(wpa->getName(), (void *)(numActors + 1));
+            actorDict.set(wpa->getName(), (void *)(size_t)(numActors + 1));
             actor->getRole()->m_set = MleSet::g_currentSet;
         }
 
@@ -652,7 +652,7 @@ MleScene *_mlLoadScene(MleDwpScene* wpScene)
         //   has a separate mechanism for notifying that a key
         //   is not present.
         // Register with the scene.
-        scene->m_dictionary.set(wpg->getName(), (void*) (1+numGroups));
+        scene->m_dictionary.set(wpg->getName(), (void*) (size_t) (1+numGroups));
 
         // And call the convenience function to create it.
         MleGroup *group = _mlLoadGroup((MleDwpGroup *)wpg);
