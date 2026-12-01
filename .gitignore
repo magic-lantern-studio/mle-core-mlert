@@ -19,3 +19,5 @@
 **/ltmain.sh
 **/depcomp
 **/exampleProgram
+# The source of the test runner is not a build product.
+!mlert/test/linux/libMLERT-test/exampleProgram
