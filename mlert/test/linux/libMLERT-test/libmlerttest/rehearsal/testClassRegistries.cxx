@@ -173,6 +173,42 @@ TEST(ClassRegistryTest, AnActorClassNameThatIsInTheRegistryIsNotRegisteredAgain)
     EXPECT_EQ(first, MleActorClass::find("CR_Actor_Twice"));
 }
 
+namespace {
+void deleteARegisteredClass()
+{
+    MleActorClass *cls = new MleActorClass("CR_Actor_Unreg", createActor, "", "e", "c");
+    if (MleActorClass::find("CR_Actor_Unreg") != cls)
+        _exit(1);
+    delete cls;
+    if (MleActorClass::find("CR_Actor_Unreg") != NULL)
+        _exit(2);
+    // The name is free again.
+    MleActorClass *again = new MleActorClass("CR_Actor_Unreg", createActor, "");
+    if (MleActorClass::find("CR_Actor_Unreg") != again)
+        _exit(3);
+    // Another class stays in the registry; both are deleted at exit once.
+    new MleActorClass("CR_Actor_Stays", createActor, "");
+}
+}
+
+// A class that is deleted leaves the registry, so the registry does not
+// delete it again when the process ends.
+TEST(ClassRegistryTest, ARegisteredClassThatIsDeletedLeavesTheRegistry)
+{
+    ChildResult r = runInChild(deleteARegisteredClass);
+    EXPECT_TRUE(r.exited) << "signal " << r.signal;
+    EXPECT_EQ(0, r.code);
+}
+
+// The process of this test ends with the registry deleting its classes (each
+// test is a process): a class that was deleted must not be deleted again.
+TEST(ClassRegistryTest, ADeletedClassIsNotDeletedAgainWhenTheProcessEnds)
+{
+    delete new MleActorClass("CR_Actor_ExitDeleted", createActor, "", "e", "c");
+    new MleActorClass("CR_Actor_ExitStays", createActor, "");
+    EXPECT_TRUE(MleActorClass::find("CR_Actor_ExitDeleted") == NULL);
+}
+
 TEST(ClassRegistryTest, TheEditorNamesAreKept)
 {
     MleActorClass *plain = new MleActorClass("CR_Actor_Plain", createActor, "");

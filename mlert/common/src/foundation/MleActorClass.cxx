@@ -88,6 +88,7 @@ MleActorClass::MleActorClass(const char *name,
 
     /* Remember the creation func. */
     create = c;
+    m_registered = false;
 
     /* Look up the superclass info. */
     MleActorClass *super = (MleActorClass *)g_registry.find(superclass);
@@ -108,7 +109,10 @@ MleActorClass::MleActorClass(const char *name,
     /* Put self into the global Actor class registry ... */
     MleActorClass *tmp = (MleActorClass *)g_registry.find(name);
     if (tmp == NULL)  // ... but only if it hasn't been registered yet.
+    {
         g_registry.set(name,this);
+        m_registered = true;
+    }
 }
 
 MleActorClass::MleActorClass(const char *name,
@@ -130,6 +134,7 @@ MleActorClass::MleActorClass(const char *name,
 
     /* Remember the creation func. */
     create = c;
+    m_registered = false;
 
     /* Look up the superclass info. */
     MleActorClass *super = (MleActorClass *)g_registry.find(superclass);
@@ -150,15 +155,24 @@ MleActorClass::MleActorClass(const char *name,
     /* Put self into the global Actor class registry ... */
     MleActorClass *tmp = (MleActorClass *)g_registry.find(name);
     if (tmp == NULL)  // ... but only if it hasn't been registered yet.
+    {
         g_registry.set(name,this);
+        m_registered = true;
+    }
 }
 
 MleActorClass::~MleActorClass()
 {
-    /* Remove self from the registry? */
-    // g_registry.remove(m_name);
-    // Note - this destructor is called when the class is unregistered with the above
-    // remove! Therefore, don't unregister from the destructor.
+    // A class that the caller deletes leaves the registry, so that the
+    // registry does not delete it again. When the registry deletes the
+    // class (its entry clears m_registered first), there is nothing to do.
+    if (m_registered)
+    {
+        m_registered = false;
+        // Empty the entry, so that removing it does not delete this class.
+        g_registry.set(m_name, NULL);
+        g_registry.remove(m_name);
+    }
 
     if (m_name != NULL) free(m_name);                     // allocated using strdup()
     if (m_editorName != NULL) free(m_editorName);         // allocated using strdup()
@@ -385,7 +399,15 @@ class MleActorClassDictEntry : public MleDwpStrKeyDictEntry
     /**
      * The destructor.
      */
-    virtual ~MleActorClassDictEntry() { delete (MleActorClass *)m_value; }
+    virtual ~MleActorClassDictEntry()
+    {
+        MleActorClass *cls = (MleActorClass *)m_value;
+        if (cls != NULL)
+        {
+            cls->m_registered = false;   // the registry is deleting it
+            delete cls;
+        }
+    }
 
     /**
      * Override operator new.

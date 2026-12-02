@@ -326,7 +326,11 @@ class MLE_RUNTIME_API MleActorClass : public MleDwpStrKeyDict
     MleDwpStrKeyDict m_propDatasetDict;
 
     friend class MleActorMemberIter;
+    friend class MleActorClassDictEntry;
     
+    /** True while this class is the one in the registry. */
+    bool m_registered;
+
     /** The name of the Actor class. */
     char *m_name;
     /** The name of the Actor class editor. */
