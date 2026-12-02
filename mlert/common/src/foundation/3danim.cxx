@@ -267,7 +267,7 @@ void Mle3dSequence::printTransform(MlTransform t, FILE* out)
 }
 
 
-void Mle3dSequence::print(Mle3dSequence* sequence, FILE* out)
+void Mle3dSequence::print(Mle3dSequence* sequence, FILE* out, unsigned long numFrames)
 {
     if (!out) out = stdout;
     if (sequence)
@@ -277,10 +277,12 @@ void Mle3dSequence::print(Mle3dSequence* sequence, FILE* out)
 	    fprintf(out,"            startFrame=%d\n",sequence->m_startFrame);
 	    fprintf(out,"            type=%d\n",sequence->m_type);
 	    fprintf(out,"            First Transform:\n");
-        Mle3dSequence::printTransform(sequence->m_frame[0],out);
-        fprintf(out,"==\n");
-        Mle3dSequence::printTransform(sequence->m_frame[1],out);
-        fprintf(out,"==\n");
+        // The second frame is printed only when the sequence has one.
+        for (unsigned long f = 0; f < numFrames && f < 2; f++)
+        {
+            Mle3dSequence::printTransform(sequence->m_frame[f],out);
+            fprintf(out,"==\n");
+        }
 	}
 }
 
@@ -299,7 +301,7 @@ void Mle3dAnimation::print(Mle3dAnimation* animation, FILE* out)
 		{ 
             sequence = Mle3dAnimation::getSequence(animation,i);
             fprintf(out,"Sequence %d:\n",i);
-            Mle3dSequence::print(sequence,out);
+            Mle3dSequence::print(sequence,out,animation->m_numFrames);
         }
 	}
 }

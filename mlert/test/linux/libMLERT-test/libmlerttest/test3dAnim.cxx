@@ -343,4 +343,72 @@ TEST(AnimationTest, ARegistryIsPrinted)
     EXPECT_TRUE(strstr(text, "Name=knee") != NULL);
     mlFree(registry);
 }
+
+namespace {
+// The text that print writes.
+std::string printed(Mle3dAnimationRegistry *registry)
+{
+    FILE *out = tmpfile();
+    Mle3dAnimationRegistry::print(registry, out);
+    rewind(out);
+    std::string text;
+    char buffer[1024];
+    size_t n;
+    while ((n = fread(buffer, 1, sizeof(buffer), out)) > 0)
+        text.append(buffer, n);
+    fclose(out);
+    return text;
+}
+
+size_t count(const std::string &text, const char *what)
+{
+    size_t n = 0;
+    for (size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1))
+        n++;
+    return n;
+}
+}
+
+// A sequence of one frame is printed with its one frame (the second frame,
+// past the end of the registry, was printed too).
+TEST(AnimationTest, ASequenceOfOneFrameIsPrintedWithOneFrame)
+{
+    AnimationSpec still = { "still", 1, { { "pose", 0 } } };
+    Mle3dAnimationRegistry *registry = readFile(writeRegistry(makeRegistry({ still })));
+    ASSERT_TRUE(registry != NULL);
+    std::string text = printed(registry);
+    EXPECT_EQ(1u, count(text, "=="));
+    EXPECT_NE(std::string::npos, text.find("Name=pose"));
+    mlFree(registry);
+}
+
+// A sequence of more frames is printed with its first two frames.
+TEST(AnimationTest, ASequenceOfMoreFramesIsPrintedWithTwoFrames)
+{
+    Mle3dAnimationRegistry *registry = readFile(writeRegistry(makeRegistry(twoAnimations())));
+    ASSERT_TRUE(registry != NULL);
+    std::string text = printed(registry);
+    // Three sequences (hip, knee, arm), two frames each.
+    EXPECT_EQ(6u, count(text, "=="));
+    mlFree(registry);
+}
+
+// A sequence that is printed by itself prints its first frame.
+TEST(AnimationTest, ASequenceByItselfIsPrintedWithItsFirstFrame)
+{
+    Mle3dAnimationRegistry *registry = readFile(writeRegistry(makeRegistry(twoAnimations())));
+    ASSERT_TRUE(registry != NULL);
+    Mle3dSequence *hip = Mle3dAnimation::getSequence(
+        Mle3dAnimationRegistry::getAnimation(registry, 0u), 0u);
+    FILE *out = tmpfile();
+    Mle3dSequence::print(hip, out);
+    long size = ftell(out);
+    rewind(out);
+    std::string text(size, 0);
+    EXPECT_EQ((size_t)size, fread(&text[0], 1, size, out));
+    fclose(out);
+    EXPECT_EQ(1u, count(text, "=="));
+    EXPECT_NE(std::string::npos, text.find("Name=hip"));
+    mlFree(registry);
+}
 #endif /* MLE_DEBUG */

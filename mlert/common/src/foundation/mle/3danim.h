@@ -88,7 +88,10 @@ class Mle3dSequence
     MlTransform            m_frame[MLE_UNKNOWN_LENGTH];
 
 #if defined(MLE_DEBUG)
-    static void            print(Mle3dSequence* sequence, FILE *out = NULL);
+    // A sequence does not know how many frames it has (its animation does):
+    // the first numFrames frames, at most two, are printed.
+    static void            print(Mle3dSequence* sequence, FILE *out = NULL,
+                               unsigned long numFrames = 1);
 
     static void            printTransform(MlTransform t, FILE* out = NULL);
 #endif
