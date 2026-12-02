@@ -161,6 +161,13 @@ MleSet::getTypeName(void) const
 void
 MleSet::initClass(void)
 {
+    // Every subclass calls this when it registers: the class is made once,
+    // as mleRegister*Class does for a subclass (a second one would not be
+    // in the registry, and would leak).
+    static int inited = 0;
+    if ( inited )
+        return;
+    inited = 1;
     new MleSetClass("MleSet", _mlCreateMleSet, "");
 }
 

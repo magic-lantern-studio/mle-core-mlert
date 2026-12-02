@@ -152,7 +152,8 @@ set(MLERT_COMMON_TESTS
   libmlerttest/testObjectModel.cxx
   libmlerttest/testMleMediaRef.cxx
   libmlerttest/TestRole.cxx
-  libmlerttest/TestSet.cxx)
+  libmlerttest/TestSet.cxx
+  libmlerttest/testMleDso.cxx)
 # The inventor library has no MleEvent.cxx.
 if (NOT MLERT_FLAVOR STREQUAL "inventor")
   list(APPEND MLERT_COMMON_TESTS libmlerttest/testMleEvent.cxx)
@@ -206,6 +207,24 @@ target_include_directories(mlerttest PRIVATE
 target_compile_definitions(mlerttest PRIVATE
   MLERT_TITLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/title/${MLERT_TITLE_SUBDIR}")
 
+# The libraries that mlLoadDSO loads in the tests. They are built in dso/,
+# which is not on the default search path. Their undefined symbols are
+# resolved by the program that loads them.
+set(MLERT_DSO_DIR ${CMAKE_CURRENT_BINARY_DIR}/dso)
+set(MLERT_DSO_LIBS DsoClass DsoLibClass DsoNoInit)
+if (NOT MLERT_FLAVOR STREQUAL "runtime")
+  list(APPEND MLERT_DSO_LIBS DsoActor)
+endif()
+foreach(dso ${MLERT_DSO_LIBS})
+  add_library(${dso} MODULE dso/${dso}.cxx)
+  target_include_directories(${dso} PRIVATE $ENV{MLE_ROOT}/include)
+  set_target_properties(${dso} PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${MLERT_DSO_DIR})
+endforeach()
+set_target_properties(DsoLibClass PROPERTIES PREFIX "lib")
+target_compile_definitions(mlerttest PRIVATE MLERT_DSO_DIR="${MLERT_DSO_DIR}")
+
 # The unit test runner.
 add_executable(exampleProgram exampleProgram/exampleProgram.cxx)
 target_include_directories(exampleProgram PRIVATE include)
@@ -216,6 +235,7 @@ target_link_libraries(exampleProgram
   GTest::gtest
   ${CMAKE_DL_LIBS}
   Threads::Threads)
+add_dependencies(exampleProgram ${MLERT_DSO_LIBS})
 
 # Register each test with ctest, so a failure is reported for the test that
 # failed and tests can be selected with "ctest -R". The libraries are in

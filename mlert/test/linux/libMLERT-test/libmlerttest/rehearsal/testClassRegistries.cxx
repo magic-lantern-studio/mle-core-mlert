@@ -380,6 +380,40 @@ TEST(ClassRegistryTest, AGroupClassIsFoundByNameAndMakesInstances)
     EXPECT_STREQ("content", edited->getContentEditorName());
 }
 
+// Every subclass registers its base class (mleRegisterActorClass calls
+// MleActor::initClass, and the others in the same way): the base class is
+// made once, and the class of each title with more than one subclass is not
+// made again for each one (it was, and leaked).
+TEST(ClassRegistryTest, TheBaseClassesAreRegisteredOnce)
+{
+    MleActor::initClass();
+    MleSet::initClass();
+    MleGroup::initClass();
+    MleScene::initClass();
+    MleStage::initClass();
+    MleActorClass *actor = MleActorClass::find("MleActor");
+    MleSetClass *set = MleSetClass::find("MleSet");
+    MleGroupClass *group = MleGroupClass::find("MleGroup");
+    MleSceneClass *scene = MleSceneClass::find("MleScene");
+    MleStageClass *stage = MleStageClass::find("MleStage");
+    ASSERT_TRUE(actor && set && group && scene && stage);
+    size_t before = heapBytesInUse();
+    for (int i = 0; i < 200; i++)
+    {
+        MleActor::initClass();
+        MleSet::initClass();
+        MleGroup::initClass();
+        MleScene::initClass();
+        MleStage::initClass();
+    }
+    EXPECT_LT(heapGrowthSince(before), kHeapNoise);
+    EXPECT_EQ(actor, MleActorClass::find("MleActor"));
+    EXPECT_EQ(set, MleSetClass::find("MleSet"));
+    EXPECT_EQ(group, MleGroupClass::find("MleGroup"));
+    EXPECT_EQ(scene, MleSceneClass::find("MleScene"));
+    EXPECT_EQ(stage, MleStageClass::find("MleStage"));
+}
+
 // The editor names that were given are freed by the destructors of the
 // scene, group and set classes (they are not in the registry: the name is
 // taken).

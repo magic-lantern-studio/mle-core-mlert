@@ -41,10 +41,14 @@
 #ifndef __MLE_DSO_H_
 #define __MLE_DSO_H_
 
+// Include Magic Lantern header files.
+#include "mle/MleRuntime.h"
+
 // mlLoadDSO tries to bring in a new DSO for the indicated type.
-//   It will try to load the DSO type.so, find the entry point for
-//   the symbol type::initClass(), and run that function.  Zero is
-//   returned on an error.
+//   It will look for the entry point type::initClass() in the DSOs it
+//   has loaded, then load the DSO type.so (or libtype.so) from the search
+//   path, then look in the program, and run that function.  Zero is
+//   returned when it was run, and nonzero on an error.
 extern MLE_RUNTIME_API int mlLoadDSO(const char *type);
 
 #endif /* __MLE_DSO_H_ */

@@ -1,0 +1,16 @@
+#DWP 1.0 ascii
+( ActorDef DsoActor
+  ( HeaderFile DsoActor.h )
+)
+( ActorTemplate DsoTemplate DsoActor )
+( Scene scene1 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group plain MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor fromLibrary DsoActor )
+  )
+  ( Group templated MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor fromTemplate DsoTemplate )
+  )
+)

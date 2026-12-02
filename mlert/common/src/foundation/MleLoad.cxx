@@ -134,8 +134,8 @@ static MleActor *_mlCreateActor(MleDwpActor *wpa)
 
     if ( ac == NULL )
     {
-        /* Try loading the DSO */
-        if ( mlLoadDSO(wpa->getActorClass()) )
+        /* Try loading the DSO of the class (not of the template). */
+        if ( mlLoadDSO(acname) )
         {
             printf("_mlCreatActor: ERROR loading DSO for %s.\n",acname);
             fflush(stdout);

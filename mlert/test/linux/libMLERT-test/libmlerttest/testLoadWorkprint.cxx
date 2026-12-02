@@ -56,6 +56,8 @@
 #include "mle/DwpGroup.h"
 #include "mle/DwpScene.h"
 #include "mle/DwpActor.h"
+#include "mle/MleDsoLoader.h"
+#include "mle/MleActorClass.h"
 #if defined(MLE_REHEARSAL)
 #include "mle/player.h"
 #endif
@@ -180,6 +182,9 @@ class LoadWorkprintTest : public DirectorTest
 };
 
 const char *nameOf(MleGroup *group, int i) { return (*group)[i]->getName(); }
+
+// The library of DsoActor is in MLERT_DSO_DIR (testMleDso.cxx).
+char *g_dsoPath[] = { (char *)MLERT_DSO_DIR "/", NULL };
 
 }
 
@@ -451,4 +456,67 @@ TEST_F(LoadWorkprintTest, ASetIsLoadedByName)
     ASSERT_TRUE(set != NULL);
     EXPECT_EQ(1, TestSet::s_initCount);
     EXPECT_EQ((void *)set, MleSet::getInstanceRegistry()->find("theSet"));
+}
+
+/*** Classes in libraries (mlLoadDSO) ***/
+
+// The loader of mlLoadDSO.
+extern MleDSOLoader g_loader;
+
+namespace {
+
+class LoadWorkprintDsoTest : public LoadWorkprintTest
+{
+  protected:
+    virtual void SetUp()
+    {
+        LoadWorkprintTest::SetUp();
+        useWorkprint("WorkprintDso.dwp");
+        g_loader.setSearchList(g_dsoPath);
+    }
+
+    virtual void TearDown()
+    {
+        g_loader.setSearchList(NULL);
+        LoadWorkprintTest::TearDown();
+    }
+};
+
+}
+
+TEST_F(LoadWorkprintDsoTest, AnActorClassThatIsNotRegisteredIsLoadedFromItsLibrary)
+{
+    ASSERT_TRUE(MleActorClass::find("DsoActor") == NULL);
+    MleGroup *group = mlLoadGroup("plain");
+    fflush(stdout);
+    ASSERT_TRUE(group != NULL);
+    ASSERT_EQ(1, group->getSize());
+    EXPECT_STREQ("fromLibrary", nameOf(group, 0));
+    EXPECT_STREQ("DsoActor", (*group)[0]->getTypeName());
+    EXPECT_TRUE(MleActorClass::find("DsoActor") != NULL);
+    delete group;
+}
+
+// The class to load is the one of the template (DsoActor), not the name of
+// the template.
+TEST_F(LoadWorkprintDsoTest, TheClassOfAnActorTemplateIsLoadedFromItsLibrary)
+{
+    ASSERT_TRUE(MleActorClass::find("DsoActor") == NULL);
+    MleGroup *group = mlLoadGroup("templated");
+    fflush(stdout);
+    ASSERT_TRUE(group != NULL);
+    ASSERT_EQ(1, group->getSize());
+    EXPECT_STREQ("fromTemplate", nameOf(group, 0));
+    EXPECT_STREQ("DsoActor", (*group)[0]->getTypeName());
+    delete group;
+}
+
+TEST_F(LoadWorkprintDsoTest, AnActorClassNotOnTheSearchPathIsNotLoaded)
+{
+    g_loader.setSearchList(NULL);
+    MleGroup *group = mlLoadGroup("plain");
+    fflush(stdout);
+    ASSERT_TRUE(group != NULL);
+    EXPECT_EQ(0, group->getSize());
+    delete group;
 }
