@@ -296,6 +296,10 @@ MleKeyboardPolled::keyDown(unsigned int keysym)
 {
     MlBoolean result = FALSE;
 
+    // Zero marks a free entry of the table: it is not a key.
+    if (keysym == 0)
+        return FALSE;
+
     for (int i = 0 ; i < MLE_MAX_NUMBER_OF_SIMULTANEOUS_KEYS_DOWN ; i++)
     {
         if (m_keysDownTable[i] == keysym)
@@ -326,6 +330,10 @@ MleKeyboardPolled::keyWentDown(unsigned int keysym)
 {
     MlBoolean alreadyThere = FALSE;
     int i;
+
+    // Zero marks a free entry of the table: it is not a key.
+    if (keysym == 0)
+        return;
 
 #if defined(MLE_KEY_DEBUG)
     printf("MleKeyboardPolled: KEY DOWN: 0x%x\n", keysym);

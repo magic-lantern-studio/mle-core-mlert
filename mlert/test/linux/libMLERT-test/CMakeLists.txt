@@ -153,7 +153,10 @@ set(MLERT_COMMON_TESTS
   libmlerttest/testMleMediaRef.cxx
   libmlerttest/TestRole.cxx
   libmlerttest/TestSet.cxx
-  libmlerttest/testMleDso.cxx)
+  libmlerttest/testMleDso.cxx
+  libmlerttest/testKeyboardPolled.cxx
+  libmlerttest/test3dAnim.cxx
+  libmlerttest/test3dChar.cxx)
 # The inventor library has no MleEvent.cxx.
 if (NOT MLERT_FLAVOR STREQUAL "inventor")
   list(APPEND MLERT_COMMON_TESTS libmlerttest/testMleEvent.cxx)

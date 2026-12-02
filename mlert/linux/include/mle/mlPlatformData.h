@@ -74,6 +74,21 @@ class MleIvPlatformData : public MlePlatformData
 {
   public:
 
+    /**
+     * @brief The constructor. There is no window and no input manager yet
+     * (a manager asserts that there is none when it is made).
+     */
+    MleIvPlatformData()
+      : m_focusEventHandlerRefCount(0), m_inFocus(FALSE), m_keyboardActive(FALSE),
+        m_keyboardManager(FALSE), m_mouseManager(FALSE), m_joystickManager(FALSE)
+    {
+        m_widget = NULL;
+#if (defined(__linux__) || defined(__APPLE__)) && !defined(MLE_QT) && !defined(MLE_GTK)
+        m_appContext = NULL;
+#endif
+    }
+
+
 #if defined(__linux__) || defined(__APPLE__)
 #if defined(MLE_QT)
     /* Qt platform */

@@ -62,7 +62,7 @@
 
 Mle3dSequence* Mle3dAnimation::getSequence(Mle3dAnimation* animation, unsigned int index)
 {
-    if (animation)
+    if (animation && index < animation->m_numSequences)
         return((Mle3dSequence*)(((char*)animation)
             +MLE_NAME_LENGTH
             +sizeof(animation->m_numSequences)
@@ -124,7 +124,9 @@ Mle3dAnimation* Mle3dAnimationRegistry::getAnimation(Mle3dAnimationRegistry* reg
 {
     Mle3dAnimation* result = NULL;
     Mle3dAnimation* temp;
-    
+
+    if (registry == NULL || nameSearch == NULL)
+        return NULL;
     for (unsigned int i = 0; i < registry->m_numAnimations; i++)
 	{
 	    temp = Mle3dAnimationRegistry::getAnimation(registry,i);
@@ -138,6 +140,71 @@ Mle3dAnimation* Mle3dAnimationRegistry::getAnimation(Mle3dAnimationRegistry* reg
     return result;
 }
 
+
+// The size of the header of a registry that has the given number of
+// animations, and of a sequence that has the given number of frames (the
+// layout that getAnimation and getSequence use).
+static size_t _mlRegistrySize(unsigned long numAnimations)
+{
+    return sizeof(Mle3dAnimationRegistry)
+        + (numAnimations - 1) * sizeof(unsigned long);
+}
+
+static size_t _mlSequenceSize(unsigned long numFrames)
+{
+    return sizeof(Mle3dSequence) + (numFrames - 1) * sizeof(MlTransform);
+}
+
+// Checks a registry that was read from a file of the given size: the magic
+// number, and that every animation and every sequence is in the file. A
+// registry that is not is reported, and is not used.
+static int _mlCheckAnimationRegistry(Mle3dAnimationRegistry* registry,
+    size_t filesize, const char* filename)
+{
+    // First-pass check to make sure file has magic number for animation
+    // registry. The magic number is a string: it is compared as one (the
+    // number has the size of a long, which is not the size of the string).
+#ifdef _WINDOWS
+    const char* magic = MLE_3D_ANIM_MAGIC_LITTLE_ENDIAN;
+#else
+    const char* magic = MLE_3D_ANIM_MAGIC;
+#endif
+    size_t magicSize = strlen(magic) + 1;
+    if (magicSize > sizeof(registry->m_magicNumber))
+        magicSize = sizeof(registry->m_magicNumber);
+    if (filesize < sizeof(Mle3dAnimationRegistry) ||
+        memcmp(&registry->m_magicNumber,magic,magicSize) != 0)
+    {
+        fprintf(stderr,"%s%s%s","Mle3dAnimationRegistry::Error--file ",filename,
+            " is not a Magic Lantern animation registry.\n");
+        return 0;
+    }
+
+    // Second-pass check to see if animation information in file is possibly
+    // invalid: the table of offsets, each animation and its sequences must be
+    // in the file.
+    if (registry->m_numAnimations == 0 ||
+        registry->m_numAnimations > filesize / sizeof(unsigned long) ||
+        _mlRegistrySize(registry->m_numAnimations) > filesize)
+        return 0;
+    for (unsigned long i = 0; i < registry->m_numAnimations; i++)
+    {
+        unsigned long offset = registry->m_animationOffset[i];
+        if (offset < _mlRegistrySize(registry->m_numAnimations) ||
+            offset > filesize - sizeof(Mle3dAnimation))
+            return 0;
+        Mle3dAnimation* animation = (Mle3dAnimation*)(((char*)registry) + offset);
+        if (animation->m_numFrames == 0 ||
+            animation->m_numFrames > filesize / sizeof(MlTransform))
+            return 0;
+        // The sequences follow the name and the two counts.
+        size_t first = offset + MLE_NAME_LENGTH
+            + sizeof(animation->m_numSequences) + sizeof(animation->m_numFrames);
+        if (animation->m_numSequences > (filesize - first) / _mlSequenceSize(animation->m_numFrames))
+            return 0;
+    }
+    return 1;
+}
 
 Mle3dAnimationRegistry* Mle3dAnimationRegistry::read(char* filename)
 {
@@ -160,47 +227,21 @@ Mle3dAnimationRegistry* Mle3dAnimationRegistry::read(char* filename)
 				if (in != NULL)
 				{
 					registry = (Mle3dAnimationRegistry*)mlMalloc(filesize);
-					if (mlFRead(registry,filesize,1,in) == 0)
+					if (mlFRead(registry,filesize,1,in) != 1)
 					{
+						mlFree(registry);
 						registry = NULL;
 					}
 					mlFClose(in);
-			  
-					if (registry)
+
+					if (registry && ! _mlCheckAnimationRegistry(registry,filesize,filename))
 					{
-						// First-pass check to make sure file has magic number for animation registry.
-	#ifdef _WINDOWS
-						char* magic = MLE_3D_ANIM_MAGIC_LITTLE_ENDIAN;
-	#else
-						char* magic = MLE_3D_ANIM_MAGIC;
-	#endif
-						unsigned long* check = (unsigned long*)magic;
-						if (*check != registry->m_magicNumber)
-						{
-							fprintf(stderr,"%s%s%s","Mle3dAnimationRegistry::Error--file ",filename,
-								" is not a Magic Lantern animation registry.\n");
-							delete [] registry;
-							registry = NULL;
-						}
-					}
-			  
-					if (registry)
-					{
-						// Second-pass check to see if animation information in file is possibly invalid.
-						unsigned int check = 0;
-						for (unsigned int i = 0; i < registry->m_numAnimations; i++)
-							if (registry->m_animationOffset[i] > check)
-								check = registry->m_animationOffset[i];
-						if (check > filesize)
-						{
-							delete [] registry;
-							registry = NULL;
-						}
+						mlFree(registry);
+						registry = NULL;
 					}
 				}
 			}
-	  
-	  
+
 	        if (! registry)
 	            fprintf(stderr,"Mle3dAnimationRegistry::Error--Could not load animation from file %s.\n",filename);
 		}

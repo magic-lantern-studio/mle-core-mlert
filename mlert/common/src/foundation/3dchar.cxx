@@ -59,13 +59,9 @@
 
 Mle3dTransition* Mle3dSnippet::getTransition(Mle3dSnippet* snippet, unsigned int index)
 {
-    if (snippet)
-        return((Mle3dTransition*)(((char*)snippet)
-            + MLE_NAME_LENGTH
-            + sizeof(snippet->m_startFrame)
-            + sizeof(snippet->m_endFrame)
-            + sizeof(snippet->m_numTransitions)
-            + index*(sizeof(Mle3dTransition))));
+    // The transitions are those that read() made.
+    if (snippet && snippet->m_transition && index < snippet->m_numTransitions)
+        return snippet->m_transition[index];
     else
         return NULL;
 }
@@ -108,8 +104,9 @@ Mle3dTransition** Mle3dSnippet::getTransitionList(Mle3dSnippet* snippet)
 
 Mle3dSnippet* Mle3dCharacter::getSnippet(Mle3dCharacter* character, unsigned int index)
 {
-    if (character && index<character->m_numSnippets)
-        return((Mle3dSnippet*)(((char*)character) + character->m_snippetOffset[index]));
+    // The snippets are those that read() made.
+    if (character && character->m_snippet && index<character->m_numSnippets)
+        return character->m_snippet[index];
     else 
         return NULL;
 };
@@ -153,8 +150,9 @@ Mle3dSnippet** Mle3dCharacter::getSnippetList(Mle3dCharacter* character)
 Mle3dCharacter* Mle3dCharacterRegistry::getCharacter(Mle3dCharacterRegistry* registry, 
                                                      unsigned int index)
 {
-    if (registry && index<registry->m_numCharacters)
-        return((Mle3dCharacter*)(((char*)registry) + registry->m_characterOffset[index]));
+    // The characters are those that read() made.
+    if (registry && registry->m_character && index<registry->m_numCharacters)
+        return registry->m_character[index];
     else 
         return NULL;
 };
@@ -165,6 +163,9 @@ Mle3dCharacter* Mle3dCharacterRegistry::getCharacter(Mle3dCharacterRegistry* reg
 {
     Mle3dCharacter* result = NULL;
     Mle3dCharacter* temp;
+
+    if (registry == NULL || nameSearch == NULL)
+        return NULL;
     
     for (unsigned int i = 0; i < registry->m_numCharacters;i++)
     {
@@ -252,143 +253,164 @@ Mle3dCharacterRegistry* Mle3dCharacterRegistry::read(char* filename)
 #endif /* BINAYR_REGISTRY */
 
 
+// Deletes what read() made of a registry. The counts say how many items
+// the arrays have; an item that was not made yet is NULL.
+static void _mlDeleteCharacterRegistry(Mle3dCharacterRegistry* registry)
+{
+    if (registry == NULL)
+        return;
+    for (unsigned long i = 0; registry->m_character && i < registry->m_numCharacters; i++)
+    {
+        Mle3dCharacter* character = registry->m_character[i];
+        if (character == NULL)
+            continue;
+        for (unsigned long j = 0; character->m_snippet && j < character->m_numSnippets; j++)
+        {
+            Mle3dSnippet* snippet = character->m_snippet[j];
+            if (snippet == NULL)
+                continue;
+            for (unsigned long k = 0; snippet->m_transition && k < snippet->m_numTransitions; k++)
+                delete snippet->m_transition[k];
+            delete [] snippet->m_transition;
+            delete snippet;
+        }
+        delete [] character->m_snippet;
+        delete character;
+    }
+    delete [] registry->m_character;
+    delete registry;
+}
+
+// Reads a count, which must not be more than the size of the file (each
+// item takes at least one character of it).
+static int _mlReadCount(FILE* in, unsigned long* count, unsigned long filesize)
+{
+    long value;
+    if (fscanf(in,"%ld",&value) != 1 || value < 0 || (unsigned long)value > filesize)
+        return 0;
+    *count = (unsigned long)value;
+    return 1;
+}
+
+// Makes an array of count pointers, all NULL.
+template <class T> static T** _mlNewArray(unsigned long count)
+{
+    T** array = new T*[count];
+    for (unsigned long i = 0; i < count; i++)
+        array[i] = NULL;
+    return array;
+}
+
+// Reads the registry from the text of a character registry file. NULL is
+// returned when the text is not a whole registry.
+static Mle3dCharacterRegistry* _mlReadCharacterRegistry(FILE* in, unsigned long filesize)
+{
+    // The names are MLE_NAME_LENGTH characters with the NUL.
+#define MLE_NAME_FORMAT "%31s"
+    char magic[MLE_NAME_LENGTH];
+    if (fscanf(in,MLE_NAME_FORMAT,magic) != 1 || strcmp(magic,MLE_3D_CHAR_MAGIC) != 0)
+        return NULL;
+
+    Mle3dCharacterRegistry* registry = new Mle3dCharacterRegistry;
+    registry->m_numCharacters = 0;
+    registry->m_character = NULL;
+
+    // Read Character Registry
+    if (fscanf(in,MLE_NAME_FORMAT,registry->m_name) != 1 ||
+        ! _mlReadCount(in,&registry->m_numCharacters,filesize))
+        goto fail;
+#ifdef MLE_DEBUG
+printf("Registry name is %s\n",registry->m_name);
+printf("Number of characters is %lu\n",registry->m_numCharacters);
+#endif
+    registry->m_character = _mlNewArray<Mle3dCharacter>(registry->m_numCharacters);
+
+    // Read Characters
+    for (unsigned long i = 0; i < registry->m_numCharacters; i++)
+    {
+        Mle3dCharacter* character = new Mle3dCharacter;
+        character->m_numSnippets = 0;
+        character->m_snippet = NULL;
+        registry->m_character[i] = character;
+        if (fscanf(in,MLE_NAME_FORMAT,character->m_name) != 1 ||
+            ! _mlReadCount(in,&character->m_numSnippets,filesize))
+            goto fail;
+#ifdef MLE_DEBUG
+printf("Character name is %s\n",character->m_name);
+printf("Number of snippets is %lu\n",character->m_numSnippets);
+#endif
+        character->m_snippet = _mlNewArray<Mle3dSnippet>(character->m_numSnippets);
+
+        // Read Snippets
+        for (unsigned long j = 0; j < character->m_numSnippets; j++)
+        {
+            Mle3dSnippet* snippet = new Mle3dSnippet;
+            snippet->m_numTransitions = 0;
+            snippet->m_transition = NULL;
+            character->m_snippet[j] = snippet;
+            if (fscanf(in,MLE_NAME_FORMAT,snippet->m_name) != 1 ||
+                fscanf(in,"%hu %hu",&snippet->m_startFrame,&snippet->m_endFrame) != 2 ||
+                ! _mlReadCount(in,&snippet->m_numTransitions,filesize))
+                goto fail;
+#ifdef MLE_DEBUG
+printf("Snippet name is %s\n",snippet->m_name);
+printf("Snippet frame range is from %d to %d\n",snippet->m_startFrame,snippet->m_endFrame);
+printf("Number of transitions is %lu\n",snippet->m_numTransitions);
+#endif
+            snippet->m_transition = _mlNewArray<Mle3dTransition>(snippet->m_numTransitions);
+
+            // Read Transitions
+            for (unsigned long k = 0; k < snippet->m_numTransitions; k++)
+            {
+                Mle3dTransition* transition = new Mle3dTransition;
+                snippet->m_transition[k] = transition;
+                if (fscanf(in,MLE_NAME_FORMAT,transition->m_name) != 1 ||
+                    fscanf(in,MLE_NAME_FORMAT,transition->m_event) != 1 ||
+                    fscanf(in,"%d",&transition->m_targetIndex) != 1 ||
+                    fscanf(in,MLE_NAME_FORMAT,transition->m_targetName) != 1 ||
+                    fscanf(in,"%hu %hu",&transition->m_fromFrame,&transition->m_toFrame) != 2)
+                    goto fail;
+#ifdef MLE_DEBUG
+printf("Transition name is %s\n",transition->m_name);
+printf("Transition event is %s\n",transition->m_event);
+printf("Transition target snippet index is %d\n",transition->m_targetIndex);
+printf("Transition target snippet name is %s\n",transition->m_targetName);
+printf("Transition changes frame from %d to %d\n",transition->m_fromFrame,transition->m_toFrame);
+#endif
+            }
+        }
+    }
+#undef MLE_NAME_FORMAT
+    return registry;
+
+fail:
+    _mlDeleteCharacterRegistry(registry);
+    return NULL;
+}
+
 Mle3dCharacterRegistry* Mle3dCharacterRegistry::read(char* filename)
 {
     Mle3dCharacterRegistry* registry = NULL;
-  
-    if (filename) 
+
+    if (filename)
     {
-        unsigned int filesize = 0;
-#ifdef _WINDOWS
-        int statcheck = _open(filename,O_RDONLY);
-#else
-        int statcheck = open(filename,O_RDONLY);
-#endif
-        if (statcheck >= 0) 
+        FILE* in = fopen(filename,"r");
+        if (in != NULL)
         {
             struct stat status;
-            fstat(statcheck,&status);
-            filesize = status.st_size;
-#ifdef _WINDOWS
-            _close(statcheck);
-#else
-            close(statcheck);
-#endif
-      
-            if (filesize) 
-            {
-                FILE* in = fopen(filename,"ra");
-                if (in != NULL) 
-                {
-                    char magic[MLE_NAME_LENGTH];
-                    int nItems;
-                    nItems = fscanf(in,"%s",magic);
+            if (fstat(fileno(in),&status) == 0 && status.st_size > 0)
+                registry = _mlReadCharacterRegistry(in,(unsigned long)status.st_size);
+            fclose(in);
+            if (! registry)
+                fprintf(stderr,"Mle3dCharacterRegistry::Error--Could not load character(s) from file %s.\n",filename);
+        }
+        else
+            fprintf(stderr,"Mle3dCharacterRegistry::Error--Could not find character registry file %s.\n",filename);
+    }
+    else
+        fprintf(stderr,"Mle3dCharacterRegistry::Error--No filename given for character registry.\n");
 
-                    if (magic && (!strcmp(magic,MLE_3D_CHAR_MAGIC)))
-                    {
-                        registry = new Mle3dCharacterRegistry;
-
-                        // Read Character Registry
-                        nItems = fscanf(in,"%s",registry->m_name);
-#ifdef MLE_DEBUG 
-printf("Registry name is %s\n",registry->m_name); 
-#endif
-                        nItems = fscanf(in,"%ld",&registry->m_numCharacters);
-#ifdef MLE_DEBUG 
-printf("Number of characters is %lu\n",registry->m_numCharacters);
-#endif
-                        registry->m_character = new Mle3dCharacter*[registry->m_numCharacters];
-
-                        // Read Characters
-                        for (unsigned int i = 0; i < registry->m_numCharacters; i++)
-                        {
-                            Mle3dCharacter* character = new Mle3dCharacter;
-                            registry->m_character[i] = character;
-                            nItems = fscanf(in,"%s",character->m_name);
-#ifdef MLE_DEBUG 
-printf("Character name is %s\n",character->m_name);
-#endif
-
-                            nItems = fscanf(in,"%ld",&character->m_numSnippets);
-#ifdef MLE_DEBUG 
-printf("Number of snippets is %lu\n",character->m_numSnippets);
-#endif
-                                 
-                            character->m_snippet = new Mle3dSnippet*[character->m_numSnippets];
-
-                            // Read Snippets
-                            for (unsigned int j = 0; j < character->m_numSnippets; j++)
-                            {
-                                Mle3dSnippet* snippet = new Mle3dSnippet;
-                                character->m_snippet[j] = snippet;
-
-                                nItems = fscanf(in,"%s",snippet->m_name);
-#ifdef MLE_DEBUG 
-printf("Snippet name is %s\n",snippet->m_name);
-#endif
-
-                                nItems = fscanf(in,"%hd %hd",&snippet->m_startFrame,&snippet->m_endFrame);
-#ifdef MLE_DEBUG 
-printf("Snippet frame range is from %d to %d\n",snippet->m_startFrame,snippet->m_endFrame);
-#endif
-
-                                nItems = fscanf(in,"%ld",&snippet->m_numTransitions);
-#ifdef MLE_DEBUG 
-printf("Number of transitions is %lu\n",snippet->m_numTransitions);
-#endif
-                                 
-                                snippet->m_transition=new Mle3dTransition*[snippet->m_numTransitions];
-
-                                // Read Transitions
-                                for (unsigned int k = 0; k < snippet->m_numTransitions; k++)
-                                {
-                                    Mle3dTransition* transition = new Mle3dTransition;
-                                    snippet->m_transition[k] = transition;
-
-                                    nItems = fscanf(in,"%s",transition->m_name);
-#ifdef MLE_DEBUG 
-printf("Transition name is %s\n",transition->m_name);
-#endif
-
-                                    nItems = fscanf(in,"%s",transition->m_event);
-#ifdef MLE_DEBUG 
-printf("Transition event is %s\n",transition->m_event);
-#endif
-
-                                    nItems = fscanf(in,"%d",&transition->m_targetIndex);
-#ifdef MLE_DEBUG 
-printf("Transition target snippet index is %d\n",transition->m_targetIndex);
-#endif
-
-                                    nItems = fscanf(in,"%s",transition->m_targetName);
-#ifdef MLE_DEBUG 
-printf("Transition target snippet name is %s\n",transition->m_targetName);
-#endif
-
-                                    nItems = fscanf(in,"%hd %hd",&transition->m_fromFrame,&transition->m_toFrame);
-#ifdef MLE_DEBUG 
-printf("Transition changes frame from %d to %d\n",transition->m_fromFrame,transition->m_toFrame);
-#endif
-
-                                }
-                            }
-                        }
-                    }
-
-                    fclose(in);
-                }
-           }
-      
-           if (! registry)
-               fprintf(stderr,"Mle3dCharacterRegistry::Error--Could not load character(s) from file %s.\n",filename);
-       }
-       else
-           fprintf(stderr,"Mle3dCharacterRegistry::Error--Could not find character registry file %s.\n",filename);
-   }
-   else
-       fprintf(stderr,"Mle3dCharacterRegistry::Error--No filename given for character registry.\n");
-  
-  return registry;
+    return registry;
 }
 
 
@@ -420,6 +442,7 @@ void Mle3dSnippet::print(Mle3dSnippet* snippet, FILE* out)
         Mle3dTransition** transitionList = Mle3dSnippet::getTransitionList(snippet);
         for (unsigned int i = 0; i < snippet->m_numTransitions; i++)
             Mle3dTransition::print(transitionList[i],out);
+        delete [] transitionList;
     }
 }
 
