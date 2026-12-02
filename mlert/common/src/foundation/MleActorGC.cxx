@@ -156,7 +156,8 @@ readIndex(unsigned char *&streamPtrRef,
     while ((byte = nextStreamByte(streamPtrRef, streamStart, streamEnd)) >= 0)
     {
 		//MLE_ASSERT((value & (signed int) 0x80000000 >> valueBits - 1) == 0);
-        MLE_ASSERT((value & (signed int)(0x80000000 >> valueBits) - 1) == 0);
+        // The shift must not lose bits, or make the value negative.
+        MLE_ASSERT((value & ~((1 << (31 - valueBits)) - 1)) == 0);
         value = (value << valueBits) | byte;
     }
     stdOutIndex(value);
@@ -494,7 +495,7 @@ void parseStream(unsigned char *&streamPtrRef,
         // Have to be careful here - can't move this outside the if
         //   clause because parseStream may be called recursively to
         //   load sets.
-        delete g_attachmentArray;
+        delete [] g_attachmentArray;
         g_attachmentArray = NULL;
     }
 }

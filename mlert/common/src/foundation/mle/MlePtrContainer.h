@@ -54,6 +54,7 @@
 #include "mle/MlePtrArray.h"
 
 #ifdef MLE_DIGITAL_WORKPRINT
+#include <stdlib.h>
 #if defined(__linux__) || defined(__APPLE__)
 #include <string.h>
 #endif
@@ -84,7 +85,11 @@ template <class ITEM> class MlePtrContainer : public MleTPtrArray<ITEM>
      * @brief Constructor of default array size eight (8).
      */
     MlePtrContainer( void ) : MleTPtrArray<ITEM>(8)
-    {};
+    {
+#ifdef MLE_DIGITAL_WORKPRINT
+        m_name = NULL;
+#endif /* MLE_DIGITAL_WORKPRINT */
+    };
 
 
     /**
@@ -93,14 +98,23 @@ template <class ITEM> class MlePtrContainer : public MleTPtrArray<ITEM>
      * @param initSize The initial size of the array.
      */
     MlePtrContainer(int initSize) : MleTPtrArray<ITEM>(initSize)
-    {};
+    {
+#ifdef MLE_DIGITAL_WORKPRINT
+        m_name = NULL;
+#endif /* MLE_DIGITAL_WORKPRINT */
+    };
 
 
     /**
      * @brief The destructor.
      */
     virtual ~MlePtrContainer( void )
-    {};
+    {
+#ifdef MLE_DIGITAL_WORKPRINT
+        // The name was made by strdup().
+        free(m_name);
+#endif /* MLE_DIGITAL_WORKPRINT */
+    };
   
 
     // ------------------------------------------------------------------
@@ -196,14 +210,15 @@ template <class ITEM> class MlePtrContainer : public MleTPtrArray<ITEM>
      */
     void setName( char * nm )
     { 
-        if (m_name) {
-            delete m_name; 
-        }
+        // The name was made by strdup(). The new name can be the one that
+        // the container has, so it is copied first.
 #ifdef _WINDOWS
-        m_name = (nm) ? _strdup(nm) : NULL;
+        char *copy = (nm) ? _strdup(nm) : NULL;
 #else
-        m_name = (nm) ? strdup(nm) : NULL;
+        char *copy = (nm) ? strdup(nm) : NULL;
 #endif
+        free(m_name);
+        m_name = copy;
     }
 
     // How to locate a group loaded in a scene from the DWP,

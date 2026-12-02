@@ -231,7 +231,14 @@ void
 MleSet::setName(char *newName)
 {
     unregisterInstance();
-    
+
+    // The new name can be the one that the set has: it is not freed.
+    if (newName == m_name)
+    {
+        g_instanceRegistry.set(m_name, this);
+        return;
+    }
+
     if (m_name)
         mlFree(m_name);
 

@@ -79,27 +79,47 @@ MleStage::MleStage(void)
 #if defined(MLE_REHEARSAL)
     // Initialize variables.
     pickCB = NULL;
+    unpickCB = NULL;
     openCB = NULL;
     launchCB = NULL;
+    startManipCB = NULL;
     manipCB = NULL;
-#if !defined(__linux__)
-#if !defined(__APPLE__)
+    finishManipCB = NULL;
+#if defined(__linux__) || defined(__APPLE__) || \
+    (defined(_WINDOWS) && !defined(Q_OS_WIN))
     rightMouseCB = NULL;
 #endif
-#endif /* Add this back in once we define it for Linux. */
 
     m_pickClientData = NULL;
+    m_unpickClientData = NULL;
     m_openClientData = NULL;
+    m_launchClientData = NULL;
+    m_startManipClientData = NULL;
     m_manipClientData = NULL;
+    m_finishManipClientData = NULL;
+    m_cameraClientData = NULL;
     m_rightMouseClientData = NULL;
 
     m_editMode = 0; // Initialize edit mode to OFF.
 #endif /* MLE_REHEARSAL */
+
+#ifdef MLE_DIGITAL_WORKPRINT
+    m_stageClass = NULL;
+    m_name = NULL;
+#endif /* MLE_DIGITAL_WORKPRINT */
 }
 
 
 MleStage::~MleStage()
 {
+    // This was the stage; another can be made.
+    if (g_theStage == this)
+        g_theStage = NULL;
+
+#ifdef MLE_DIGITAL_WORKPRINT
+    if (m_name)
+        mlFree(m_name);
+#endif /* MLE_DIGITAL_WORKPRINT */
 }
 
 
@@ -232,14 +252,17 @@ MleStage::resolveEdit(const char *)
 void
 MleStage::setName(char *newName)
 {
+    // The new name can be the one that the stage has, so it is copied first.
+#ifdef _WINDOWS
+    char *copy = _strdup(newName);
+#else
+    char *copy = strdup(newName);
+#endif
+
     if (m_name)
         mlFree(m_name);
 
-#ifdef _WINDOWS
-    m_name = _strdup(newName);
-#else
-    m_name = strdup(newName);
-#endif
+    m_name = copy;
 }
 
 #if defined(__linux__) || defined(__APPLE__)

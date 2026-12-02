@@ -59,8 +59,17 @@ MleRTPropertyEntry mlRTActorProperties[] = {
 
 int mlRTActorPropertyLength = 5;
 
-MleRTActorClassEntry mlRTActorClass[1];
-int mlRTActorClassLength = 0;
+extern MleActor *_mlCreateTestActor(void);
+
+// One actor class, TestActor, so that a group chunk can create actors.
+MleRTActorClassEntry mlRTActorClass[1] = {
+#if defined(MLE_DEBUG)
+    { _mlCreateTestActor, 0, (int)sizeof(TestActor) }
+#else
+    { _mlCreateTestActor, 0 }
+#endif
+};
+int mlRTActorClassLength = 1;
 
 // Runtime Engine support for Roles.
 MleRTRoleClassEntry mlRTRoleClass[1];

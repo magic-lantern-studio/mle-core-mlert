@@ -74,7 +74,11 @@ TestActor::TestActor()
 
 
 TestActor::~TestActor()
-{}
+{
+	// The text was allocated by the property setter.
+	if (text != NULL)
+		mlFree(text);
+}
 
 
 void TestActor::initClass()

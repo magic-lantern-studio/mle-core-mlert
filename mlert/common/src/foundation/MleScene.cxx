@@ -297,8 +297,9 @@ MleScene::changeCurrentScene( MleScene *newScene )
     MleScene *old = getCurrentScene();
     newScene->setCurrentScene();
 
-    // Get rid of old scene and all its contents by deletion
-    if (NULL != old) {
+    // Get rid of old scene and all its contents by deletion. The new scene
+    // can be the current scene: it is not deleted.
+    if (NULL != old && old != newScene) {
         delete old;
     }
     return newScene;

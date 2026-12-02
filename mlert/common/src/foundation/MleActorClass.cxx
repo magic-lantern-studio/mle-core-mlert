@@ -162,7 +162,17 @@ MleActorClass::~MleActorClass()
 
     if (m_name != NULL) free(m_name);                     // allocated using strdup()
     if (m_editorName != NULL) free(m_editorName);         // allocated using strdup()
-    if (m_contentEditorName != NULL) free(m_editorName);  // allocated using strdup()
+    if (m_contentEditorName != NULL) free(m_contentEditorName);  // allocated using strdup()
+
+    // Delete the arrays of property names of the datasets (the names are not
+    // owned by them).
+    MleDwpDictIter datasets(m_propDatasetDict);
+    const void *propNames;
+    while ( (propNames = datasets.getValue()) )
+    {
+        delete (MlePtrArray *)propNames;
+        datasets.next();
+    }
 
     // Remove property members.
     MleActorMemberIter iter(this);

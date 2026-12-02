@@ -59,6 +59,8 @@ TEST(MleActorTest, DefaultConstructor) {
 	MleActor *actor = new MleActor();
 
     EXPECT_TRUE(actor != NULL);
+
+    delete actor;
 }
 
 
@@ -69,6 +71,8 @@ TEST(MleActorTest, Create) {
 	MleActor *actor = _mlCreateTestActor();
 
     EXPECT_TRUE(actor != NULL);
+
+    delete actor;
 }
 
 
@@ -98,6 +102,8 @@ TEST(MleActorTest, AttachRole) {
     MleRole *tRole = actor->getRole();
 
     EXPECT_EQ(role, tRole);
+
+    delete actor;   // and its role
 }
 
 
@@ -201,6 +207,8 @@ TEST(MleActorTest, TestActorProperties) {
 
     // Testing viewHeight property.
     EXPECT_EQ(75.0,tActor->viewHeight);
+
+    delete tActor;
 }
 
 
@@ -231,4 +239,6 @@ TEST(MleActorTest, TestActorPropertiesUpdate) {
     EXPECT_EQ(vector[0], position[0]);
     EXPECT_EQ(vector[1], position[1]);
     EXPECT_EQ(vector[2], position[2]);
+
+    delete tActor;
 }

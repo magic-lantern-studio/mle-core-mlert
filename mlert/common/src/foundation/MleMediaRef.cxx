@@ -126,6 +126,10 @@ MleMediaRef::isa(const char *type) const
 void
 MleMediaRef::setConverter(MleMediaRefConverter *converter)
 {
+    // The media reference owns its converter: the one that is replaced is
+    // deleted (unless it is the one that is set again).
+    if (m_converter != converter)
+        deleteConverter();
     m_converter = converter;
 }
 
@@ -145,6 +149,7 @@ MleMediaRef::deleteConverter(void)
     if (m_converter)
     {
         delete m_converter;
+        m_converter = NULL;
     }
 }
 
@@ -178,8 +183,9 @@ MleMediaRef::load(unsigned long numEntries,void *usrData)
         // Allocate a new reference.
         newReference = (MleMediaLoadReference *)mlMalloc(
             sizeof(MleMediaLoadReference));
-        newReference->flags = entries[0].m_flags;
-        const char *filename = entries[0].m_filename;
+        newReference->next = NULL;
+        newReference->flags = entries[i].m_flags;
+        const char *filename = entries[i].m_filename;
         newReference->buffer = mlFilenameExpand(filename);
         newReference->bufsiz = strlen(filename);
 
@@ -208,6 +214,7 @@ MleMediaRef::load(unsigned long numEntries,void *usrData)
         // Allocate a new reference.
         newReference = (MleMediaLoadReference *) mlMalloc(
             sizeof(MleMediaLoadReference));
+        newReference->next = NULL;
     
         pp->readMedia(getMediaRefCB,&mrefData);
         newReference->flags = mrefData.m_flags;
@@ -250,6 +257,10 @@ MleMediaRef::unload(void)
         mlFree(nextReference);
         nextReference = tmp;
     }
+
+    // Nothing is left: unload can be called again, and the destructor calls it.
+    m_references = NULL;
+    m_numReferences = 0;
 }
 
 

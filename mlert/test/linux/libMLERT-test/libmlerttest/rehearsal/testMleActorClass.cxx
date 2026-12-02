@@ -151,6 +151,12 @@ TEST(MleActorClassTest, AddMember) {
     EXPECT_EQ(51,tActor->age[2]);
     EXPECT_EQ(57,tActor->age[3]);
 
+    // The class does not own the entries or the actor.
+    delete tActor;
+    delete idEntry;
+    delete textEntry;
+    delete ageEntry;
+
     // The class is not deleted: the constructor registered it, and the
     // destructor does not remove it from the registry (MleActorClass.cxx),
     // so the registry would delete it again when the process ends.
@@ -238,4 +244,6 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	// Test for non-registered property
 	const MleActorMember *idMember = tActorClass->findMember("id");
 	ASSERT_TRUE(idMember == NULL); // id Property is not registered by TestActor initClass()
+
+    delete tActor;
 }

@@ -48,7 +48,7 @@ MLE_ACTOR_SOURCE(TestActor,MleActor)
 TestActor::TestActor()
   : id(0), text(NULL)
 {
-	length.resize(1);
+	length.resize(3);
 	length[0] = 1.0f;
 	length[1] = 1.0f;
 	length[2] = 1.0f;
@@ -62,7 +62,11 @@ TestActor::TestActor()
 
 
 TestActor::~TestActor()
-{}
+{
+	// The text was allocated by the property setter.
+	if (text != NULL)
+		mlFree(text);
+}
 
 
 void

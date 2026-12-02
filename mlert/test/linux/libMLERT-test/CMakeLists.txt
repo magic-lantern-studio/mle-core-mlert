@@ -143,7 +143,9 @@ set(MLERT_COMMON_TESTS
   libmlerttest/testMleSchedulerBehavior.cxx
   libmlerttest/testEventDispatcherBehavior.cxx
   libmlerttest/testNotifier.cxx
-  libmlerttest/testMonitor.cxx)
+  libmlerttest/testMonitor.cxx
+  libmlerttest/testObjectModel.cxx
+  libmlerttest/testMleMediaRef.cxx)
 # The inventor library has no MleEvent.cxx.
 if (NOT MLERT_FLAVOR STREQUAL "inventor")
   list(APPEND MLERT_COMMON_TESTS libmlerttest/testMleEvent.cxx)
@@ -153,6 +155,7 @@ if (MLERT_FLAVOR STREQUAL "runtime")
   set(MLERT_FLAVOR_TESTS
     libmlerttest/runtime/TestActor.cxx
     libmlerttest/runtime/testMleActor.cxx
+    libmlerttest/runtime/testActorGC.cxx
     title/runtimeTitle.cxx)
 else()
   set(MLERT_FLAVOR_DIR libmlerttest/rehearsal)
@@ -161,6 +164,7 @@ else()
     libmlerttest/rehearsal/TestActorClass.cxx
     libmlerttest/rehearsal/testMleActor.cxx
     libmlerttest/rehearsal/testMleActorClass.cxx
+    libmlerttest/rehearsal/testClassRegistries.cxx
     title/workprintTitle.cxx)
 endif()
 

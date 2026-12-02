@@ -57,6 +57,8 @@ TEST(MleActorTest, DefaultConstructor) {
 	MleActor *actor = new MleActor();
 
     EXPECT_TRUE(actor != NULL);
+
+    delete actor;
 }
 
 
@@ -67,6 +69,8 @@ TEST(MleActorTest, Create) {
 	MleActor *actor = _mlCreateTestActor();
 
 	EXPECT_TRUE(actor != NULL);
+
+    delete actor;
 }
 
 
@@ -96,6 +100,8 @@ TEST(MleActorTest, AttachRole) {
     MleRole *tRole = actor->getRole();
 
     EXPECT_EQ(role, tRole);
+
+    delete actor;   // and its role
 }
 
 
@@ -200,6 +206,8 @@ TEST(MleActorTest, TestActorProperties) {
     EXPECT_STREQ("Hello World!",textValue);
 
     TestActor::setProperty(tActor, textEntry->name, (unsigned char *)"Hello Colorado!");
+    // The setter replaced the text: the old pointer is not valid any more.
+    TestActor::getProperty(tActor, textEntry->name, (unsigned char **)&textValue);
     EXPECT_STREQ("Hello Colorado!",textValue);
 
     MleRTPropertyEntry *ageEntry = &mlRTActorProperties[2];
@@ -241,4 +249,6 @@ TEST(MleActorTest, TestActorProperties) {
     EXPECT_FLOAT_EQ(1.0f, pos[0]);
     EXPECT_FLOAT_EQ(1.0f, pos[1]);
     EXPECT_FLOAT_EQ(0.5f, pos[2]);
+
+    delete tActor;
 }
