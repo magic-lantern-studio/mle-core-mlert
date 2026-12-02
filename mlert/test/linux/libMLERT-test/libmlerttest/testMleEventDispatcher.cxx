@@ -91,6 +91,8 @@ TEST(MleEventDispatcherTest, DefaultConstructor) {
 
 	MleEventDispatcher *evMgr = new MleEventDispatcher();
     EXPECT_TRUE(evMgr != NULL);
+
+    delete evMgr;
 }
 
 TEST(MleEventDispatcherTest, Destructor) {

@@ -73,6 +73,8 @@ TEST(MleSchedulerTest, DefaultConstructor) {
 
 	MleScheduler *scheduler = new MleScheduler();
     EXPECT_TRUE(scheduler != NULL);
+
+    delete scheduler;
 }
 
 TEST(MleSchedulerTest, Destructor) {
@@ -269,7 +271,7 @@ class SchedObj
   public:
 
     SchedObj(char *s=(char *)"") :item(NULL) { str = strdup(s); };
-    ~SchedObj() { if (str) { delete str; } };
+    ~SchedObj() { if (str) { free(str); } };
 
     static void update(SchedObj *data);
     char*  getStr() { return str; };
@@ -344,8 +346,10 @@ scheduleObj(MleScheduler *sched, unsigned int i)
 	fflush(ML_DEBUG_OUTPUT_FILE);
 	//cout << "Add  [" << i << "] = " << obj << "\n" << flush;
 
-	// Save for future deletion.
-	(*obj->objArray)[obj->objArrayLen++] = (void*) obj;
+	// Save for future deletion. The array is added to: an index that is not
+	// in the array does not store (see MlePtrArray::operator []).
+	obj->objArray->add((void*) obj);
+	obj->objArrayLen++;
 }
 
 SchedObj*
