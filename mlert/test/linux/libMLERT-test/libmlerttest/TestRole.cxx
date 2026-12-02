@@ -2,7 +2,7 @@
 //
 // The MIT License (MIT)
 //
-// Copyright (c) 2016 - 2018 Wizzer Works
+// Copyright (c) 2017-2019 Wizzer Works
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -31,49 +31,19 @@
 //
 // COPYRIGHT_END
 
-// The stand-in title for the rehearsal and inventor (Digital Workprint)
-// libraries.
-//
-// libmlert does not link without the symbols that a title provides: mlLoadSet,
-// the functions that find a Group, Scene and MediaRef in the workprint by name
-// (loaddwp.cxx is not part of the library) and the functions that release the
-// workprint items of a loaded Group, Scene and MediaRef. This file supplies
-// stubs for them.
 
-// Include Magic Lantern header files.
-#include "mle/MleLoad.h"
-#include "mle/DwpGroup.h"
-#include "mle/DwpScene.h"
-#include "mle/DwpMediaRef.h"
+#include "TestRole.h"
 
-MleDwpGroup *_mlGetWorkprintGroup(const char * /*id*/)
+MLE_ROLE_SOURCE(TestRole,MleRole)
+
+int TestRole::s_live = 0;
+
+TestRole::TestRole(MleActor *actor) : MleRole(actor)
 {
-    return NULL;
+    s_live++;
 }
 
-MleDwpScene *_mlGetWorkprintScene(const char * /*id*/)
+TestRole::~TestRole()
 {
-    return NULL;
-}
-
-MleDwpMediaRef *_mlGetWorkprintMediaRef(const char * /*id*/)
-{
-    return NULL;
-}
-
-MleSet *mlLoadSet(const char * /*id*/)
-{
-    return NULL;
-}
-
-void _mlReleaseWorkprintGroup(MleDwpItem * /*item*/)
-{
-}
-
-void _mlReleaseWorkprintScene(MleDwpItem * /*item*/)
-{
-}
-
-void _mlReleaseWorkprintMediaRef(MleDwpMediaRef * /*item*/)
-{
+    s_live--;
 }

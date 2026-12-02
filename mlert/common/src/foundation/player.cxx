@@ -70,6 +70,8 @@ MlBoolean mlClosePlayer()
 {
 	if (_player != nullptr) {
 		mlFree(_player);
+		// The player can be initialized again, and closed again.
+		_player = nullptr;
 	}
 	return ML_TRUE;
 }

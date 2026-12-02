@@ -382,7 +382,10 @@ void parseStream(unsigned char *&streamPtrRef,
           case copyDynamicPropertyOpcode:
             {
                 int bytesToCopy = readInt(streamPtrRef, streamStart, streamEnd);
-                unsigned char *propertyValue = (unsigned char *)mlMalloc(bytesToCopy);
+                // The chunk has the bytes of a string without its end: the copy
+                // has one more byte for it, as a setter reads a string.
+                unsigned char *propertyValue = (unsigned char *)mlMalloc(bytesToCopy + 1);
+                propertyValue[bytesToCopy] = 0;
 
 #if defined(MLE_DEBUG)
                 if (chunkType == MLE_CHUNK_GROUP)
@@ -406,16 +409,15 @@ void parseStream(unsigned char *&streamPtrRef,
                     //propertyPtr = &((unsigned char**) currentSet)[propertyOffset];
                     propertyEntry->setProperty(currentSet, propertyEntry->name, propertyValue);
 
-                // Do NOT free temporary storage space, since it is not temporary!
-                //mlFree(propertyValue);
+                // The setter of a dynamic property (MLE_ACTOR_DYNAMIC_PROPERTY)
+                // makes a copy: the buffer is temporary.
+                mlFree(propertyValue);
             }
             break;
 
           case copyArrayPropertyOpcode:
             {
                 //MleArray<char> * propertyPtr = (MleArray<char> *)&((char *) currentActor)[propertyOffset];
-                MleArray<char> propertyValue;
-
 #if defined(MLE_DEBUG)
                 MLE_ASSERT(currentActor != NULL &&  getCurrentActorSize() > 0);
                 MLE_ASSERT(propertyEntry != NULL);
@@ -430,13 +432,16 @@ void parseStream(unsigned char *&streamPtrRef,
                     stdOutRawByte(*streamPtrRef);
                     *buf++ = nextStreamByte(streamPtrRef, streamStart, streamEnd);
                 }
-                propertyValue = charArray;
-
+                // The setter is given the array that was read (the elements are
+                // numElements of the property's type: the array is only typed
+                // char here). A copy of it as an array of char would copy
+                // numElements bytes, and not numElements elements.
                 if(chunkType == MLE_CHUNK_GROUP)
-        	        propertyEntry->setProperty(currentActor, propertyEntry->name, (unsigned char *)&propertyValue);
+        	        propertyEntry->setProperty(currentActor, propertyEntry->name, (unsigned char *)&charArray);
                 else if(chunkType == MLE_CHUNK_SET)
-                    propertyEntry->setProperty(currentSet, propertyEntry->name, (unsigned char *)&propertyValue);
+                    propertyEntry->setProperty(currentSet, propertyEntry->name, (unsigned char *)&charArray);
 
+                // The setter copied the elements: free the buffer.
                 MleArray<char> nulArray;
                 charArray = nulArray;
             }

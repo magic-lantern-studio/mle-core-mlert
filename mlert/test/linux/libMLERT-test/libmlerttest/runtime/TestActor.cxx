@@ -45,13 +45,29 @@ using namespace std;
 MLE_ACTOR_SOURCE(TestActor,MleActor)
 
 
+int TestActor::s_live = 0;
+int TestActor::s_initCount = 0;
+int TestActor::s_initIds[16];
+MleSet *TestActor::s_initSets[16];
+
+void TestActor::resetLog(void)
+{
+	s_initCount = 0;
+	for (int i = 0; i < 16; i++)
+	{
+		s_initIds[i] = -1;
+		s_initSets[i] = NULL;
+	}
+}
+
 TestActor::TestActor()
   : id(0), text(NULL)
 {
-	length.resize(3);
+	s_live++;
+	// One element: MleArray::resize cannot shrink an array (it asks for a
+	// negative number of elements), and a loader sets a smaller one.
+	length.resize(1);
 	length[0] = 1.0f;
-	length[1] = 1.0f;
-	length[2] = 1.0f;
 
 	position[0] = 1.0f;
 	position[1] = 1.0f;
@@ -61,8 +77,20 @@ TestActor::TestActor()
 }
 
 
+void TestActor::init(void)
+{
+	if (s_initCount < 16)
+	{
+		s_initIds[s_initCount] = id;
+		s_initSets[s_initCount] = MleSet::g_currentSet;
+	}
+	s_initCount++;
+}
+
+
 TestActor::~TestActor()
 {
+	s_live--;
 	// The text was allocated by the property setter.
 	if (text != NULL)
 		mlFree(text);

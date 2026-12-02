@@ -50,6 +50,17 @@ extern MleActor *_mlCreateTestActor(void);
 using namespace std;
 
 
+// The title's property table is in the order that the generator wrote it, so
+// the tests find an entry by its name.
+static MleRTPropertyEntry *findProperty(const char *name)
+{
+    for (MleRTPropertyEntry *e = mlRTActorProperties; e->name != NULL; e++)
+        if (strcmp(e->name, name) == 0)
+            return e;
+    return NULL;
+}
+
+
 TEST(MleActorTest, DefaultConstructor) {
     // This test is named "DefaultConstructor", and belongs to the "MleActorTest"
     // test case.
@@ -189,7 +200,7 @@ TEST(MleActorTest, TestActorProperties) {
     EXPECT_FLOAT_EQ(1.0f, pos[2]);
 
     // Testing global actor property callbacks.
-    MleRTPropertyEntry *idEntry = &mlRTActorProperties[0];
+    MleRTPropertyEntry *idEntry = findProperty("id");
     int idValue;
     idEntry->getProperty(tActor, idEntry->name, (unsigned char **)&idValue);
     //cout << "id Property value: " << idValue << endl;
@@ -199,7 +210,7 @@ TEST(MleActorTest, TestActorProperties) {
     idEntry->setProperty(tActor, idEntry->name, (unsigned char *)&idValue);
     EXPECT_EQ(idValue,tActor->id);
 
-    MleRTPropertyEntry *textEntry = &mlRTActorProperties[1];
+    MleRTPropertyEntry *textEntry = findProperty("text");
     char *textValue;
     TestActor::getProperty(tActor, textEntry->name, (unsigned char **)&textValue);
     //cout << "text Property alue: " << textValue << endl;
@@ -210,7 +221,7 @@ TEST(MleActorTest, TestActorProperties) {
     TestActor::getProperty(tActor, textEntry->name, (unsigned char **)&textValue);
     EXPECT_STREQ("Hello Colorado!",textValue);
 
-    MleRTPropertyEntry *ageEntry = &mlRTActorProperties[2];
+    MleRTPropertyEntry *ageEntry = findProperty("age");
     MleArray<int> ageValue;
     ageEntry->getProperty(tActor, ageEntry->name, (unsigned char **)&ageValue);
     //cout << "age Property value: " << ageValue << endl;
@@ -234,7 +245,7 @@ TEST(MleActorTest, TestActorProperties) {
     bday = (*ages)[3];
     EXPECT_EQ(4,bday);
 
-    MleRTPropertyEntry *positionEntry = &mlRTActorProperties[3];
+    MleRTPropertyEntry *positionEntry = findProperty("position");
     MlVector3 positionValue;
     positionEntry->getProperty(tActor, positionEntry->name, (unsigned char **)&positionValue);
     EXPECT_FLOAT_EQ(0.5f, positionValue[0]);

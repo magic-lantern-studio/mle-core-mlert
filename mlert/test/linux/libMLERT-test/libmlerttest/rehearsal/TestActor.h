@@ -47,6 +47,7 @@
 #include "math/rotation.h"
 #include "mle/MleObject.h"
 #include "mle/MleActor.h"
+#include "mle/MleSet.h"
 
 class TestActor : public MleActor
 {
@@ -75,6 +76,15 @@ class TestActor : public MleActor
 
     TestActor();
     virtual ~TestActor();
+
+    virtual void init(void);
+
+    // What happened, for the tests. Reset by resetLog().
+    static int s_live;
+    static int s_initCount;
+    static char s_initNames[16][32];
+    static MleSet *s_initSets[16];
+    static void resetLog(void);
 };
 
 #endif /* __TESTACTOR_H_ */

@@ -109,7 +109,7 @@ TEST(ActorGCTest, AGroupChunkCreatesTheActorsAndSetsTheirProperties)
 {
     unsigned char stream[] = {
         createActorOpcode, 0x00,                    // actor 0: TestActor
-        setPropertyOffsetOpcode, 0x00,              // property 0: id
+        setPropertyOffsetOpcode, 0x01,              // property 1: id (age, id, length, ...)
         setPropertyLengthOpcode, 0x04,              // 4 bytes
         copyPropertyOpcode, 42, 0, 0, 0,            // id = 42
         createActorOpcode, 0x00,                    // actor 1: TestActor

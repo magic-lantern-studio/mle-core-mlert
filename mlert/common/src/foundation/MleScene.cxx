@@ -84,7 +84,6 @@ MleScene::MleScene(void)
   : MlePtrContainer<MleGroup*>(8)
 {
 #ifdef MLE_DIGITAL_WORKPRINT
-    m_name = NULL;
     m_sceneClass = NULL;
 #endif /* MLE_DIGITAL_WORKPRINT */
 }
@@ -99,7 +98,6 @@ MleScene::~MleScene(void)
 
 #ifdef MLE_DIGITAL_WORKPRINT
     this->unregisterInstance();
-    if (m_name) mlFree(m_name);
 #endif /* MLE_DIGITAL_WORKPRINT */
 
     // Make sure we\'re no longer listed as the globally active scene.
@@ -171,11 +169,17 @@ MleDwpStrKeyDict MleScene::g_instanceRegistry;
 void
 MleScene::registerInstance(const char* name)
 {
+   // The name is the one of the container (getName), and is freed by it. A
+   // name that was registered before is replaced, and the new name can be
+   // the one that is replaced, so it is copied first.
 #ifdef _WINDOWS
-   this->m_name = _strdup(name);
+   char *copy = _strdup(name);
 #else
-   this->m_name = strdup(name);
+   char *copy = strdup(name);
 #endif
+   this->unregisterInstance();
+   free(this->m_name);
+   this->m_name = copy;
    g_instanceRegistry.set(this->m_name, this);
 }
 

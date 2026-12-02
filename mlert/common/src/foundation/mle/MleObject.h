@@ -101,4 +101,24 @@ class MLE_RUNTIME_API MleObject
     virtual ~MleObject();
 };
 
+#ifdef MLE_DIGITAL_WORKPRINT
+class MleDwpDatatype;
+class MleDwpDataUnion;
+typedef struct _MlePropertyEntry MlePropertyEntry;
+
+/**
+ * Converts the value of a workprint property to the type that the setter of
+ * the property takes, and calls the setter (which copies the value).
+ *
+ * @param object The object (an actor or a set) that has the property.
+ * @param entry The entry of the property in the class of the object.
+ * @param type The datatype of the member of the class.
+ * @param value The value from the workprint.
+ *
+ * @return 0 is returned.
+ */
+extern MLE_RUNTIME_API int mlePokeProperty(MleObject *object,
+    MlePropertyEntry *entry, const MleDwpDatatype *type, MleDwpDataUnion *value);
+#endif /* MLE_DIGITAL_WORKPRINT */
+
 #endif /* __MLE_OBJECT_H_ */

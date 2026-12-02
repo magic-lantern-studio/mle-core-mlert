@@ -204,7 +204,9 @@ MleSet::poke(const char *property,MleDwpDataUnion *value)
     // Transfer the value.
     MLE_ASSERT(value->m_datatype);
 
-    if ( value->m_datatype != member->getType() )
+    // The types are compared by name: the address of a datatype is not the
+    // same in the workprint library and in the runtime on every platform.
+    if ( strcmp(value->m_datatype->getName(), member->getType()->getName()) != 0 )
     {
         printf("type mismatch in setting property %s on %s (%s and %s).\n",
             property,getTypeName(),
@@ -214,9 +216,8 @@ MleSet::poke(const char *property,MleDwpDataUnion *value)
     }
 
     //value->m_datatype->get(value,(char *)this + member->getOffset());
-    MlePropertyEntry *entry = member->getEntry();
-    // TBD: the following will probably not work without some munging of MleDwpDataUnion. Need testing.
-    entry->setProperty(this, entry->name, (unsigned char *)value);
+    // Convert the value to what the setter takes, as an Actor does.
+    mlePokeProperty(this, member->getEntry(), member->getType(), value);
 
     return 0;
 }
@@ -239,9 +240,7 @@ MleSet::setName(char *newName)
         return;
     }
 
-    if (m_name)
-        mlFree(m_name);
-
+    // registerInstance replaces (and frees) the name that the set has.
     registerInstance(newName);
 }
 
@@ -253,11 +252,17 @@ MleSet::setName(char *newName)
 void
 MleSet::registerInstance(const char* n)
 {
+   // A set can be registered again (mlLoadSet does): the name that it had is
+   // replaced. The new name can be the old one, so it is copied first.
 #ifdef _WINDOWS
-   m_name = _strdup(n);
+   char *copy = _strdup(n);
 #else
-   m_name = strdup(n);
+   char *copy = strdup(n);
 #endif
+   unregisterInstance();
+   if (m_name)
+       mlFree(m_name);
+   m_name = copy;
    g_instanceRegistry.set(m_name, this);
 }
 

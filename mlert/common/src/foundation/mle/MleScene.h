@@ -347,8 +347,6 @@ class MLE_RUNTIME_API MleScene : public MlePtrContainer<MleGroup*>
 
   private:
 
-    // Instance name of a scene.
-    char *m_name;
 
 #endif /* MLE_DIGITAL_WORKPRINT */
 };

@@ -149,8 +149,14 @@ static MleActor *_mlCreateActor(MleDwpActor *wpa)
     if ( ac == NULL )
         return NULL;
 
+    // The set of an actor is the one of its role binding: an actor that has
+    // none must not get the one of the actor before it.
+    MleSet::g_currentSet = NULL;
+
     // Create the actor.
     MleActor *actor = ac->createInstance();
+    if ( actor == NULL )
+        return NULL;
 
     // Register with instance registry.
     if (actor) actor->registerInstance(wpa->getName());
@@ -310,6 +316,11 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
     }
     
     MleGroup *group = _mlCreateGroup(wpGroup);
+    if ( group == NULL )
+    {
+        printf("_mlLoadGroup: ERROR creating group %s.\n",wpGroup->getName());
+        return NULL;
+    }
 
     // Create a registry for actors.
     MleDwpStrKeyDict actorDict(32);
@@ -428,10 +439,10 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
         // Make sure both exist.
         if ( parent == NULL || child == NULL )
             printf("_mlLoadGroup: can't find roles for parent %s (0x%p) or child %s (0x%p).\n",da->getParent(),parent,da->getChild(),child);
-        else if ( sets[parentIndex] != sets[childIndex] )
+        else if ( sets[parentIndex - 1] != sets[childIndex - 1] )
             printf("_mlLoadGroup: set mismatch between parent %s and child %s.\n",da->getParent(),da->getChild());
-        else
-            sets[parentIndex]->attach(parent,child);
+        else if ( sets[parentIndex - 1] != NULL )
+            sets[parentIndex - 1]->attach(parent,child);
             
         // Now remove the child from the registry.
         //   We do this so no child can be given more
@@ -910,7 +921,7 @@ MleGroup *mlLoadGroup(const int indexToPpTOC)
     chunkInitialization(numActors);
     parseStream(chunkRef, actorGroupChunk, actorGroupChunk + length,
         MLE_CHUNK_GROUP);
-    delete actorGroupChunk;
+    delete [] actorGroupChunk;
     for (int i = 0; i < g_actorRegistryPtr - g_actorRegistry; i++)
     {
         // Set the current Set.
@@ -934,8 +945,8 @@ MleGroup *mlLoadGroup(const int indexToPpTOC)
     MleSet::g_currentSet = NULL;
 
     // Clean up before exit.
-    delete g_actorRegistry;
-    delete _mleSetArray;
+    delete [] g_actorRegistry;
+    delete [] _mleSetArray;
 
     return group;
 }
@@ -992,7 +1003,7 @@ MleScene *mlLoadScene(const int indexToPpTOC)
     scene->init();
 
     // Clean up before exit.
-    delete sceneChunk;
+    delete [] sceneChunk;
 
     return scene;
 }

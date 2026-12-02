@@ -43,6 +43,7 @@
 #include "mle/mlMalloc.h"
 #include "mle/MleObject.h"
 #include "mle/MleActor.h"
+#include "mle/MleSet.h"
 #include "math/vector.h"
 #include "math/transfrm.h"
 
@@ -66,6 +67,15 @@ class TestActor : public MleActor
 
     TestActor();
     virtual ~TestActor();
+
+    virtual void init(void);
+
+    // What happened, for the tests. Reset by resetLog().
+    static int s_live;
+    static int s_initCount;
+    static int s_initIds[16];
+    static MleSet *s_initSets[16];
+    static void resetLog(void);
 };
 
 #endif /* __TESTACTOR_H_ */

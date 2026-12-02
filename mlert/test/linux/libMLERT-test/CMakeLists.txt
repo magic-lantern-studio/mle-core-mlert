@@ -130,6 +130,11 @@ endif()
 # The tests of the shared code, and the stand-in title with the tests that
 # need its classes. The inventor library is built from the rehearsal sources
 # (without MLE_REHEARSAL), so it uses the same tests and title as rehearsal.
+# loadSet.cxx and loaddwp.cxx are linked into the title by libmlloaders; the
+# tests build them from the source tree of this library.
+get_filename_component(MLERT_SOURCE_DIR
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../../common/src/foundation ABSOLUTE)
+
 set(MLERT_COMMON_TESTS
   libmlerttest/libmlerttest.cxx
   libmlerttest/fixtures.cxx
@@ -145,27 +150,43 @@ set(MLERT_COMMON_TESTS
   libmlerttest/testNotifier.cxx
   libmlerttest/testMonitor.cxx
   libmlerttest/testObjectModel.cxx
-  libmlerttest/testMleMediaRef.cxx)
+  libmlerttest/testMleMediaRef.cxx
+  libmlerttest/TestRole.cxx
+  libmlerttest/TestSet.cxx)
 # The inventor library has no MleEvent.cxx.
 if (NOT MLERT_FLAVOR STREQUAL "inventor")
   list(APPEND MLERT_COMMON_TESTS libmlerttest/testMleEvent.cxx)
 endif()
 if (MLERT_FLAVOR STREQUAL "runtime")
   set(MLERT_FLAVOR_DIR libmlerttest/runtime)
+  set(MLERT_TITLE_SUBDIR runtime)
   set(MLERT_FLAVOR_TESTS
     libmlerttest/runtime/TestActor.cxx
     libmlerttest/runtime/testMleActor.cxx
     libmlerttest/runtime/testActorGC.cxx
-    title/runtimeTitle.cxx)
+    libmlerttest/runtime/testLoadPlayprint.cxx
+    title/runtime/mltables.cxx
+    title/runtime/toc.cxx
+    # mlLoadSet is in the loaders, in the source tree of this library.
+    ${MLERT_SOURCE_DIR}/loadSet.cxx)
 else()
   set(MLERT_FLAVOR_DIR libmlerttest/rehearsal)
+  set(MLERT_TITLE_SUBDIR workprint)
   set(MLERT_FLAVOR_TESTS
     libmlerttest/rehearsal/TestActor.cxx
     libmlerttest/rehearsal/TestActorClass.cxx
     libmlerttest/rehearsal/testMleActor.cxx
     libmlerttest/rehearsal/testMleActorClass.cxx
     libmlerttest/rehearsal/testClassRegistries.cxx
-    title/workprintTitle.cxx)
+    # The loaders of workprints (libmlloaders) are in the source tree.
+    ${MLERT_SOURCE_DIR}/loadSet.cxx
+    ${MLERT_SOURCE_DIR}/loaddwp.cxx)
+  if (MLERT_FLAVOR STREQUAL "rehearsal")
+    list(APPEND MLERT_FLAVOR_TESTS ${MLERT_SOURCE_DIR}/player.cxx)
+    # player.h is not installed with the other headers: it is looked up last.
+    set(MLERT_EXTRA_INCLUDES ${MLERT_SOURCE_DIR})
+  endif()
+  list(APPEND MLERT_FLAVOR_TESTS libmlerttest/testLoadWorkprint.cxx)
 endif()
 
 # The unit test library, libmlerttest. It is not linked against Google Test or
@@ -177,7 +198,13 @@ target_include_directories(mlerttest PRIVATE
   libmlerttest
   ${MLERT_FLAVOR_DIR}
   $ENV{MLE_ROOT}/include
-  $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>)
+  $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>
+  ${MLERT_EXTRA_INCLUDES})
+
+# The workprint and the golden playprints are in title.
+
+target_compile_definitions(mlerttest PRIVATE
+  MLERT_TITLE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/title/${MLERT_TITLE_SUBDIR}")
 
 # The unit test runner.
 add_executable(exampleProgram exampleProgram/exampleProgram.cxx)

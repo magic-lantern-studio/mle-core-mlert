@@ -183,8 +183,6 @@ class MLE_RUNTIME_API MleGroup : public MlePtrContainer<MleActor*>
 
   private:
 
-	// The name of the group.
-    char* m_name;
 
 #endif /* MLE_DIGITAL_WORKPRINT */
 };

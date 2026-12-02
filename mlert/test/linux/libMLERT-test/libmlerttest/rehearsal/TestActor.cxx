@@ -45,9 +45,37 @@ using namespace std;
 MLE_ACTOR_SOURCE(TestActor,MleActor)
 
 
+int TestActor::s_live = 0;
+int TestActor::s_initCount = 0;
+char TestActor::s_initNames[16][32];
+MleSet *TestActor::s_initSets[16];
+
+void TestActor::resetLog(void)
+{
+	s_initCount = 0;
+	for (int i = 0; i < 16; i++)
+	{
+		s_initNames[i][0] = 0;
+		s_initSets[i] = NULL;
+	}
+}
+
+void TestActor::init(void)
+{
+	if (s_initCount < 16)
+	{
+		const char *name = getName();
+		strncpy(s_initNames[s_initCount], name ? name : "", 31);
+		s_initNames[s_initCount][31] = 0;
+		s_initSets[s_initCount] = MleSet::g_currentSet;
+	}
+	s_initCount++;
+}
+
 TestActor::TestActor()
   : id(0), text(NULL)
 {
+	s_live++;
 	// Initialize position Property.
 	position[0] = 100.0;
 	position[1] = 50.0;
@@ -75,6 +103,7 @@ TestActor::TestActor()
 
 TestActor::~TestActor()
 {
+	s_live--;
 	// The text was allocated by the property setter.
 	if (text != NULL)
 		mlFree(text);

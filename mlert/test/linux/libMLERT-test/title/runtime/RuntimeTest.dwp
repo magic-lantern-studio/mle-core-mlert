@@ -1,0 +1,53 @@
+#DWP 1.0 ascii
+( SetDef TestSet
+  ( HeaderFile TestSet.h )
+  ( PropertyDef setPosition MlVector2 )
+  ( PropertyDef setSize MlVector2 )
+)
+( Stage TestStage TestStageClass
+  ( Set theSet TestSet
+    ( Property setPosition MlVector2 1.0 2.0 )
+    ( Property setSize MlVector2 640.0 480.0 )
+  )
+)
+( ActorDef TestActor
+  ( HeaderFile TestActor.h )
+  ( PropertyDef id int )
+  ( PropertyDef text string )
+  ( PropertyDef age IntArray )
+  ( PropertyDef length FloatArray )
+  ( PropertyDef position MlVector3 )
+  ( PropertyDef orientation MlTransform )
+  ( RoleSetMapping TestRole TestSet )
+)
+( RoleDef TestRole
+  ( HeaderFile TestRole.h )
+)
+( Scene scene1 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group group1 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor first TestActor
+      ( Property id int 7 )
+      ( Property text string "hello" )
+      ( Property age IntArray [ 1 , 2 , 300 ] )
+      ( Property length FloatArray [ 1.5 , 2.5 ] )
+      ( Property position MlVector3 10.0 20.0 30.0 )
+      ( RoleBinding TestRole theSet )
+    )
+    ( Actor second TestActor
+      ( Property id int 8 )
+      ( RoleBinding TestRole theSet )
+    )
+    ( Actor third TestActor
+      ( Property id int 9 )
+    )
+  )
+  ( Group group2 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor lone TestActor
+      ( Property id int 10 )
+      ( RoleBinding TestRole theSet )
+    )
+  )
+)

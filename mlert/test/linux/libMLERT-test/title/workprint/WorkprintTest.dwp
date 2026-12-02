@@ -1,0 +1,54 @@
+#DWP 1.0 ascii
+( SetDef TestSet
+  ( HeaderFile TestSet.h )
+  ( PropertyDef setPosition MlVector2 )
+  ( PropertyDef setSize MlVector2 )
+)
+( Stage TestStage TestStageClass
+  ( Set theSet TestSet
+    ( Property setPosition MlVector2 1.0 2.0 )
+    ( Property setSize MlVector2 640.0 480.0 )
+  )
+)
+( ActorDef TestActor
+  ( HeaderFile TestActor.h )
+  ( PropertyDef position MlVector3 )
+  ( PropertyDef cameraType int )
+  ( RoleSetMapping TestRole TestSet )
+)
+( RoleDef TestRole
+  ( HeaderFile TestRole.h )
+)
+( ActorTemplate TemplateActor TestActor
+  ( Property cameraType int 77 )
+  ( Property position MlVector3 5.0 5.0 5.0 )
+)
+( Scene scene1 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group group1 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor first TestActor
+      ( Property cameraType int 3 )
+      ( Property position MlVector3 10.0 20.0 30.0 )
+      ( RoleBinding TestRole theSet )
+    )
+    ( Actor second TestActor
+      ( Property cameraType int 4 )
+      ( RoleBinding TestRole theSet )
+      ( RoleAttachment first second )
+    )
+    ( Actor third TestActor
+      ( Property cameraType int 5 )
+    )
+    ( Actor templated TemplateActor
+      ( Property position MlVector3 6.0 6.0 6.0 )
+    )
+  )
+  ( Group group2 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor lone TestActor
+      ( Property cameraType int 10 )
+      ( RoleBinding TestRole theSet )
+    )
+  )
+)

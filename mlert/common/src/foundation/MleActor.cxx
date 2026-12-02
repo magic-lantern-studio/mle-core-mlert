@@ -256,6 +256,110 @@ MleActor::getClass(void)
     return m_actorClass;
 }
 
+
+// Converts the value of a workprint property to the type that the setter of the
+// property takes, calls the setter, and gives back what the conversion made.
+// The setter copies what it is given.
+int
+mlePokeProperty(MleObject *object, MlePropertyEntry *entry,
+    const MleDwpDatatype *type, MleDwpDataUnion *value)
+{
+    //value->m_datatype->get(value,(char *)this + member->getOffset());
+    unsigned char *pvalue;
+    //if (type->isa(MleDwpFloatArray::typeId)) {
+    if (! strcmp(type->getName(), "FloatArray")) {
+        const MleDwpFloatArray *dwpFloatArray = (MleDwpFloatArray *)type;
+        MleArray<float> *array = new MleArray<float>;
+        dwpFloatArray->get(value, array);
+        pvalue = (unsigned char *)array;
+    //} else if (type->isa(MleDwpIntArray::typeId)) {
+    } else if (! strcmp(type->getName(), "IntArray")) {
+        const MleDwpIntArray *dwpIntArray = (MleDwpIntArray *)type;
+        MleArray<int> *array = new MleArray<int>;
+        dwpIntArray->get(value, array);
+        pvalue = (unsigned char *)array;
+    //} else if (type->isa(MleDwpScalarArray::typeId)) {
+    } else if (! strcmp(type->getName(), "ScalarArray")) {
+        const MleDwpScalarArray *dwpScalarArray = (MleDwpScalarArray *)type;
+        MleArray<MlScalar> *array = new MleArray<MlScalar>;
+        dwpScalarArray->get(value, array);
+        pvalue = (unsigned char *)array;
+    //} else if (type->isa(MleDwpVector3Array::typeId)) {
+    } else if (! strcmp(type->getName(), "Vector3Array")) {
+        const MleDwpVector3Array *dwpVec3Array = (MleDwpVector3Array *)type;
+        MleArray<MlVector3> *array = new MleArray<MlVector3>;
+        dwpVec3Array->get(value, array);
+        pvalue = (unsigned char *)array;
+    //} else if (type->isa(MleDwpVector2::typeId)) {
+    } else if (! strcmp(type->getName(), "MlVector2")) {
+        const MleDwpVector2 *dwpVec2 = (MleDwpVector2 *)type;
+        MlVector2 *vector = new MlVector2();
+        dwpVec2->get(value, vector);
+        pvalue = (unsigned char *)vector;
+    //} else if (type->isa(MleDwpVector3::typeId)) {
+    } else if (! strcmp(type->getName(), "MlVector3")) {
+        const MleDwpVector3 *dwpVec3 = (MleDwpVector3 *)type;
+        MlVector3 *vector = new MlVector3();
+        dwpVec3->get(value, vector);
+        pvalue = (unsigned char *)vector;
+    //} else if (type->isa(MleDwpVector4::typeId)) {
+    } else if (! strcmp(type->getName(), "MlVector4")) {
+        const MleDwpVector4 *dwpVec4 = (MleDwpVector4 *)type;
+        MlVector4 *vector = new MlVector4();
+        dwpVec4->get(value, vector);
+        pvalue = (unsigned char *)vector;
+    //} else if (type->isa(MleDwpTransform::typeId)) {
+    } else if (! strcmp(type->getName(), "MlTransform")) {
+        const MleDwpTransform *dwpTran = (MleDwpTransform *)type;
+        MlTransform *transfrm = new MlTransform();
+        dwpTran->get(value, transfrm);
+        pvalue = (unsigned char *)transfrm;
+    //} else if (type->isa(MleDwpRotation::typeId)) {
+    } else if (! strcmp(type->getName(), "MlRotation")) {
+        const MleDwpRotation *dwpRot = (MleDwpRotation *)type;
+        MlRotation *rotation = new MlRotation();
+        dwpRot->get(value, rotation);
+        pvalue = (unsigned char *)rotation;
+    } else if (! strcmp(type->getName(), "string")) {
+        const MleDwpString *dwpStr = (MleDwpString *)type;
+        //char *str = (char *) mlMalloc(dwpStr->getSize() + 1);
+        char *str;
+        // Memory is allocated for the string by the following get() query.
+        dwpStr->get(value, &str);
+        pvalue = (unsigned char *)str;
+    } else {
+        // This should work for anonymous data types (i.e. int, float, etc.)
+        pvalue = (unsigned char *)value;
+    }
+
+    // Set value from DWP into Actor property. Note: other data types may need to be
+    // translated in addition to arrays.
+    entry->setProperty(object, entry->name, pvalue);
+
+    // Clean up
+    /*
+    if (type->isa(MleDwpVector2::typeId)) { delete ((MlVector2 *)pvalue); }
+    else if (type->isa(MleDwpVector3::typeId)) { delete ((MlVector3 *)pvalue); }
+    else if (type->isa(MleDwpVector4::typeId)) { delete ((MlVector4 *)pvalue); }
+    else if (type->isa(MleDwpTransform::typeId)) { delete ((MlTransform *)pvalue); }
+    else if (type->isa(MleDwpRotation::typeId)) { delete ((MlRotation*)pvalue); }
+    */
+
+    if (! strcmp(type->getName(), "MlVector2")) { delete ((MlVector2 *)pvalue); }
+    else if (! strcmp(type->getName(), "MlVector3")) { delete ((MlVector3 *)pvalue); }
+    else if (! strcmp(type->getName(), "MlVector4")) { delete ((MlVector4 *)pvalue); }
+    else if  (! strcmp(type->getName(), "MlTransform")) { delete ((MlTransform *)pvalue); }
+    else if (! strcmp(type->getName(), "MlRotation")) { delete ((MlRotation *)pvalue); }
+    else if (! strcmp(type->getName(), "FloatArray")) { delete ((MleArray<float> *)pvalue); }
+    else if (! strcmp(type->getName(), "IntArray")) { delete ((MleArray<int> *)pvalue); }
+    else if (! strcmp(type->getName(), "ScalarArray")) { delete ((MleArray<MlScalar> *)pvalue); }
+    else if (! strcmp(type->getName(), "Vector3Array")) { delete ((MleArray<MlVector3> *)pvalue); }
+    else if (! strcmp(type->getName(), "string")) { mlFree((char *)pvalue); }
+
+    return 0;
+}
+
+
 int
 MleActor::poke(const char *property,MleDwpDataUnion *value)
 {
@@ -289,99 +393,8 @@ MleActor::poke(const char *property,MleDwpDataUnion *value)
         return 1;
     }
 
-    //value->m_datatype->get(value,(char *)this + member->getOffset());
-    MlePropertyEntry *entry = member->getEntry();
-    unsigned char *pvalue;
-    //if (member->getType()->isa(MleDwpFloatArray::typeId)) {
-    if (! strcmp(member->getType()->getName(), "FloatArray")) {
-        const MleDwpFloatArray *dwpFloatArray = (MleDwpFloatArray *)member->getType();
-        MleArray<float> *array = new MleArray<float>;
-        dwpFloatArray->get(value, array);
-        pvalue = (unsigned char *)array;
-    //} else if (member->getType()->isa(MleDwpIntArray::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "IntArray")) {
-        const MleDwpIntArray *dwpIntArray = (MleDwpIntArray *)member->getType();
-        MleArray<int> *array = new MleArray<int>;
-        dwpIntArray->get(value, array);
-        pvalue = (unsigned char *)array;
-    //} else if (member->getType()->isa(MleDwpScalarArray::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "ScalarArray")) {
-        const MleDwpScalarArray *dwpScalarArray = (MleDwpScalarArray *)member->getType();
-        MleArray<MlScalar> *array = new MleArray<MlScalar>;
-        dwpScalarArray->get(value, array);
-        pvalue = (unsigned char *)array;
-    //} else if (member->getType()->isa(MleDwpVector3Array::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "Vector3Array")) {
-        const MleDwpVector3Array *dwpVec3Array = (MleDwpVector3Array *)member->getType();
-        MleArray<MlVector3> *array = new MleArray<MlVector3>;
-        dwpVec3Array->get(value, array);
-        pvalue = (unsigned char *)array;
-    //} else if (member->getType()->isa(MleDwpVector2::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "MlVector2")) {
-        const MleDwpVector2 *dwpVec2 = (MleDwpVector2 *)member->getType();
-        MlVector2 *vector = new MlVector2();
-        dwpVec2->get(value, vector);
-        pvalue = (unsigned char *)vector;
-    //} else if (member->getType()->isa(MleDwpVector3::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "MlVector3")) {
-        const MleDwpVector3 *dwpVec3 = (MleDwpVector3 *)member->getType();
-        MlVector3 *vector = new MlVector3();
-        dwpVec3->get(value, vector);
-        pvalue = (unsigned char *)vector;
-    //} else if (member->getType()->isa(MleDwpVector4::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "MlVector4")) {
-        const MleDwpVector4 *dwpVec4 = (MleDwpVector4 *)member->getType();
-        MlVector4 *vector = new MlVector4();
-        dwpVec4->get(value, vector);
-        pvalue = (unsigned char *)vector;
-    //} else if (member->getType()->isa(MleDwpTransform::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "MlTransform")) {
-        const MleDwpTransform *dwpTran = (MleDwpTransform *)member->getType();
-        MlTransform *transfrm = new MlTransform();
-        dwpTran->get(value, transfrm);
-        pvalue = (unsigned char *)transfrm;
-    //} else if (member->getType()->isa(MleDwpRotation::typeId)) {
-    } else if (! strcmp(member->getType()->getName(), "MlRotation")) {
-        const MleDwpRotation *dwpRot = (MleDwpRotation *)member->getType();
-        MlRotation *rotation = new MlRotation();
-        dwpRot->get(value, rotation);
-        pvalue = (unsigned char *)rotation;
-    } else if (! strcmp(member->getType()->getName(), "string")) {
-        const MleDwpString *dwpStr = (MleDwpString *)member->getType();
-        //char *str = (char *) mlMalloc(dwpStr->getSize() + 1);
-        char *str;
-        // Memory is allocated for the string by the following get() query.
-        dwpStr->get(value, &str);
-        pvalue = (unsigned char *)str;
-    } else {
-        // This should work for anonymous data types (i.e. int, float, etc.)
-        pvalue = (unsigned char *)value;
-    }
-
-    // Set value from DWP into Actor property. Note: other data types may need to be
-    // translated in addition to arrays.
-    entry->setProperty(this, entry->name, pvalue);
-
-    // Clean up
-    /*
-    if (member->getType()->isa(MleDwpVector2::typeId)) { delete ((MlVector2 *)pvalue); }
-    else if (member->getType()->isa(MleDwpVector3::typeId)) { delete ((MlVector3 *)pvalue); }
-    else if (member->getType()->isa(MleDwpVector4::typeId)) { delete ((MlVector4 *)pvalue); }
-    else if (member->getType()->isa(MleDwpTransform::typeId)) { delete ((MlTransform *)pvalue); }
-    else if (member->getType()->isa(MleDwpRotation::typeId)) { delete ((MlRotation*)pvalue); }
-    */
-
-    if (! strcmp(member->getType()->getName(), "MlVector2")) { delete ((MlVector2 *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "MlVector3")) { delete ((MlVector3 *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "MlVector4")) { delete ((MlVector4 *)pvalue); }
-    else if  (! strcmp(member->getType()->getName(), "MlTransform")) { delete ((MlTransform *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "MlRotation")) { delete ((MlRotation *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "FloatArray")) { delete ((MleArray<float> *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "IntArray")) { delete ((MleArray<int> *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "ScalarArray")) { delete ((MleArray<MlScalar> *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "Vector3Array")) { delete ((MleArray<MlVector3> *)pvalue); }
-    else if (! strcmp(member->getType()->getName(), "string")) { mlFree((char *)pvalue); }
-
+    // Set the value from the DWP into the property.
+    mlePokeProperty(this, member->getEntry(), member->getType(), value);
     return 0;
 }
 
