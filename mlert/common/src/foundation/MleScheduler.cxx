@@ -407,7 +407,8 @@ MleSchedulerItem* MleScheduler::insertFunc(MleSchedulerPhase *phase,
                  )
 {
     MLE_ASSERT(NULL != phase);
-    
+    // A NULL function marks an item that was removed.
+    MLE_ASSERT(NULL != func);
     
     // if run out of allocated memory for items
     if (m_freeItem == NULL)
@@ -462,6 +463,12 @@ MleSchedulerItem* MleScheduler::insertFunc(MleSchedulerPhase *phase,
 // Internal function to perform queue remove
 void MleScheduler::remove(MleSchedulerItem* ctrlBlk)
 {
+    // An item that was removed has no function (see below) and is in the
+    // pool of free items: removing it again would link the pool into the
+    // phase it was in.
+    if (NULL == ctrlBlk || NULL == ctrlBlk->m_func)
+        return;
+
 #ifdef MLE_REHEARSAL
     // The deletion monitor is not to call us for this item any more.
     MleMonitor::g_deleteNotifier.removeCallback(ctrlBlk->m_tag,(MleNotifierFunc)notify,this);
@@ -478,6 +485,7 @@ void MleScheduler::remove(MleSchedulerItem* ctrlBlk)
     }
     ctrlBlk->m_next = m_freeItem;
     m_freeItem = ctrlBlk;
+    ctrlBlk->m_func = NULL;
 #if defined(MLE_DEBUG)
     if ( ctrlBlk->m_name != NULL ) {
         mlFree(ctrlBlk->m_name);
@@ -486,8 +494,10 @@ void MleScheduler::remove(MleSchedulerItem* ctrlBlk)
     }
     else
     {
-    // Tell the go() function to delete it later.
+    // Tell the go() function to delete it later. It is not called again,
+    // and is not removed again.
     m_deleteItem = ctrlBlk;
+    ctrlBlk->m_func = NULL;
     }
 }
 

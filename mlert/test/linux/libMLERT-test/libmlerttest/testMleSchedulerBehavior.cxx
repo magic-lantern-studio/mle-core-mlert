@@ -383,6 +383,69 @@ TEST_F(SchedulerTest, RemovingAPhaseThatIsNotThereChangesNothing)
 }
 
 namespace {
+// Removes the first, a middle and the last item of a phase twice, with
+// functions inserted after that, and checks what runs.
+void removeTwice()
+{
+    MleScheduler s(1, 4);
+    g_sched = &s;
+    MleSchedulerPhase *p = s.insertPhase();
+    MleSchedulerItem *i1 = addFn(&s, p, logFn, a, tagX);
+    MleSchedulerItem *i2 = addFn(&s, p, logFn, b);
+    MleSchedulerItem *i3 = addFn(&s, p, logFn, c);
+    MleSchedulerItem *i4 = addFn(&s, p, logFn, d, tagX);
+    s.remove(i1);
+    s.remove(i1);
+    s.remove(i2);
+    s.remove(i2);
+    s.remove(i4);
+    s.remove(i4);
+    s.remove((void *)tagX);     // nothing left with the tag
+    s.remove(i1);
+    s.remove((MleSchedulerItem *)NULL);
+    g_order.clear();
+    s.go(p);
+    if (joined() != "c")
+        _exit(1);
+    // The pool of free items is not damaged: three new items are three items.
+    static char e[] = "e";
+    static char f[] = "f";
+    static char g[] = "g";
+    addFn(&s, p, logFn, e);
+    addFn(&s, p, logFn, f);
+    addFn(&s, p, logFn, g);
+    g_order.clear();
+    s.go(p);
+    if (joined() != "cefg")
+        _exit(2);
+    s.remove(i3);
+    s.remove(i3);
+    g_order.clear();
+    s.go(p);
+    if (joined() != "efg")
+        _exit(3);
+}
+}
+
+TEST_F(SchedulerTest, AnItemThatWasRemovedIsNotRemovedAgain)
+{
+    ChildResult r = runInChild(removeTwice);
+    EXPECT_TRUE(r.exited) << "signal " << r.signal;
+    EXPECT_EQ(0, r.code);
+}
+
+TEST_F(SchedulerTest, AnItemThatWasRemovedByItsOwnFunctionIsNotRemovedAgain)
+{
+    MleSchedulerPhase *p = m_sched->insertPhase();
+    g_self = addFn(m_sched, p, removeSelfFn, a);
+    addFn(m_sched, p, removeSelfFn, b);    // removes g_self, which is a's, again
+    addFn(m_sched, p, logFn, c);
+    m_sched->go(p);
+    m_sched->go(p);
+    EXPECT_EQ("abcbc", joined());
+}
+
+namespace {
 void noItems()
 {
     MleScheduler s(2, 0);

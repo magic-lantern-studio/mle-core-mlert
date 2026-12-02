@@ -228,6 +228,10 @@ class MLE_RUNTIME_API MleScheduler
 	 * Remove a scheduled item based on a specific
      * MleSchedulerItem* (when the function was scheduled).
 	 *
+	 * An item that was removed is not removed again: remove with it does
+	 * nothing, until the item is used again by insertFunc (a pointer that
+	 * is kept after that is the new function's).
+	 *
 	 * @param item A pointer to the MleSchedulerItem that was
 	 * registered upon insertion.
      */
