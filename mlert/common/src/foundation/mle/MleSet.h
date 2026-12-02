@@ -200,7 +200,8 @@ class MleDwpDataUnion;
 		#MEMBER,#TYPE,((char *)&((SET *)0)->MEMBER) - (char *)0)
 #else
 #define mleRegisterSetMember(SET,MEMBER,TYPE) \
-	MlePropertyEntry *entryFor##MEMBER = new MlePropertyEntry(); \
+	static MlePropertyEntry entryFor##MEMBER##Storage; \
+    MlePropertyEntry *entryFor##MEMBER = &entryFor##MEMBER##Storage; \
 	entryFor##MEMBER->name = #MEMBER; \
 	entryFor##MEMBER->getProperty = SET::getProperty; \
 	entryFor##MEMBER->setProperty = SET::setProperty; \

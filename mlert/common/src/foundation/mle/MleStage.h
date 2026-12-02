@@ -601,7 +601,8 @@ class MLE_RUNTIME_API MleStage : public MleObject
         #MEMBER,#TYPE,((char *)&((STAGE *)0)->MEMBER) - (char *)0)
 #else
 #define mleRegisterStageMember(STAGE,MEMBER,TYPE) \
-    MlePropertyEntry *entryFor##MEMBER = new MlePropertyEntry(); \
+    static MlePropertyEntry entryFor##MEMBER##Storage; \
+    MlePropertyEntry *entryFor##MEMBER = &entryFor##MEMBER##Storage; \
     entryFor##MEMBER->name = #MEMBER; \
     entryFor##MEMBER->getProperty = STAGE::getProperty; \
     entryFor##MEMBER->setProperty = STAGE::setProperty; \

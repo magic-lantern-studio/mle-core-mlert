@@ -258,7 +258,8 @@ class MleRole;
 	#MEMBER,#TYPE,((char *)&((ACTOR *)0)->MEMBER) - (char *)0)
 #else
 #define mleRegisterActorMember(ACTOR,MEMBER,TYPE) \
-	MlePropertyEntry *entryFor##MEMBER = new MlePropertyEntry(); \
+	static MlePropertyEntry entryFor##MEMBER##Storage; \
+    MlePropertyEntry *entryFor##MEMBER = &entryFor##MEMBER##Storage; \
 	entryFor##MEMBER->name = #MEMBER; \
 	entryFor##MEMBER->getProperty = ACTOR::getProperty; \
 	entryFor##MEMBER->setProperty = ACTOR::setProperty; \
