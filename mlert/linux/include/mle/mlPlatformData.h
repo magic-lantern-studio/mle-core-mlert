@@ -43,7 +43,7 @@
 
 // Include system header files.
 #if defined(_WINDOWS)
-#define _WINDOWS_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #endif /* _WINDOWS */
 #if defined(__linux__) || defined(__APPLE__)

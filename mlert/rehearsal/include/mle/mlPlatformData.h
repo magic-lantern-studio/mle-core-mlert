@@ -42,10 +42,10 @@
 #define __MLE_REHEARSAL_PLATFORMDATA_H_
 
 // Include system header files.
-#if defined(WIN32)
+#if defined(_WINDOWS)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#endif /* WIN32 */
+#endif /* _WINDOWS */
 #if defined(__linux__) || defined(__APPLE__)
 #if defined(MLE_QT)
 #include <QWidget>
@@ -81,7 +81,7 @@ class MleIvPlatformData : public MlePlatformData
         m_keyboardManager(FALSE), m_mouseManager(FALSE), m_joystickManager(FALSE)
     {
         // The widget is declared for these platforms only.
-#if defined(__linux__) || defined(__APPLE__) || defined(WIN32)
+#if defined(__linux__) || defined(__APPLE__) || defined(_WINDOWS)
         m_widget = NULL;
 #endif
 #if (defined(__linux__) || defined(__APPLE__)) && !defined(MLE_QT)
@@ -100,7 +100,7 @@ class MleIvPlatformData : public MlePlatformData
     XtAppContext m_appContext;        /** Application context for player window. */
 #endif
 #endif
-#if defined(WIN32)
+#if defined(_WINDOWS)
     HWND m_widget;                    /** Windows widget for player window's render area. */
 #endif
     int m_focusEventHandlerRefCount;  /** Input event mgmt: Count of managers relying on focus events. */
