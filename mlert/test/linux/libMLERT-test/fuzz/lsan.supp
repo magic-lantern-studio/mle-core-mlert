@@ -1,0 +1,8 @@
+# Known and open (DWP): a keyword that names a datatype (MlVector2, ...) makes
+# the DSO loader call initClass() of the datatype again, which makes another
+# datatype object and replaces the registered one. Eight bytes per read.
+leak:MleDwp*::initClass
+
+# Known and open (mle-core-util): a file name of the workprint that starts
+# with "~name" leaks the home directory that getHomeOfName makes for it.
+leak:getHomeOfName

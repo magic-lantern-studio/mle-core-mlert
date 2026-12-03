@@ -79,7 +79,16 @@ ChildResult runInChild(void (*fn)(void), unsigned int seconds)
         struct rlimit noCore = { 0, 0 };
         setrlimit(RLIMIT_CORE, &noCore);
         alarm(seconds);
-        fn();
+        // An exception must not go back to the test in the child.
+        try
+        {
+            fn();
+        }
+        catch (...)
+        {
+            fflush(stdout);
+            _exit(kChildThrew);
+        }
         fflush(stdout);
         _exit(0);
     }

@@ -387,7 +387,13 @@ MleActor::poke(const char *property,MleDwpDataUnion *value)
     }
 
     // Transfer the value.
-    MLE_ASSERT(value->m_datatype);
+    // A property whose datatype the workprint does not know has none.
+    if ( value->m_datatype == NULL )
+    {
+        printf("MleActor: property %s on %s has no datatype.\n",
+            property,getTypeName());
+        return 1;
+    }
 
     //if (value->m_datatype != member->getType())
     int cmp = strcmp(value->m_datatype->getName(),member->getType()->getName());

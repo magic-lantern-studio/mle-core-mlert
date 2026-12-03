@@ -227,7 +227,8 @@ extern char *_mlGenRegistryKeyFromMedia(int id);
  *
  * @param A unique identifier specifying the scene to load.
  *
- * @return A pointer to the loaded scene is returned.
+ * @return A pointer to the loaded scene is returned, or NULL if the
+ * playprint does not have it or it is damaged.
  */
 extern MLE_RUNTIME_API MleScene *mlLoadScene(const int id);
 
@@ -238,7 +239,8 @@ extern MLE_RUNTIME_API MleScene *mlLoadScene(const int id);
  * @param A unique identifier specifying the scene to load
  * upon title startup.
  *
- * @return A pointer to the loaded boot scene is returned.
+ * @return A pointer to the loaded boot scene is returned, or NULL if the
+ * playprint does not have it or it is damaged.
  */
 extern MLE_RUNTIME_API MleScene *mlLoadBootScene(void);
 
@@ -248,7 +250,8 @@ extern MLE_RUNTIME_API MleScene *mlLoadBootScene(void);
  *
  * @param A unique identifier specifying the group to load.
  *
- * @return A pointer to the loaded group is returned.
+ * @return A pointer to the loaded group is returned, or NULL if the
+ * playprint does not have it or it is damaged.
  */
 extern MLE_RUNTIME_API MleGroup *mlLoadGroup(const int id);
 
@@ -269,7 +272,8 @@ extern MLE_RUNTIME_API MleMediaRef *mlLoadMediaRef(const int id, void *userData)
  *
  * @param A unique identifier specifying the set to load.
  *
- * @return A pointer to the loaded set is returned.
+ * @return A pointer to the loaded set is returned, or NULL if the
+ * playprint does not have it or it is damaged.
 */
 extern MLE_RUNTIME_API MleSet *mlLoadSet(const int id);
 
@@ -281,8 +285,23 @@ extern MLE_RUNTIME_API MleSet *mlLoadSet(const int id);
  *
  * @param filename The name of the Digital Playprint to load.
  * @param type The type of Digital Playprint to load.
+ *
+ * @return The playprint, with its header and table of contents read, or
+ * NULL if the file is missing or they are damaged.
  */
 extern MLE_RUNTIME_API MleDppInput *mlLoadPlayprint(const char *filename, unsigned long type);
+
+
+/**
+ * @brief Read a chunk of the title's playprint.
+ *
+ * @param index The index of the chunk in the table of contents.
+ * @param length Set to the length of the chunk's data.
+ *
+ * @return The data of the chunk, to be deleted with delete [], or NULL if
+ * the playprint does not have the chunk or the chunk is not all in the file.
+ */
+extern MLE_RUNTIME_API unsigned char *mlReadPlayprintChunk(const int index, unsigned int *length);
 
 
 /**

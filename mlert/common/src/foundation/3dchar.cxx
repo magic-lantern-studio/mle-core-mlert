@@ -170,7 +170,7 @@ Mle3dCharacter* Mle3dCharacterRegistry::getCharacter(Mle3dCharacterRegistry* reg
     for (unsigned int i = 0; i < registry->m_numCharacters;i++)
     {
         temp = Mle3dCharacterRegistry::getCharacter(registry,i);
-            if (strcmp(temp->m_name,nameSearch) == 0)
+            if (temp != NULL && strcmp(temp->m_name,nameSearch) == 0)
             {
                 result = temp;
                 break;

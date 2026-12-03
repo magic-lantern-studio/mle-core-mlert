@@ -1,0 +1,26 @@
+#DWP 1.0 ascii
+( ActorDef TestActor
+  ( HeaderFile TestActor.h )
+  ( PropertyDef cameraType int )
+)
+( ActorDef MissingActor
+  ( HeaderFile MissingActor.h )
+)
+( Scene scene1 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group group1 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+    ( Actor before TestActor ( Property cameraType int 1 ) )
+    ( Actor missing MissingActor )
+    ( Actor after TestActor ( Property cameraType int 2 ) )
+  )
+)
+( Scene scene2 MissingScene
+  ( HeaderFile MissingScene.h )
+)
+( Scene scene3 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group group3 MissingGroup
+    ( HeaderFile MissingGroup.h )
+  )
+)

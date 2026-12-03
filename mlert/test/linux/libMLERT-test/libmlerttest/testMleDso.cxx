@@ -107,6 +107,11 @@ class DsoTest : public ::testing::Test
 
 }
 
+TEST_F(DsoTest, AClassWithoutANameIsNotLoaded)
+{
+    EXPECT_NE(0, mlLoadDSO(NULL));
+}
+
 TEST_F(DsoTest, AClassInALibraryThatIsNotOnTheSearchPathIsNotLoaded)
 {
     EXPECT_NE(0, mlLoadDSO("DsoClass"));

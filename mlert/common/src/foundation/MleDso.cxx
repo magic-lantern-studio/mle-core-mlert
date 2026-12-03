@@ -48,5 +48,8 @@ MleDSOLoader g_loader;
 
 int mlLoadDSO(const char *type)
 {
+    // There is no class without a name.
+    if (type == NULL)
+        return 1;
 	return g_loader.loadClass(type);
 }

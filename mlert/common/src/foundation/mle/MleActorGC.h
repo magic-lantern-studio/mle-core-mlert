@@ -84,15 +84,28 @@ extern struct MleGCRegistry* g_actorRegistryPtr;
 extern struct MleGCRegistry* g_actorRegistryEnd;
 #endif /* MLE_DEBUG */
 
+// The lengths of the title's tables are only defined in Debug: an index from
+// the playprint is checked against them there, and is only checked not to be
+// negative in Release.
+#if defined(MLE_DEBUG)
+#define _ML_IN_TABLE(index, length) ((index) >= 0 && (index) < (length))
+#else
+#define _ML_IN_TABLE(index, length) ((index) >= 0)
+#endif /* MLE_DEBUG */
+
 extern void chunkInitialization(int sizeofRegistry);
 
+// Returns -1 if the index does not fit in an int.
 extern int readIndex(unsigned char *&streamPtrRef, unsigned char *streamStart,
   unsigned char *streamEnd);
 
+// Returns -1 if there are fewer than four bytes left in the stream.
 extern int readInt(unsigned char *&streamPtrRef, unsigned char *streamStart,
   unsigned char *streamEnd);
 
-extern void parseStream(unsigned char *&streamPtrRef,
+// Returns FALSE if the chunk is damaged. The actors that were made are in
+// g_actorRegistry, for the caller to delete.
+extern int parseStream(unsigned char *&streamPtrRef,
   unsigned char *streamStart, unsigned char *streamEnd,
   MleChunkType chunkType);
 

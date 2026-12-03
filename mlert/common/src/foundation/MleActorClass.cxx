@@ -372,6 +372,10 @@ MleActorClass::find(const char *name)
 {
     MleActorClass *ac;    // Actor class return.
 
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
+
     // Try to look up the actor class in the registry.
     ac = (MleActorClass *)g_registry.find(name);
 

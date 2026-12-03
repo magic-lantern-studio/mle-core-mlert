@@ -199,6 +199,10 @@ MleSetClass::find(const char *name)
 {
     MleSetClass *ac;    // set class return.
 
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
+
     // Try to look up the forum class in the registry.
     ac = (MleSetClass *)g_registry.find(name);
 

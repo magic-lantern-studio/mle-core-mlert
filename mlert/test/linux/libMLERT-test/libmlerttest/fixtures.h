@@ -64,6 +64,9 @@ class DirectorTest : public ::testing::Test
 /**
  * How a child process ended.
  */
+// The status of a child whose function threw an exception.
+const int kChildThrew = 125;
+
 struct ChildResult
 {
     bool exited;     // ended by itself, with status "code"

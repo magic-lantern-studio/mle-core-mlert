@@ -169,6 +169,7 @@ if (MLERT_FLAVOR STREQUAL "runtime")
     libmlerttest/runtime/testMleActor.cxx
     libmlerttest/runtime/testActorGC.cxx
     libmlerttest/runtime/testLoadPlayprint.cxx
+    libmlerttest/runtime/testDamagedPlayprint.cxx
     title/runtime/mltables.cxx
     title/runtime/toc.cxx
     # mlLoadSet is in the loaders, in the source tree of this library.
@@ -249,3 +250,52 @@ gtest_discover_tests(exampleProgram
   DISCOVERY_TIMEOUT 30
   PROPERTIES ENVIRONMENT
     "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=$ENV{MLE_ROOT}/lib/${MLERT_FLAVOR}:$ENV{MLE_ROOT}/lib")
+
+# The fuzz target of the loaders: a playprint in the runtime flavor, and a
+# workprint in the others (fuzz/fuzzMlertLoad.cxx). With -DMLERTTEST_LIBFUZZER=ON
+# and clang it is a libFuzzer fuzzer; otherwise it is built with a driver that
+# replays the files it is given (and can mutate them), and ctest replays the
+# seeds of the flavor in fuzz/seeds through it.
+option(MLERTTEST_LIBFUZZER "Build fuzzMlertLoad with libFuzzer (needs clang)" OFF)
+if (MLERT_FLAVOR STREQUAL "runtime")
+  set(MLERT_FUZZ_SEEDS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/seeds/runtime)
+else()
+  set(MLERT_FUZZ_SEEDS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/seeds/workprint)
+endif()
+add_executable(fuzzMlertLoad fuzz/fuzzMlertLoad.cxx)
+target_include_directories(fuzzMlertLoad PRIVATE
+  include
+  libmlerttest
+  ${MLERT_FLAVOR_DIR}
+  $ENV{MLE_ROOT}/include
+  ${MLERT_EXTRA_INCLUDES})
+target_link_libraries(fuzzMlertLoad
+  mlerttest
+  ${MLERT_LIBRARIES}
+  ${MLERT_SYSTEM_LIBS}
+  GTest::gtest
+  ${CMAKE_DL_LIBS}
+  Threads::Threads)
+if (MLERTTEST_LIBFUZZER)
+  if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "MLERTTEST_LIBFUZZER needs clang (libFuzzer)")
+  endif()
+  target_compile_options(fuzzMlertLoad PRIVATE -fsanitize=fuzzer,address,undefined)
+  target_link_options(fuzzMlertLoad PRIVATE -fsanitize=fuzzer,address,undefined)
+else()
+  target_sources(fuzzMlertLoad PRIVATE fuzz/standaloneDriver.cxx)
+  file(GLOB FUZZ_SEEDS ${MLERT_FUZZ_SEEDS_DIR}/*)
+  list(SORT FUZZ_SEEDS)
+  add_test(NAME fuzz-replay COMMAND fuzzMlertLoad ${FUZZ_SEEDS})
+  set(MLERT_FUZZ_TESTS fuzz-replay)
+  # A changed playprint soon gives a property a value of another kind (a
+  # string to an array, ...): the playprint and the title's table of
+  # properties do not have the kind of a property, so the loader cannot check
+  # it, and the setter of the property crashes. The playprint is only replayed.
+  if (NOT MLERT_FLAVOR STREQUAL "runtime")
+    add_test(NAME fuzz-mutate COMMAND fuzzMlertLoad -mutate=3000 -seed=1 ${FUZZ_SEEDS})
+    list(APPEND MLERT_FUZZ_TESTS fuzz-mutate)
+  endif()
+  set_tests_properties(${MLERT_FUZZ_TESTS} PROPERTIES ENVIRONMENT
+    "MLE_ROOT=$ENV{MLE_ROOT};LD_LIBRARY_PATH=$ENV{MLE_ROOT}/lib/${MLERT_FLAVOR}:$ENV{MLE_ROOT}/lib;LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")
+endif()

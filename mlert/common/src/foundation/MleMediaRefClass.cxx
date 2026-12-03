@@ -80,6 +80,10 @@ MleMediaRef *(*MleMediaRefClass::find(const char *name))(void)
 {
     MleMediaRef *(*create)(void);    // Creation function pointer.
 
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
+
     // Try to look up the mediaref class in the registry.
     create = (MleMediaRef *(*)(void))g_registry.find(name);
 

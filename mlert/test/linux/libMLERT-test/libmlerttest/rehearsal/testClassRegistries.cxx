@@ -111,6 +111,19 @@ TEST(ClassRegistryTest, AnActorClassThatIsNotRegisteredIsNotFound)
     EXPECT_TRUE(MleActorClass::find("CR_Actor_NoSuchClass") == NULL);
 }
 
+// A workprint item that could not be read all of has no type: no class is
+// found for it.
+TEST(ClassRegistryTest, NoClassIsFoundWithoutAName)
+{
+    EXPECT_TRUE(MleActorClass::find(NULL) == NULL);
+    EXPECT_TRUE(MleRoleClass::find(NULL) == NULL);
+    EXPECT_TRUE(MleSetClass::find(NULL) == NULL);
+    EXPECT_TRUE(MleStageClass::find(NULL) == NULL);
+    EXPECT_TRUE(MleSceneClass::find(NULL) == NULL);
+    EXPECT_TRUE(MleGroupClass::find(NULL) == NULL);
+    EXPECT_TRUE(MleMediaRefClass::find(NULL) == NULL);
+}
+
 TEST(ClassRegistryTest, AnActorClassMakesInstances)
 {
     MleActorClass *cls = new MleActorClass("CR_Actor_Make", createActor, "");

@@ -141,6 +141,10 @@ MleSceneClass::find(const char *name)
 {
     MleSceneClass *ac;    // scene class return.
 
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
+
     // Try to look up the scene class in the registry
     ac = (MleSceneClass *)g_registry.find(name);
 

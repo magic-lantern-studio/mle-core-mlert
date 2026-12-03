@@ -442,11 +442,50 @@ TEST_F(LoadWorkprintTest, ASceneWhoseGroupCannotBeMadeHasNoGroups)
     delete scene;
 }
 
+// The workprint reader keeps an item that it could not read all of:
+// title/workprint/WorkprintDamaged.dwp has a property of a datatype that is
+// not known, a role binding with no set, an actor with no name, an actor with
+// no class and an attachment with no child. The loader skips what it cannot
+// load, and loads the rest.
+TEST_F(LoadWorkprintTest, TheItemsOfADamagedWorkprintThatAreWholeAreLoaded)
+{
+    useWorkprint("WorkprintDamaged.dwp");
+    MleGroup *group = mlLoadGroup("group1");
+    fflush(stdout);
+    ASSERT_TRUE(group != NULL);
+    // The actors with no name and with no class are not made.
+    ASSERT_EQ(2, group->getSize());
+    EXPECT_STREQ("first", nameOf(group, 0));
+    EXPECT_STREQ("last", nameOf(group, 1));
+    // The property with no datatype is not set.
+    EXPECT_EQ(0, ((TestActor *)(*group)[0])->getCameraTypeProperty());
+    EXPECT_EQ(9, ((TestActor *)(*group)[1])->getCameraTypeProperty());
+    // The binding with no set gives a role with no set.
+    ASSERT_TRUE((*group)[0]->getRole() != NULL);
+    EXPECT_TRUE((*group)[0]->getRole()->m_set == NULL);
+    delete group;
+    EXPECT_EQ(0, TestActor::s_live);
+}
+
 TEST_F(LoadWorkprintTest, ASetThatIsNotInTheWorkprintIsNotLoaded)
 {
     MleSet *set = mlLoadSet("noSuchSet");
     fflush(stdout);
     EXPECT_TRUE(set == NULL);
+}
+
+// In the rehearsal player each request reads the workprint: one that does not
+// have the set is released too.
+TEST_F(LoadWorkprintTest, LoadingASetThatIsNotInTheWorkprintKeepsNothing)
+{
+    for (int i = 0; i < 3; i++)
+        EXPECT_TRUE(mlLoadSet("noSuchSet") == NULL);
+    fflush(stdout);
+    size_t before = heapBytesInUse();
+    for (int i = 0; i < 100; i++)
+        mlLoadSet("noSuchSet");
+    fflush(stdout);
+    EXPECT_LT(heapGrowthSince(before), kHeapNoise);
 }
 
 TEST_F(LoadWorkprintTest, ASetIsLoadedByName)

@@ -86,6 +86,24 @@ static void releaseItem(MleDwpItem *item)
 #endif /* MLE_REHEARSAL */
 }
 
+// In the rehearsal player the workprint is the one that the player gave for
+// the request, and the loader releases it with the item that it found. If the
+// item is not in it, it is released here (the next request replaces it).
+static MleDwpItem *foundOrRelease(MleDwpItem *found)
+{
+#ifdef MLE_REHEARSAL
+    if (found == NULL && mlGetPlayer() != nullptr && mlGetWorkprint() != NULL)
+    {
+        MleDwpItem *root = mlGetWorkprint();
+        while ( root->getParent() )
+            root = root->getParent();
+        mlSetWorkprint(NULL);
+        delete root;
+    }
+#endif /* MLE_REHEARSAL */
+    return found;
+}
+
 MleDwpGroup *_mlGetWorkprintGroup(const char *id)
 {
 #ifdef MLE_REHEARSAL
@@ -94,6 +112,10 @@ MleDwpGroup *_mlGetWorkprintGroup(const char *id)
         mlSetWorkprint(_mlPlayer->sendGetWorkprintGroup(id));
 #else
     mlSetWorkprint(mlGetWorkprintGroup(id));
+
+    // If we fail, just return NULL.
+    if (mlGetWorkprint() == NULL)
+        return NULL;
 #endif /* 0 */
 #endif /* MLE_REHEARSAL */
 
@@ -103,7 +125,7 @@ MleDwpGroup *_mlGetWorkprintGroup(const char *id)
 #else
     MleDwpFinder groupFinder(MleDwpGroup::typeId,id,0);
 #endif
-    return (MleDwpGroup *)groupFinder.find(mlGetWorkprint());
+    return (MleDwpGroup *)foundOrRelease(groupFinder.find(mlGetWorkprint()));
 }
 
 void _mlReleaseWorkprintGroup(MleDwpItem *group)
@@ -119,6 +141,10 @@ MleDwpScene *_mlGetWorkprintScene(const char *id)
         mlSetWorkprint(_mlPlayer->sendGetWorkprintScene(id));
 #else
 	mlSetWorkprint(mlGetWorkprintScene(id));
+
+    // If we fail, just return NULL.
+    if (mlGetWorkprint() == NULL)
+        return NULL;
 #endif /* 0 */
 #endif /* MLE_REHEARSAL */
 
@@ -128,7 +154,7 @@ MleDwpScene *_mlGetWorkprintScene(const char *id)
 #else
     MleDwpFinder sceneFinder(MleDwpScene::typeId,id,0);
 #endif
-    return (MleDwpScene *)sceneFinder.find(mlGetWorkprint());
+    return (MleDwpScene *)foundOrRelease(sceneFinder.find(mlGetWorkprint()));
 }
 
 void _mlReleaseWorkprintScene(MleDwpItem *scene)
@@ -163,7 +189,7 @@ MleDwpMediaRef *_mlGetWorkprintMediaRef(const char *id)
 #else
     MleDwpFinder mediaRefFinder(MleDwpMediaRef::typeId,id,0);
 #endif
-    return (MleDwpMediaRef *)mediaRefFinder.find(mlGetWorkprint());
+    return (MleDwpMediaRef *)foundOrRelease(mediaRefFinder.find(mlGetWorkprint()));
 }
 
 void _mlReleaseWorkprintMediaRef(MleDwpMediaRef *mediaRef)
@@ -198,7 +224,7 @@ MleDwpSet *_mlGetWorkprintSet(const char *id)
 #else
     MleDwpFinder setFinder(MleDwpSet::typeId,id,0);
 #endif
-    return (MleDwpSet *)setFinder.find(mlGetWorkprint());
+    return (MleDwpSet *)foundOrRelease(setFinder.find(mlGetWorkprint()));
 }
 
 void _mlReleaseWorkprintSet(MleDwpItem *set)

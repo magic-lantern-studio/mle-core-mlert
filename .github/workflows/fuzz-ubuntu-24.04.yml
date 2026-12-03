@@ -1,0 +1,90 @@
+name: Fuzz (Ubuntu 24.04)
+
+# Fuzz the loaders of workprints with libFuzzer, AddressSanitizer and
+# UndefinedBehaviorSanitizer, once a week (and when started by hand). The
+# playprint is not fuzzed: a changed playprint soon gives a property a value of
+# another kind, which the loader cannot check (see the fuzz target in
+# mlert/test/linux/libMLERT-test/CMakeLists.txt). The inputs that crash are
+# uploaded.
+on:
+  schedule:
+    - cron: "17 5 * * 0"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Seconds to fuzz each flavor"
+        default: "600"
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  FUZZ_DIR: mlert/test/linux/libMLERT-test
+  SANITIZE: -fsanitize=address,undefined -fno-omit-frame-pointer
+
+jobs:
+  fuzz:
+    name: libFuzzer (${{ matrix.flavor }}, ${{ github.event.inputs.seconds || '300' }} s)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [ rehearsal, inventor ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang cmake pkg-config libgtest-dev libx11-dev libxt-dev
+
+      - name: Download mle-core-dpp artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo magic-lantern-studio/mle-core-dpp \
+            --name mle-core-dpp-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+
+      - name: Build and install the library with the sanitizers
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S mlert/linux/${{ matrix.flavor }} -B build/${{ matrix.flavor }} -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="$SANITIZE" -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/${{ matrix.flavor }} --parallel 4
+          cmake --install build/${{ matrix.flavor }}
+
+      - name: Build the fuzzer
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S $FUZZ_DIR -B build/test -G "Unix Makefiles" \
+            -DMLERT_FLAVOR=${{ matrix.flavor }} \
+            -DCMAKE_BUILD_TYPE=Debug -DMLERTTEST_LIBFUZZER=ON \
+            -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/test --parallel 4 --target fuzzMlertLoad
+
+      - name: Fuzz
+        env:
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/mlert/test/linux/libMLERT-test/fuzz/lsan.supp
+        run: |
+          export LD_LIBRARY_PATH="$MLE_ROOT/lib/${{ matrix.flavor }}:$MLE_ROOT/lib"
+          mkdir -p corpus-new crashes
+          build/test/fuzzMlertLoad corpus-new $FUZZ_DIR/fuzz/seeds/workprint \
+            -dict=$FUZZ_DIR/fuzz/mlert.dict \
+            -max_total_time=${{ github.event.inputs.seconds || '300' }} \
+            -artifact_prefix=crashes/ -timeout=20
+
+      - name: Upload crashes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes-${{ matrix.flavor }}
+          path: crashes/

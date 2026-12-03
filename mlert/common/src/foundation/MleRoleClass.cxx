@@ -66,6 +66,9 @@ MleRoleClass::add(const char *name,MleRole *(*create)(MleActor *))
 
 MleRole *(*MleRoleClass::find(const char *name))(MleActor*)
 {
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
     return (MleRole* (*)(MleActor*))g_registry.find(name);
 }
 

@@ -141,6 +141,10 @@ MleGroupClass::find(const char *name)
 {
     MleGroupClass *ac;    // Group class return.
 
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
+
     // Try to look up the group class in the registry.
     ac = (MleGroupClass *)g_registry.find(name);
 

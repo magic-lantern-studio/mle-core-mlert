@@ -1,0 +1,22 @@
+#DWP 1.0 ascii
+( ActorDef TestActor
+  ( HeaderFile TestActor.h )
+  ( PropertyDef cameraType int )
+)
+( RoleDef TestRole
+  ( HeaderFile TestRole.h )
+)
+( Scene scene1 MleScene
+  ( Group group1 MleGroup
+    ( Actor first TestActor
+      ( Property cameraType Bogus 3 )
+      ( RoleBinding TestRole )
+    )
+    ( Actor )
+    ( Actor noClass )
+    ( Actor last TestActor
+      ( Property cameraType int 9 )
+    )
+    ( RoleAttachment first )
+  )
+)

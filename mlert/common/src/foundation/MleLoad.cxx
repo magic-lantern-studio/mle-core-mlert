@@ -114,6 +114,10 @@ static MleActor *_mlCreateActor(MleDwpActor *wpa)
     //   it is, if a template is not found it is assumed to be a class name.
     const char *acname = wpa->getActorClass();
 
+    // An actor of the workprint has a name and a class (or template).
+    if ( wpa->getName() == NULL || acname == NULL )
+        return NULL;
+
     // Now search for the template.
 #if defined(_WINDOWS)
     // Note: Use string type method instead of typeId mechanism. The typeId
@@ -215,12 +219,14 @@ static MleActor *_mlCreateActor(MleDwpActor *wpa)
         // Determine the Set.
 
         // Get the Set here.
+        // A binding with no set has none.
         MleDwpStrKeyDict *setInstances = MleSet::getInstanceRegistry();
-        MleSet::g_currentSet = (MleSet *) setInstances->find(
-            binding->getSet());
+        if ( binding->getSet() != NULL )
+            MleSet::g_currentSet = (MleSet *) setInstances->find(
+                binding->getSet());
 
         // If no set, try to create it
-        if ( MleSet::g_currentSet == NULL )
+        if ( MleSet::g_currentSet == NULL && binding->getSet() != NULL )
         {
             MleSet::g_currentSet = mlLoadSet(binding->getSet());
 
@@ -267,6 +273,10 @@ static MleGroup *_mlCreateGroup(MleDwpGroup *wpg)
     // Declare the group class name.
     //   Here we initialize to the type specified in the group.  
     const char *gpname = wpg->getGroupClass();
+
+    // A group of the workprint has a name and a class.
+    if ( wpg->getName() == NULL || gpname == NULL )
+        return NULL;
 
     // Look up group class.
     const MleGroupClass *gc = MleGroupClass::find(gpname);
@@ -353,7 +363,8 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
         //   has a separate mechanism for notifying that a key
         //   is not present.
         // Register with the group.
-        group->m_dictionary.set(wpa->getName(), (void*) (size_t) (1 + numActors));
+        if ( wpa->getName() != NULL )
+            group->m_dictionary.set(wpa->getName(), (void*) (size_t) (1 + numActors));
 
         // Check to see if actor got created.
         //   Note we do this *after* the return value is
@@ -391,7 +402,7 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
         // we keep an array of actors and their forums
         group->add(actor);
         sets = (MleSet **)mlRealloc(sets,
-            (numActors + 1)*sizeof(MleActor *));
+            (numActors + 1)*sizeof(MleSet *));
         sets[numActors] = MleSet::g_currentSet;
         numActors++;
     }
@@ -419,8 +430,12 @@ MleGroup *_mlLoadGroup(MleDwpGroup* wpGroup)
         MleDwpRoleAttachment *da =
             (MleDwpRoleAttachment *) atFinder.getItems()[j];
             
-        MLE_ASSERT(da->getParent());
-        MLE_ASSERT(da->getChild());
+        // An attachment names its parent and its child.
+        if ( da->getParent() == NULL || da->getChild() == NULL )
+        {
+            printf("_mlLoadGroup: an attachment has no parent or no child.\n");
+            continue;
+        }
 
         // Look up the parent and child dels from the dict.
         //   convert from 1-based indexed to 0-based index
@@ -552,6 +567,10 @@ static MleScene *_mlCreateScene(MleDwpScene *wps)
     //   Here we initialize to the type specified in the scene.  
     const char *scnname = wps->getSceneClass();
 
+    // A scene of the workprint has a name and a class.
+    if ( wps->getName() == NULL || scnname == NULL )
+        return NULL;
+
     // Look up scene class,
     const MleSceneClass *scn = MleSceneClass::find(scnname);
 
@@ -626,7 +645,7 @@ MleScene *_mlLoadScene(MleDwpScene* wpScene)
     for ( j = 0; j < groupFinder.getNumItems(); j++ )
     {
         // Get an group.
-        MleDwpGroup *wpg;
+        MleDwpGroup *wpg = NULL;
         MleDwpItem *item = (MleDwpItem *)groupFinder.getItems()[j];
 #if defined(_WINDOWS)
         if (item->isa("MleDwpGroup"))
@@ -653,6 +672,14 @@ MleScene *_mlLoadScene(MleDwpScene* wpScene)
         else {
             MLE_ASSERT(MleDwpGroup::typeId == item->getTypeId() ||
                   MleDwpGroupRef::typeId == item->getTypeId());
+            continue;
+        }
+
+        // A group without a name cannot be registered with the scene.
+        if (wpg->getName() == NULL)
+        {
+            printf("_mlLoadScene: a group has no name.\n");
+            continue;
         }
 
         // Remember 1-based index.
@@ -851,6 +878,60 @@ static int _getMediaRefInfo(void *clientData,void *callData)
 }
 
 
+// The playprint that mlLoadPlayprint loaded last, and the number of entries
+// of its table of contents, to check the index of a chunk against.
+static MleDppInput *_mlTOCPlayprint = NULL;
+static unsigned int _mlTOCLength = 0;
+
+static int _mlCountTOC(void *clientData, void *callData)
+{
+    unsigned int length = 0;
+    for (MleDppTOC *entry = (MleDppTOC *)callData; entry != NULL; entry = entry->m_next)
+        length++;
+    *(unsigned int *)clientData = length;
+    return TRUE;
+}
+
+
+// The offset of the chunk of a table of contents entry of the title's
+// playprint, or -1 if there is no such entry.
+static MlInt _mlTOCOffset(int index)
+{
+    MleDppInput *dpp = g_theTitle->m_dpp;
+    if (dpp == NULL || dpp->getFp() == NULL || index < 0)
+        return -1;
+    if (dpp == _mlTOCPlayprint && (unsigned int)index >= _mlTOCLength)
+        return -1;
+    return dpp->getTOCOffset((MlUInt)index);
+}
+
+
+unsigned char *
+mlReadPlayprintChunk(const int index, unsigned int *length)
+{
+    MlInt offset = _mlTOCOffset(index);
+    if (offset < 0)
+        return NULL;
+    FILE *file = g_theTitle->m_dpp->getFp();
+
+    // The chunk has its tag, its length and its data. The data must be in
+    // the file.
+    unsigned int size;
+    if (mlFSeek(file, offset + sizeof(MlDppTag), SEEK_SET) != 0 ||
+        mlFRead(&size, sizeof(size), 1, file) != 1 ||
+        ! mlDppBytesRemain(file, size))
+        return NULL;
+    unsigned char *chunk = new unsigned char[size > 0 ? size : 1];
+    if (size > 0 && mlFRead(chunk, size, 1, file) != 1)
+    {
+        delete [] chunk;
+        return NULL;
+    }
+    *length = size;
+    return chunk;
+}
+
+
 // Load media from the Digital Playprint.
 MleMediaRef *
 mlLoadMediaRef(const int id, void* /*userData*/)
@@ -868,10 +949,16 @@ mlLoadMediaRef(const int id, void* /*userData*/)
 #endif /* MLE_DEBUG */
 
     // go to position within Playprint.
-    g_theTitle->m_dpp->goTo(g_theTitle->m_dpp->getTOCOffset((unsigned int) id));
+    MlInt offset = _mlTOCOffset(id);
+    if (offset < 0)
+        return NULL;
+    g_theTitle->m_dpp->goTo(offset);
 
     // read MediaRef type from Playprint.
-    g_theTitle->m_dpp->beginMref(_getMediaRefInfo,(void *)&mrefInfoData);
+    if (! g_theTitle->m_dpp->beginMref(_getMediaRefInfo,(void *)&mrefInfoData) ||
+        ! _ML_IN_TABLE((int)mrefInfoData.m_type, mlRTMediaRefLength) ||
+        mlRTMediaRef[mrefInfoData.m_type].constructor == NULL)
+        return NULL;
 
     // create a new MediaRef of specified type.
     mediaRef = (*mlRTMediaRef[mrefInfoData.m_type].constructor)();
@@ -892,36 +979,45 @@ MleGroup *mlLoadGroup(const int indexToPpTOC)
 {
     extern MleSet **_mleSetArray;    // declared in MleActorGC.cxx
     unsigned int length;
-    size_t nRead;
 
-    FILE *file = g_theTitle->m_dpp->getFp();
-    // XXX -- fix when PP API is available
-
-    mlFSeek(file,g_theTitle->m_dpp->getTOCOffset(indexToPpTOC)+4,SEEK_SET);
-    nRead = mlFRead(&length,sizeof(length),1,file);
-  
-    unsigned char *actorGroupChunk = new unsigned char[length];
+    unsigned char *actorGroupChunk = mlReadPlayprintChunk(indexToPpTOC, &length);
+    if (actorGroupChunk == NULL)
+        return NULL;
     unsigned char *chunkPtr = actorGroupChunk;
     unsigned char *&chunkRef = chunkPtr;
-  
-    nRead = mlFRead(actorGroupChunk, length, 1, file);
+    unsigned char *chunkEnd = actorGroupChunk + length;
 
     // XXX Should also get the group type from the DPP (before 1st actor)
     // to create here with a call to mleCreateGroup(<type>).
-    int groupIndex;
-    groupIndex = readInt(chunkRef, actorGroupChunk, actorGroupChunk + length);
-    MleGroup *group = (*mlRTGroupClass[groupIndex].constructor)();
+    // An actor has at least one byte of the chunk.
+    int groupIndex = readInt(chunkRef, actorGroupChunk, chunkEnd);
+    int numActors = readIndex(chunkRef, actorGroupChunk, chunkEnd);
+    MleGroup *group = NULL;
+    if (_ML_IN_TABLE(groupIndex, mlRTGroupClassLength) &&
+        numActors >= 0 && (unsigned int)numActors <= length &&
+        mlRTGroupClass[groupIndex].constructor != NULL)
+        group = (*mlRTGroupClass[groupIndex].constructor)();
     if ( group == NULL )
     {
-          return NULL;
+        delete [] actorGroupChunk;
+        return NULL;
     }
 
-    int numActors = readIndex(chunkRef, actorGroupChunk,
-        actorGroupChunk + length);
     chunkInitialization(numActors);
-    parseStream(chunkRef, actorGroupChunk, actorGroupChunk + length,
+    int parsed = parseStream(chunkRef, actorGroupChunk, chunkEnd,
         MLE_CHUNK_GROUP);
     delete [] actorGroupChunk;
+    if (! parsed)
+    {
+        // The group deletes the actors that were made, and their roles.
+        for (int i = 0; i < g_actorRegistryPtr - g_actorRegistry; i++)
+            group->add(g_actorRegistry[i].m_actor);
+        delete group;
+        delete [] g_actorRegistry;
+        delete [] _mleSetArray;
+        MleSet::g_currentSet = NULL;
+        return NULL;
+    }
     for (int i = 0; i < g_actorRegistryPtr - g_actorRegistry; i++)
     {
         // Set the current Set.
@@ -954,27 +1050,30 @@ MleGroup *mlLoadGroup(const int indexToPpTOC)
 
 MleScene *mlLoadScene(const int indexToPpTOC)
 {
-    extern MleSet **_mleSetArray;    // Declared in MleGroupGC.cxx.
     unsigned int length;
-    size_t nRead;
 
-    FILE *file = g_theTitle->m_dpp->getFp();
-
-    // XXX -- fix when DPP API is available
-    mlFSeek(file,g_theTitle->m_dpp->getTOCOffset(indexToPpTOC)+4,SEEK_SET);
-    nRead = mlFRead(&length,sizeof(length),1,file);
-  
-    unsigned char *sceneChunk = new unsigned char[length];
+    unsigned char *sceneChunk = mlReadPlayprintChunk(indexToPpTOC, &length);
+    if (sceneChunk == NULL)
+        return NULL;
     unsigned char *chunkPtr = sceneChunk;
     unsigned char *&chunkRef = chunkPtr;
-    nRead = mlFRead(sceneChunk, length, 1, file);
+    unsigned char *chunkEnd = sceneChunk + length;
 
     // XXX Should also get the scene type from the sceneClass[indexToPpTOC]
     // in order to create the right scene type object, not just MleScene, here.
-    int sceneIndex = readInt(chunkRef, sceneChunk, sceneChunk + length);
-    MleScene *scene = (*mlRTSceneClass[sceneIndex].constructor)();
+    // Format of the chunk is
+    // [ sceneIndex, numGroups, [ g0index, g1index, ... gNumIndex ] ]
+    // and the indexes of the groups must be in it.
+    int sceneIndex = readInt(chunkRef, sceneChunk, chunkEnd);
+    int numGroups = readInt(chunkRef, sceneChunk, chunkEnd);
+    MleScene *scene = NULL;
+    if (_ML_IN_TABLE(sceneIndex, mlRTSceneClassLength) &&
+        numGroups >= 0 && numGroups <= (chunkEnd - chunkPtr) / 4 &&
+        mlRTSceneClass[sceneIndex].constructor != NULL)
+        scene = (*mlRTSceneClass[sceneIndex].constructor)();
     if ( scene == NULL )
     {
+        delete [] sceneChunk;
         return NULL;
     }
 
@@ -986,17 +1085,22 @@ MleScene *mlLoadScene(const int indexToPpTOC)
 
     // For each group in the scene, read its index (into global
     // list of groups) and then load that group.
-    // Format of the chunk is
-    // [ numGroups, [ g0index, g1index, ... gNumIndex ] ]
-    //
-    int numGroups = readInt(chunkRef, sceneChunk, sceneChunk + length);
     for (int i = 0; i < numGroups; i++)
     {
         // readInt() increments the chunk ptr, so just call repeatedly
         // XXX Kinda funny that the ReadInt() we use resides in actorgc.cxx
-        int groupIndex = readInt(chunkRef, sceneChunk, sceneChunk + length);
+        int groupIndex = readInt(chunkRef, sceneChunk, chunkEnd);
+        MleGroup *group = mlLoadGroup( groupIndex );
+        if (group == NULL)
+        {
+            // The scene deletes the groups that were loaded, and is no
+            // longer the current scene.
+            delete [] sceneChunk;
+            delete scene;
+            return NULL;
+        }
 
-        scene->add(mlLoadGroup( groupIndex ));
+        scene->add(group);
     }
 
     // Now finish the init sequence.
@@ -1024,10 +1128,17 @@ mlLoadBootScene(void)
 MleDppInput *
 mlLoadPlayprint(const char *filename,unsigned long type)
 {
+    // A playprint that is missing or damaged is not loaded.
+    unsigned int tocLength = 0;
     MleDppInput *dpp = new MleDppInput(filename);
-    dpp->begin(type);
-    dpp->readHeader(NULL,NULL);
-    dpp->readTOC(NULL,NULL);
+    if (dpp->getFp() == NULL || ! dpp->begin(type) ||
+        ! dpp->readHeader(NULL,NULL) || ! dpp->readTOC(_mlCountTOC,&tocLength))
+    {
+        delete dpp;
+        return NULL;
+    }
+    _mlTOCPlayprint = dpp;
+    _mlTOCLength = tocLength;
 
     return(dpp);
 }
@@ -1036,6 +1147,8 @@ mlLoadPlayprint(const char *filename,unsigned long type)
 void
 mlUnloadPlayprint(MleDppInput *dpp)
 {
+    if (dpp == _mlTOCPlayprint)
+        _mlTOCPlayprint = NULL;
     dpp->end();
     delete dpp;
 }

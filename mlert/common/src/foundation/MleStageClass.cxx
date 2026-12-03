@@ -163,6 +163,10 @@ MleStageClass::find(const char *name)
 {
     MleStageClass *stageClass;
 
+    // A workprint item may have no type: there is no class without a name.
+    if (name == NULL)
+        return NULL;
+
     //
     // Try to look up the stage class in the registry.
     //

@@ -49,6 +49,8 @@
 // Include standard header files.
 #include <stddef.h>
 #include <stdlib.h>
+#include <limits.h>
+#include <string.h>
 #ifdef __MWERKS__
 #include <SIOUX.h>
 #endif
@@ -67,6 +69,7 @@
 #include "mle/MleLoad.h"
 #include "mle/MleDirector.h"
 #include "mle/mlArray.h"
+#include "math/transfrm.h"
 
 #include "mle/ppinput.h"
 
@@ -107,87 +110,80 @@ struct MleGCRegistry* g_actorRegistryPtr;
 #endif
 
 
+// The number of slots in the registry of the chunk that is being parsed.
+static int g_actorRegistrySize = 0;
+
 void chunkInitialization(int sizeofRegistry)
 {
-    g_actorRegistry = new MleGCRegistry[sizeofRegistry];
+    // The slots start empty: a chunk that is damaged may leave some unused.
+    g_actorRegistry = new MleGCRegistry[sizeofRegistry]();
     g_actorRegistryPtr = &g_actorRegistry[0];
+    g_actorRegistrySize = sizeofRegistry;
 
-    _mleSetArray = new MleSet*[sizeofRegistry];
-    g_attachmentArray = new int[sizeofRegistry];
+    _mleSetArray = new MleSet*[sizeofRegistry]();
+    g_attachmentArray = new int[sizeofRegistry]();
 #if defined(MLE_DEBUG)
     g_actorRegistryEnd = &g_actorRegistry[sizeofRegistry];
 #endif
 }
 
 
-static INLINE unsigned char
-nextStreamByte(unsigned char *&streamPtrRef,
-               unsigned char *streamStart,
-               unsigned char *streamEnd)
-{
-    MLE_ASSERT(streamPtrRef >= streamStart && streamPtrRef < streamEnd);
-    return *streamPtrRef++;
-}
-
-
+// Returns -1 if there are fewer than four bytes left in the stream.
 int readInt(unsigned char *&streamPtrRef,
             unsigned char *streamStart,
             unsigned char *streamEnd)
 {
+    if (streamPtrRef < streamStart || streamEnd - streamPtrRef < 4)
+        return -1;
     int value = 0;
-    unsigned char * v = (unsigned char *) &value;
-    *v++ = nextStreamByte(streamPtrRef, streamStart, streamEnd);
-    *v++ = nextStreamByte(streamPtrRef, streamStart, streamEnd);
-    *v++ = nextStreamByte(streamPtrRef, streamStart, streamEnd);
-    *v++ = nextStreamByte(streamPtrRef, streamStart, streamEnd);
+    memcpy(&value, streamPtrRef, 4);
+    streamPtrRef += 4;
 
     //fprintf(stdout, "MleActorGC: Read integer value %d\n", value);
     return value;
 }
 
+// Reads the seven bit digits of an index, up to the next opcode (a byte with
+// its high bit set) or the end of the stream. An index with no digits is 0.
+// Returns -1 if the index does not fit in an int.
 int
 readIndex(unsigned char *&streamPtrRef,
           unsigned char *streamStart,
           unsigned char *streamEnd)
 {
     int value = 0;
-    signed char byte;
-    
-    while ((byte = nextStreamByte(streamPtrRef, streamStart, streamEnd)) >= 0)
+
+    if (streamPtrRef < streamStart)
+        return -1;
+    while (streamPtrRef < streamEnd && (*streamPtrRef & 0x80) == 0)
     {
-		//MLE_ASSERT((value & (signed int) 0x80000000 >> valueBits - 1) == 0);
         // The shift must not lose bits, or make the value negative.
-        MLE_ASSERT((value & ~((1 << (31 - valueBits)) - 1)) == 0);
-        value = (value << valueBits) | byte;
+        if (value > (INT_MAX >> valueBits))
+            return -1;
+        value = (value << valueBits) | *streamPtrRef++;
     }
     stdOutIndex(value);
-    MLE_ASSERT(value >= 0);
-    streamPtrRef--; /* Back up one, since while loop always over-advances by one. */
-    //fprintf(stdout, "MleActorGC: backing up stream 1 byte.\n");
 
     //fprintf(stdout, "MleActorGC: Read index value %d\n", value);
     return value;
 }
 
 
-static void registerActor(MleActor* actor, int index)
+// Returns NULL if the registry is full or the actor is not made.
+static MleActor* createActor(int index)
 {
-#if defined(MLE_DEBUG)
-    MLE_ASSERT(g_actorRegistryPtr < g_actorRegistryEnd);
-#endif
-    g_actorRegistryPtr->m_actor = actor;
+    if (g_actorRegistryPtr - g_actorRegistry >= g_actorRegistrySize)
+        return NULL;
+    // A table ends with an entry that has no constructor.
+    if (mlRTActorClass[index].constructor == NULL)
+        return NULL;
+    MleActor* newActor = (*mlRTActorClass[index].constructor)();
+    if (newActor == NULL)
+        return NULL;
+    /* use the index of the actor for future reference */
+    g_actorRegistryPtr->m_actor = newActor;
     g_actorRegistryPtr->m_index = index;
     g_actorRegistryPtr++;
-}
-
-
-static INLINE MleActor* createActor(int index)
-{
-    MleActor* newActor;
-    
-    MLE_ASSERT(index >= 0 && index < mlRTActorClassLength);
-    newActor = (*mlRTActorClass[index].constructor)();
-    registerActor(newActor, index); /* use the index of the actor for future reference */
     return newActor;
 }
 
@@ -204,25 +200,57 @@ static INLINE MleRole* createRole(MleActor* currentActor, int index)
 {
     MleRole* newRole;
     
-    MLE_ASSERT(index >= 0 && index < mlRTRoleClassLength);
+    if (mlRTRoleClass[index].constructor == NULL)
+        return NULL;
     newRole = (*mlRTRoleClass[index].constructor)(currentActor);
     g_actorRegistryPtr[-1].m_role = newRole;
     return newRole;
 }
 
 
-void parseStream(unsigned char *&streamPtrRef,
-                 unsigned char *streamStart,
-                 unsigned char *streamEnd,
-                 MleChunkType chunkType)
+// Copies "length" bytes of the stream to a new buffer of at least "minimum"
+// bytes, with zeros after them (a setter reads a string to its end). Returns
+// NULL if the stream does not have them.
+static unsigned char *copyBytes(unsigned char *&streamPtrRef,
+                                unsigned char *streamEnd, int length,
+                                int minimum = 0)
+{
+    if (length < 0 || length > streamEnd - streamPtrRef)
+        return NULL;
+    int size = (length + 1 > minimum) ? length + 1 : minimum;
+    unsigned char *value = (unsigned char *)mlMalloc(size);
+    if (value == NULL)
+        return NULL;
+    for (int i = 0; i < length; i++)
+    {
+        stdOutRawByte(streamPtrRef[i]);
+    }
+    memcpy(value, streamPtrRef, length);
+    memset(value + length, 0, size - length);
+    streamPtrRef += length;
+    return value;
+}
+
+
+// Returns FALSE if the chunk is damaged: an opcode that is not of the chunk,
+// an index or a length that is out of range, or a value that is not in the
+// stream. The actors that were made are in the registry, for the caller to
+// delete; a set that was made is deleted.
+int parseStream(unsigned char *&streamPtrRef,
+                unsigned char *streamStart,
+                unsigned char *streamEnd,
+                MleChunkType chunkType)
 {
     //int propertyOffset = -1;
-	MleRTPropertyEntry *propertyEntry;
+    MleRTPropertyEntry *propertyEntry = NULL;
     int propertyLength = 0;
     MleActor* currentActor = NULL;
-    MleRole* currentRole = NULL;
     MleSet* currentSet = NULL;
+    int currentSetIndex = -1;
     int index;
+    int ok = TRUE;
+    const int groupChunk = (chunkType == MLE_CHUNK_GROUP);
+    const int setChunk = (chunkType == MLE_CHUNK_SET);
     
     int actorIndex = -1;    // index of actor within the group
 
@@ -231,8 +259,15 @@ void parseStream(unsigned char *&streamPtrRef,
     int parentActorIndex = -1;
     int childActorIndex = -1;
 
-    do {
-        switch (nextStreamByte(streamPtrRef, streamStart, streamEnd))
+    if (streamPtrRef < streamStart || streamPtrRef > streamEnd)
+        return FALSE;
+
+    while (ok && streamPtrRef < streamEnd)
+    {
+        // The object whose properties are set.
+        MleObject *object = groupChunk ? (MleObject *)currentActor : (MleObject *)currentSet;
+
+        switch (*streamPtrRef++)
         {
 // The ActorSet functionality has been superceded.  Sets are now
 //   specified in role bindings.
@@ -248,17 +283,26 @@ void parseStream(unsigned char *&streamPtrRef,
 //        break;
 
           case createActorOpcode:
-            // Increment the actor count.
-            actorIndex++;
-
             stdOutOpcode(createActorOpcode);
             index = readIndex(streamPtrRef, streamStart, streamEnd);
+            if (! groupChunk || ! _ML_IN_TABLE(index, mlRTActorClassLength))
+            {
+                ok = FALSE;
+                break;
+            }
             currentActor = createActor(index);
+            if (currentActor == NULL)
+            {
+                ok = FALSE;
+                break;
+            }
+
+            // Increment the actor count.
+            actorIndex++;
 
             // Initialize state that the actor may use.
             _mleSetArray[actorIndex] = NULL;
             g_attachmentArray[actorIndex] = 0;
-            currentRole = NULL;
             setIndex = -1;
             parentActorIndex = -1;
             break;
@@ -266,6 +310,11 @@ void parseStream(unsigned char *&streamPtrRef,
           case setSetOpcode:
             stdOutOpcode(setSetOpcode);
             index = readIndex(streamPtrRef, streamStart, streamEnd);
+            if (! groupChunk || ! _ML_IN_TABLE(index, mlRTSetLength))
+            {
+                ok = FALSE;
+                break;
+            }
 
             setIndex = index;
             break;
@@ -273,11 +322,15 @@ void parseStream(unsigned char *&streamPtrRef,
           case bindRoleOpcode:
             stdOutOpcode(bindRoleOpcode);
 
-            MLE_ASSERT(currentActor != NULL);
-            MLE_ASSERT(setIndex >= 0);
-
-            // Read the arguments, role class index and set index.
+            // Read the argument, the role class index. The actor has one role.
             index = readIndex(streamPtrRef, streamStart, streamEnd);
+            if (! groupChunk || currentActor == NULL || setIndex < 0 ||
+                currentActor->getRole() != NULL ||
+                ! _ML_IN_TABLE(index, mlRTRoleClassLength))
+            {
+                ok = FALSE;
+                break;
+            }
 
             // Set the current set, creating it if necessary
             //   mlLoadSet() just returns the pointer if it has already
@@ -288,28 +341,42 @@ void parseStream(unsigned char *&streamPtrRef,
             mlLoadSet(setIndex);
 
             // Now create the role.
-            currentRole = createRole(currentActor, index);
+            if (_mleSetArray[actorIndex] == NULL || createRole(currentActor, index) == NULL)
+                ok = FALSE;
             break;
 
           case parentRoleOpcode:
             stdOutOpcode(parentRoleOpcode);
             index = readIndex(streamPtrRef, streamStart, streamEnd);
+            if (! groupChunk || index < 0 || index > actorIndex)
+            {
+                ok = FALSE;
+                break;
+            }
 
             parentActorIndex = index;
             break;
 
           case childRoleOpcode:
-            stdOutOpcode(parentRoleOpcode);
-            MLE_ASSERT(currentSet != NULL);
+            stdOutOpcode(childRoleOpcode);
 
             // Read child actor index.
             childActorIndex = readIndex(streamPtrRef, streamStart, streamEnd);
 
-            // Verify that the role has not already been attached.
-            MLE_ASSERT(g_attachmentArray[childActorIndex] != 0);
-
-            // Verify that the sets for these actors match.
-            MLE_ASSERT(_mleSetArray[parentActorIndex] == _mleSetArray[childActorIndex]);
+            // Both actors are in the group and have roles on the same set,
+            // and the child's role has not already been attached.
+            if (! groupChunk || parentActorIndex < 0 ||
+                childActorIndex < 0 || childActorIndex > actorIndex ||
+                childActorIndex == parentActorIndex ||
+                g_attachmentArray[childActorIndex] != 0 ||
+                _mleSetArray[parentActorIndex] == NULL ||
+                _mleSetArray[parentActorIndex] != _mleSetArray[childActorIndex] ||
+                g_actorRegistry[parentActorIndex].m_actor->getRole() == NULL ||
+                g_actorRegistry[childActorIndex].m_actor->getRole() == NULL)
+            {
+                ok = FALSE;
+                break;
+            }
 
             // And do the attachment.
             _mleSetArray[parentActorIndex]->attach(
@@ -325,54 +392,46 @@ void parseStream(unsigned char *&streamPtrRef,
           case setPropertyOffsetOpcode:
             stdOutOpcode(setPropertyOffsetOpcode);
             index = readIndex(streamPtrRef, streamStart, streamEnd);
-            if (chunkType == MLE_CHUNK_GROUP)
-            {
-                MLE_ASSERT(index >= 0 && index < mlRTActorPropertyLength);
-                //propertyOffset = mlRTActorProperties[index].offset;
+            if (groupChunk && _ML_IN_TABLE(index, mlRTActorPropertyLength))
                 propertyEntry = &mlRTActorProperties[index];
-            }
-            else if (chunkType == MLE_CHUNK_SET)
-            {
-                MLE_ASSERT(index >= 0 && index < mlRTSetPropertyLength);
-                //propertyOffset = mlRTSetProperties[index].offset;
+            else if (setChunk && _ML_IN_TABLE(index, mlRTSetPropertyLength))
                 propertyEntry = &mlRTSetProperties[index];
-            }
+            else
+                ok = FALSE;
             break;
 
           case setPropertyLengthOpcode:
             stdOutOpcode(setPropertyLengthOpcode);
             propertyLength = readIndex(streamPtrRef, streamStart, streamEnd);
+            if (propertyLength < 0)
+                ok = FALSE;
             break;
 
           case copyPropertyOpcode:
             stdOutOpcode(copyPropertyOpcode);
             {
-                int bytesToCopy = propertyLength;
-            	unsigned char *propertyValue = (unsigned char *)mlMalloc(bytesToCopy);
-
 #if defined(MLE_DEBUG)
-            	// TBD - fix this now that offsetof is no longer being used.
-                if (chunkType == MLE_CHUNK_GROUP)
+                // TBD - fix this now that offsetof is no longer being used.
+                if (groupChunk && currentActor != NULL &&
+                    propertyLength > getCurrentActorSize())
                 {
-                    MLE_ASSERT(currentActor != NULL && getCurrentActorSize() > 0);
-                    MLE_ASSERT(propertyEntry != NULL);
-                    MLE_ASSERT(propertyLength > 0 && propertyLength <= getCurrentActorSize());
+                    ok = FALSE;
+                    break;
                 }
 #endif
-                unsigned char *propertyPtr = propertyValue;
-                while (--bytesToCopy >= 0)
+                // The setter reads a value of the property's type, whatever
+                // the length in the chunk: the copy has at least the bytes of
+                // the largest type of a property (MlTransform).
+                unsigned char *propertyValue = copyBytes(streamPtrRef, streamEnd,
+                    propertyLength, (int)sizeof(MlTransform));
+                if (object == NULL || propertyEntry == NULL || propertyValue == NULL)
                 {
-                    stdOutRawByte(*streamPtrRef);
-                    *propertyPtr++ = nextStreamByte(streamPtrRef, streamStart,
-                                                    streamEnd);
+                    if (propertyValue)
+                        mlFree(propertyValue);
+                    ok = FALSE;
+                    break;
                 }
-
-                if(chunkType == MLE_CHUNK_GROUP)
-                    //propertyPtr = &((unsigned char*) currentActor)[propertyOffset];
-                	propertyEntry->setProperty(currentActor, propertyEntry->name, propertyValue);
-                else if(chunkType == MLE_CHUNK_SET)
-                    //propertyPtr = &((unsigned char*) currentSet)[propertyOffset];
-                    propertyEntry->setProperty(currentSet, propertyEntry->name, propertyValue);
+                propertyEntry->setProperty(object, propertyEntry->name, propertyValue);
 
                 // Free temporary storage space.
                 mlFree(propertyValue);
@@ -381,33 +440,19 @@ void parseStream(unsigned char *&streamPtrRef,
 
           case copyDynamicPropertyOpcode:
             {
-                int bytesToCopy = readInt(streamPtrRef, streamStart, streamEnd);
                 // The chunk has the bytes of a string without its end: the copy
                 // has one more byte for it, as a setter reads a string.
-                unsigned char *propertyValue = (unsigned char *)mlMalloc(bytesToCopy + 1);
-                propertyValue[bytesToCopy] = 0;
-
-#if defined(MLE_DEBUG)
-                if (chunkType == MLE_CHUNK_GROUP)
+                int bytesToCopy = readInt(streamPtrRef, streamStart, streamEnd);
+                unsigned char *propertyValue =
+                    copyBytes(streamPtrRef, streamEnd, bytesToCopy);
+                if (object == NULL || propertyEntry == NULL || propertyValue == NULL)
                 {
-                    MLE_ASSERT((currentActor != NULL) &&  (getCurrentActorSize() > 0));
-                    MLE_ASSERT(propertyEntry != NULL);
+                    if (propertyValue)
+                        mlFree(propertyValue);
+                    ok = FALSE;
+                    break;
                 }
-#endif
-                unsigned char *propertyPtr = propertyValue;
-                while (--bytesToCopy >= 0)
-                {
-                    stdOutRawByte(*streamPtrRef);
-                    *propertyPtr++ = nextStreamByte(streamPtrRef, streamStart,
-                                                    streamEnd);
-                }
-
-                if(chunkType == MLE_CHUNK_GROUP)
-                    //propertyPtr = &((unsigned char**) currentActor)[propertyOffset];
-        	        propertyEntry->setProperty(currentActor, propertyEntry->name, propertyValue);
-                else if(chunkType == MLE_CHUNK_SET)
-                    //propertyPtr = &((unsigned char**) currentSet)[propertyOffset];
-                    propertyEntry->setProperty(currentSet, propertyEntry->name, propertyValue);
+                propertyEntry->setProperty(object, propertyEntry->name, propertyValue);
 
                 // The setter of a dynamic property (MLE_ACTOR_DYNAMIC_PROPERTY)
                 // makes a copy: the buffer is temporary.
@@ -417,29 +462,29 @@ void parseStream(unsigned char *&streamPtrRef,
 
           case copyArrayPropertyOpcode:
             {
-                //MleArray<char> * propertyPtr = (MleArray<char> *)&((char *) currentActor)[propertyOffset];
-#if defined(MLE_DEBUG)
-                MLE_ASSERT(currentActor != NULL &&  getCurrentActorSize() > 0);
-                MLE_ASSERT(propertyEntry != NULL);
-#endif
-        
+                // The elements must be in the stream (an element has some
+                // bytes).
                 int numElements = readInt(streamPtrRef, streamStart, streamEnd);
-                int bytesToCopy = numElements * propertyLength;
-                char * buf = (char *) mlMalloc(bytesToCopy);
-                MleArray<char> charArray(numElements,buf);
-                while (--bytesToCopy >= 0)
+                if (object == NULL || propertyEntry == NULL || numElements < 0 ||
+                    (numElements > 0 && (propertyLength <= 0 ||
+                     numElements > (streamEnd - streamPtrRef) / propertyLength)))
                 {
-                    stdOutRawByte(*streamPtrRef);
-                    *buf++ = nextStreamByte(streamPtrRef, streamStart, streamEnd);
+                    ok = FALSE;
+                    break;
                 }
+                int bytesToCopy = numElements * propertyLength;
+                char * buf = (char *) copyBytes(streamPtrRef, streamEnd, bytesToCopy);
+                if (buf == NULL)
+                {
+                    ok = FALSE;
+                    break;
+                }
+                MleArray<char> charArray(numElements,buf);
                 // The setter is given the array that was read (the elements are
                 // numElements of the property's type: the array is only typed
                 // char here). A copy of it as an array of char would copy
                 // numElements bytes, and not numElements elements.
-                if(chunkType == MLE_CHUNK_GROUP)
-        	        propertyEntry->setProperty(currentActor, propertyEntry->name, (unsigned char *)&charArray);
-                else if(chunkType == MLE_CHUNK_SET)
-                    propertyEntry->setProperty(currentSet, propertyEntry->name, (unsigned char *)&charArray);
+                propertyEntry->setProperty(object, propertyEntry->name, (unsigned char *)&charArray);
 
                 // The setter copied the elements: free the buffer.
                 MleArray<char> nulArray;
@@ -457,6 +502,11 @@ void parseStream(unsigned char *&streamPtrRef,
                 stdOutOpcode(copyMediaRefOpcode);
                 //*(int*) &((char*) currentActor)[propertyOffset] = readIndex(streamPtrRef, streamStart, streamEnd);
                 int mrefIndex = readIndex(streamPtrRef, streamStart, streamEnd);
+                if (! groupChunk || currentActor == NULL || propertyEntry == NULL || mrefIndex < 0)
+                {
+                    ok = FALSE;
+                    break;
+                }
                 propertyEntry->setProperty(currentActor, propertyEntry->name, (unsigned char *)&mrefIndex);
             }
             break;
@@ -464,7 +514,21 @@ void parseStream(unsigned char *&streamPtrRef,
           case createSetOpcode:
             stdOutOpcode(createSetOpcode);
             index = readIndex(streamPtrRef, streamStart, streamEnd);
+            // A set chunk makes one set, which has not been made yet.
+            if (! setChunk || currentSet != NULL ||
+                ! _ML_IN_TABLE(index, mlRTSetLength) || mlRTSet[index].ptr != NULL ||
+                mlRTSet[index].constructor == NULL)
+            {
+                ok = FALSE;
+                break;
+            }
             currentSet = (*mlRTSet[index].constructor)();
+            if (currentSet == NULL)
+            {
+                ok = FALSE;
+                break;
+            }
+            currentSetIndex = index;
             mlRTSet[index].ptr = currentSet;
             MleSet::g_currentSet = currentSet;
             break;
@@ -474,9 +538,18 @@ void parseStream(unsigned char *&streamPtrRef,
             break;
 
           default:
-            MLE_ASSERT(0);
+            ok = FALSE;
         }
-    } while (streamPtrRef < streamEnd);
+    }
+
+    if (! ok && currentSet != NULL)
+    {
+        // The set of a damaged chunk is not kept.
+        mlRTSet[currentSetIndex].ptr = NULL;
+        if (MleSet::g_currentSet == currentSet)
+            MleSet::g_currentSet = NULL;
+        delete currentSet;
+    }
 
     // Now finish up by doing leftover role attachments.
     if ( chunkType == MLE_CHUNK_GROUP )
@@ -485,7 +558,7 @@ void parseStream(unsigned char *&streamPtrRef,
         actorIndex++;
 
         // Loop through all the actors.
-        for ( int i = 0; i < actorIndex; i++ )
+        for ( int i = 0; ok && i < actorIndex; i++ )
         {
             // See if the role has been attached.
             if ( g_attachmentArray[i] == 0 &&
@@ -503,4 +576,6 @@ void parseStream(unsigned char *&streamPtrRef,
         delete [] g_attachmentArray;
         g_attachmentArray = NULL;
     }
+
+    return ok;
 }
