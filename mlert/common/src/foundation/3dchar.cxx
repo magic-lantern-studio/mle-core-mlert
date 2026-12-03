@@ -388,6 +388,11 @@ fail:
     return NULL;
 }
 
+void Mle3dCharacterRegistry::release(Mle3dCharacterRegistry* registry)
+{
+    _mlDeleteCharacterRegistry(registry);
+}
+
 Mle3dCharacterRegistry* Mle3dCharacterRegistry::read(char* filename)
 {
     Mle3dCharacterRegistry* registry = NULL;

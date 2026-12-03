@@ -83,30 +83,6 @@ Mle3dCharacterRegistry *readText(const char *text)
     return Mle3dCharacterRegistry::read((char *)path.c_str());
 }
 
-// There is no function that deletes a registry: what read() made is deleted
-// here.
-void deleteRegistry(Mle3dCharacterRegistry *registry)
-{
-    if (registry == NULL)
-        return;
-    for (unsigned long i = 0; i < registry->m_numCharacters; i++)
-    {
-        Mle3dCharacter *character = registry->m_character[i];
-        for (unsigned long j = 0; j < character->m_numSnippets; j++)
-        {
-            Mle3dSnippet *snippet = character->m_snippet[j];
-            for (unsigned long k = 0; k < snippet->m_numTransitions; k++)
-                delete snippet->m_transition[k];
-            delete [] snippet->m_transition;
-            delete snippet;
-        }
-        delete [] character->m_snippet;
-        delete character;
-    }
-    delete [] registry->m_character;
-    delete registry;
-}
-
 }
 
 TEST(CharacterTest, TheCharactersAreFoundByIndexAndByName)
@@ -125,7 +101,7 @@ TEST(CharacterTest, TheCharactersAreFoundByIndexAndByName)
     EXPECT_EQ(villain, Mle3dCharacterRegistry::getCharacter(registry, (char *)"villain"));
     EXPECT_TRUE(Mle3dCharacterRegistry::getCharacter(registry, 2u) == NULL);
     EXPECT_TRUE(Mle3dCharacterRegistry::getCharacter(registry, (char *)"nobody") == NULL);
-    deleteRegistry(registry);
+    Mle3dCharacterRegistry::release(registry);
 }
 
 // The accessors use what read() made (they used offsets that read() does not
@@ -165,7 +141,7 @@ TEST(CharacterTest, TheSnippetsAndTransitionsAreFoundByIndexAndByName)
     EXPECT_EQ(Mle3dSnippet::getTransition(idle, 1u), toIdle);
     EXPECT_TRUE(Mle3dSnippet::getTransition(idle, 2u) == NULL);
     EXPECT_TRUE(Mle3dSnippet::getTransition(walk, 0u) == NULL);
-    deleteRegistry(registry);
+    Mle3dCharacterRegistry::release(registry);
 }
 
 TEST(CharacterTest, TheListsHaveEveryItem)
@@ -183,7 +159,7 @@ TEST(CharacterTest, TheListsHaveEveryItem)
     EXPECT_STREQ("toIdle", transitions[1]->m_name);
     delete [] transitions;
     delete [] snippets;
-    deleteRegistry(registry);
+    Mle3dCharacterRegistry::release(registry);
 }
 
 TEST(CharacterTest, NoRegistryOrNoNameGivesNull)
@@ -199,7 +175,24 @@ TEST(CharacterTest, NoRegistryOrNoNameGivesNull)
     Mle3dCharacterRegistry *registry = readText(kRegistry);
     ASSERT_TRUE(registry != NULL);
     EXPECT_TRUE(Mle3dCharacterRegistry::getCharacter(registry, (char *)NULL) == NULL);
-    deleteRegistry(registry);
+    Mle3dCharacterRegistry::release(registry);
+}
+
+TEST(CharacterTest, ReleasingNoRegistryDoesNothing)
+{
+    Mle3dCharacterRegistry::release(NULL);
+}
+
+// A registry with no characters, and a character with no snippets, are
+// released too.
+TEST(CharacterTest, ARegistryWithEmptyPartsIsReleased)
+{
+    Mle3dCharacterRegistry *registry = readText("FWc1 empty 0\n");
+    ASSERT_TRUE(registry != NULL);
+    Mle3dCharacterRegistry::release(registry);
+    registry = readText("FWc1 people 1 nobody 0\n");
+    ASSERT_TRUE(registry != NULL);
+    Mle3dCharacterRegistry::release(registry);
 }
 
 /*** Files that are not registries ***/
@@ -250,16 +243,16 @@ TEST(CharacterReadTest, ANameThatIsTooLongIsNotWrittenPastTheName)
         readText("FWc1 abcdefghijklmnopqrstuvwxyz01234 0\n");
     ASSERT_TRUE(registry != NULL);
     EXPECT_STREQ("abcdefghijklmnopqrstuvwxyz01234", registry->m_name);
-    deleteRegistry(registry);
+    Mle3dCharacterRegistry::release(registry);
 }
 
 TEST(CharacterReadTest, ReadingAgainAndAgainGivesBackWhatWasMade)
 {
-    deleteRegistry(readText(kRegistry));
+    Mle3dCharacterRegistry::release(readText(kRegistry));
     size_t before = heapBytesInUse();
     for (int i = 0; i < 200; i++)
     {
-        deleteRegistry(readText(kRegistry));
+        Mle3dCharacterRegistry::release(readText(kRegistry));
         readText("FWc1 people 2 hero 1 idle 0 10 1 toWalk");
     }
     EXPECT_LT(heapGrowthSince(before), kHeapNoise);
@@ -280,6 +273,6 @@ TEST(CharacterTest, ARegistryIsPrinted)
     EXPECT_TRUE(strstr(text, "Registry name=people") != NULL);
     EXPECT_TRUE(strstr(text, "Character name=villain") != NULL);
     EXPECT_TRUE(strstr(text, "Name=toIdle") != NULL);
-    deleteRegistry(registry);
+    Mle3dCharacterRegistry::release(registry);
 }
 #endif /* MLE_DEBUG */

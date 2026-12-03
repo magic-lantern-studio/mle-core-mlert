@@ -163,6 +163,10 @@ class Mle3dCharacterRegistry
 
     static Mle3dCharacterRegistry* read(char* filename);
 
+    // Deletes a registry that read() made, with its characters, snippets
+    // and transitions. NULL is ignored.
+    static void release(Mle3dCharacterRegistry* registry);
+
 #if defined(MLE_DEBUG)
     static void            print(Mle3dCharacterRegistry* registry, FILE *out=NULL);
 #endif
