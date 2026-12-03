@@ -80,8 +80,11 @@ class MleIvPlatformData : public MlePlatformData
       : m_focusEventHandlerRefCount(0), m_inFocus(FALSE), m_keyboardActive(FALSE),
         m_keyboardManager(FALSE), m_mouseManager(FALSE), m_joystickManager(FALSE)
     {
+        // The widget is declared for these platforms only.
+#if defined(__linux__) || defined(__APPLE__) || defined(WIN32)
         m_widget = NULL;
-#if (defined(__linux__) || defined(__APPLE__)) && !defined(MLE_QT) && !defined(MLE_GTK)
+#endif
+#if (defined(__linux__) || defined(__APPLE__)) && !defined(MLE_QT)
         m_appContext = NULL;
 #endif
     }
