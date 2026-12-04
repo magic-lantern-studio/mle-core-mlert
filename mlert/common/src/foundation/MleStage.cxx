@@ -143,6 +143,19 @@ MleStage::getSize(int * /* width */,int * /* height */)
 {
 }
 
+MleSchedulerItem *
+MleStage::addSet(void (* /* render */)(MleSet *),MleSet * /* set */)
+{
+    // Does nothing in the base class.
+    return NULL;
+}
+
+void
+MleStage::removeSet(MleSet * /* set */)
+{
+    // Does nothing in the base class.
+}
+
 // Define null init()
 //   This is conditionally compiled under rehearsal
 #ifdef MLE_DIGITAL_WORKPRINT

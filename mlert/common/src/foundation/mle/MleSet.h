@@ -102,6 +102,30 @@ class MleActor;
 
 class MleDwpDataUnion;
 
+// MleSet macro for an interface: an abstract subclass of MleSet that
+// is only a header, so that it needs no library (it declares what other
+// parts may ask of a set, as virtual functions). C is the unquoted class
+// name and S the unquoted superclass name. The concrete class that
+// implements the interface names it as its superclass in MLE_SET_SOURCE.
+//
+// Example:
+//
+//    class Mle3dSetInterface : public MleSet
+//    {
+//        MLE_SET_INTERFACE_HEADER(Mle3dSetInterface, MleSet);
+//        ...
+//    };
+//
+// Note: This macro switches subsequent declarations to 'public.'
+#define MLE_SET_INTERFACE_HEADER(C,S) \
+  public: \
+    virtual int isa(const char *type) const { \
+        if ( !strcmp(type,#C) ) return 1; \
+        else return S::isa(type); } \
+    static C *cast(MleSet *set) { \
+		MLE_ASSERT(set); MLE_ASSERT(set->isa(#C)); return (C *) set; } \
+    static void initClass(void) { S::initClass(); }
+
 // MleSet Rehearsal-only macro.
 //
 // This macro should be placed in the class declaration of any subclass
@@ -112,7 +136,8 @@ class MleDwpDataUnion;
   public: \
     virtual const char *getTypeName(void) const; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleSet *set); \
+    static C *cast(MleSet *set) { \
+		MLE_ASSERT(set); MLE_ASSERT(set->isa(#C)); return (C *) set; } \
     static void initClass(void)
 
 // MleSet Rehearsal-only macro.
@@ -126,10 +151,6 @@ class MleDwpDataUnion;
         if ( !strcmp(type,#C) ) return 1; \
         else return S::isa(type); \
     } \
-    C *C::cast(MleSet *set) { \
-        MLE_ASSERT(set->isa(#C)); \
-        return (C *)set; \
-    } \
     MleSet *_mlCreate##C(void) { return new C; }
 
 // MleSet Rehearsal-only macro.
@@ -139,7 +160,8 @@ class MleDwpDataUnion;
   public: \
     virtual const char *getTypeName(void) const = 0; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleSet *set); \
+    static C *cast(MleSet *set) { \
+		MLE_ASSERT(set); MLE_ASSERT(set->isa(#C)); return (C *) set; } \
     static void initClass(void)
 
 // MleSet Rehearsal-only macro.
@@ -149,10 +171,6 @@ class MleDwpDataUnion;
     int C::isa(const char *type) const { \
         if ( !strcmp(type,#C) ) return 1; \
         else return S::isa(type); \
-    } \
-    C *C::cast(MleSet *set) { \
-        MLE_ASSERT(set->isa(#C)); \
-        return (C *)set; \
     } \
     MleSet *_mlCreate##C(void) { return NULL; }
 
@@ -211,7 +229,16 @@ class MleDwpDataUnion;
 #endif /* MLE_DIGITAL_WORKPRINT */
 #ifdef MLE_DIGITAL_PLAYPRINT
 
+#include <string.h>	// Used for isa().
+
 // Make a dummy statement to avoid errors with the trailing semicolon.
+#define MLE_SET_INTERFACE_HEADER(C,S) \
+  public: \
+    virtual int isa(const char *type) const { \
+        if ( !strcmp(type,#C) ) return 1; \
+        else return S::isa(type); } \
+    static C *cast(MleSet *set) { return (C *)set; } \
+    friend class _mleDummy
 #define MLE_SET_HEADER(C) \
   public: \
     virtual int isa(const char *type) const; \
@@ -329,6 +356,17 @@ class MLE_RUNTIME_API MleSet : public MleObject
 	 * the specified parent.
 	 */
     virtual void attach(MleRole* parent, MleRole* child);
+
+    /**
+	 * @brief Detach a role from this set.
+	 *
+     * The counterpart of attach(): a role that is deleted calls it, so that
+     * it need not know the class of its set. It does nothing in the base
+     * class, and nothing for a role that is not attached.
+	 *
+	 * @param child A pointer to the MleRole to detach.
+	 */
+    virtual void detach(MleRole* child);
 
 #ifdef MLE_DIGITAL_WORKPRINT
   public:

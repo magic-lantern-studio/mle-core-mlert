@@ -350,6 +350,83 @@ TEST_F(ObjectModelTest, ASetCanBeMadeAndDeleted)
     delete set;
 }
 
+TEST_F(ObjectModelTest, TheBaseSetDetachesNothing)
+{
+    MleSet *set = new MleSet;
+    MleActor *actor = new MleActor;
+    MleRole *role = new MleRole(actor);
+    set->detach(role);
+    set->detach(NULL);
+    delete actor;
+    delete set;
+}
+
+/*** Interfaces (only headers) ***/
+
+namespace {
+
+// An interface of a set, and a set that implements it: another part reaches
+// the set only through the interface, with no library of its own.
+class TestSetInterface : public MleSet
+{
+    MLE_SET_INTERFACE_HEADER(TestSetInterface, MleSet);
+  public:
+    virtual int answer(void) = 0;
+};
+
+class TestInterfaceSet : public TestSetInterface
+{
+    MLE_SET_HEADER(TestInterfaceSet);
+  public:
+    virtual int answer(void) { return 42; }
+};
+
+class TestRoleInterface : public MleRole
+{
+    MLE_ROLE_INTERFACE_HEADER(TestRoleInterface, MleRole);
+  public:
+    TestRoleInterface(MleActor *actor) : MleRole(actor) {}
+    virtual int answer(void) = 0;
+};
+
+class TestInterfaceRole : public TestRoleInterface
+{
+    MLE_ROLE_HEADER(TestInterfaceRole);
+  public:
+    TestInterfaceRole(MleActor *actor) : TestRoleInterface(actor) {}
+    virtual int answer(void) { return 7; }
+};
+
+}
+
+MLE_SET_SOURCE(TestInterfaceSet, TestSetInterface);
+MLE_ROLE_SOURCE(TestInterfaceRole, TestRoleInterface);
+
+TEST_F(ObjectModelTest, ASetIsReachedThroughItsInterface)
+{
+    MleSet *set = new TestInterfaceSet;
+    EXPECT_EQ(42, TestSetInterface::cast(set)->answer());
+    // A set knows its classes in every flavor (a role only in workprint).
+    EXPECT_TRUE(set->isa("TestInterfaceSet"));
+    EXPECT_TRUE(set->isa("TestSetInterface"));
+    EXPECT_TRUE(set->isa("MleSet"));
+    EXPECT_FALSE(set->isa("TestRoleInterface"));
+    delete set;
+}
+
+TEST_F(ObjectModelTest, ARoleIsReachedThroughItsInterface)
+{
+    MleActor *actor = new MleActor;
+    MleRole *role = new TestInterfaceRole(actor);
+    EXPECT_EQ(7, TestRoleInterface::cast(role)->answer());
+#if defined(MLE_DIGITAL_WORKPRINT)
+    EXPECT_TRUE(role->isa("TestRoleInterface"));
+    EXPECT_TRUE(role->isa("MleRole"));
+    EXPECT_FALSE(role->isa("TestSetInterface"));
+#endif
+    delete actor;
+}
+
 /*** Stage ***/
 
 namespace {
@@ -390,6 +467,51 @@ TEST_F(ObjectModelTest, TheStageIsTheStageThatWasMade)
     delete stage;
     // The stage that was deleted is not the stage any more.
     EXPECT_TRUE(MleStage::g_theStage == NULL);
+}
+
+TEST_F(ObjectModelTest, TheBaseStageAddsAndRemovesNoSet)
+{
+    MleStage::g_theStage = NULL;
+    MleStage *stage = new MleStage;
+    MleSet *set = new MleSet;
+    EXPECT_TRUE(stage->addSet(NULL, set) == NULL);
+    stage->removeSet(set);
+    stage->removeSet(NULL);
+    delete set;
+    delete stage;
+}
+
+namespace {
+
+class TestStageInterface : public MleStage
+{
+    MLE_STAGE_INTERFACE_HEADER(TestStageInterface, MleStage);
+  public:
+    virtual int answer(void) = 0;
+};
+
+class TestInterfaceStage : public TestStageInterface
+{
+    MLE_STAGE_HEADER(TestInterfaceStage);
+  public:
+    virtual int answer(void) { return 3; }
+};
+
+}
+
+MLE_STAGE_SOURCE(TestInterfaceStage, TestStageInterface);
+
+TEST_F(ObjectModelTest, AStageIsReachedThroughItsInterface)
+{
+    MleStage::g_theStage = NULL;
+    MleStage *stage = new TestInterfaceStage;
+    EXPECT_EQ(3, TestStageInterface::cast(MleStage::g_theStage)->answer());
+#if defined(MLE_DIGITAL_WORKPRINT)
+    EXPECT_TRUE(stage->isa("TestInterfaceStage"));
+    EXPECT_TRUE(stage->isa("TestStageInterface"));
+    EXPECT_TRUE(stage->isa("MleStage"));
+#endif
+    delete stage;
 }
 
 TEST_F(ObjectModelTest, AStageCanBeMadeAfterTheFirstWasDeleted)

@@ -49,6 +49,7 @@
 #include "mle/DwpStrKeyDict.h"
 
 #include "mle/MleRuntime.h"
+#include "mle/mlAssert.h"
 
 // Include Rehearsal Player/Tools header files.
 #include "mle/MleMediaRefClass.h"
@@ -64,10 +65,27 @@
 // of MleMediaRef.  It defines some basic functions needed by every subclass.
 // The single argument is the unquoted class name.  Be aware that
 // this macro switches subsequent declarations to public.
+// This macro should be placed in the class declaration of an interface:
+// an abstract subclass of MleMediaRef that is only a header, so that it
+// needs no library (it declares what other parts may ask of a media
+// reference, as virtual functions). C is the unquoted class name and S the
+// unquoted superclass name. This macro switches subsequent declarations to
+// public.
+#define MLE_MEDIAREF_INTERFACE_HEADER(C,S) \
+  public: \
+    virtual int isa(const char *type) const { \
+        if ( !strcmp(type,#C) ) return 1; \
+        else return S::isa(type); } \
+    static C *cast(MleMediaRef *mediaRef) { \
+        MLE_ASSERT(mediaRef); MLE_ASSERT(mediaRef->isa(#C)); return (C *) mediaRef; } \
+    static void initClass(void) { S::initClass(); }
+
 #define MLE_MEDIAREF_HEADER(C) \
   public: \
     virtual const char *getTypeName(void) const; \
     virtual int isa(const char *type) const; \
+    static C *cast(MleMediaRef *mediaRef) { \
+        MLE_ASSERT(mediaRef); MLE_ASSERT(mediaRef->isa(#C)); return (C *) mediaRef; } \
     static void initClass(void)
 
 // This macro should be placed in the implementation of any subclass of
@@ -92,8 +110,14 @@
 #ifdef MLE_DIGITAL_PLAYPRINT
 
 // Make a dummy statement to avoid errors with the trailing semicolon.
+#define MLE_MEDIAREF_INTERFACE_HEADER(C,S) \
+  public: \
+    static C *cast(MleMediaRef *mediaRef) { return (C *) mediaRef; } \
+      friend class _mleDummy
+
 #define MLE_MEDIAREF_HEADER(C) \
   public: \
+    static C *cast(MleMediaRef *mediaRef) { return (C *) mediaRef; } \
       friend class _mleDummy
 
 #define MLE_MEDIAREF_SOURCE(C,S) \

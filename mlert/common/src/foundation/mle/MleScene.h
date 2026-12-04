@@ -60,7 +60,8 @@
   public: \
     virtual const char *getTypeName(void) const; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleScene *scene); \
+    static C *cast(MleScene *scene) { \
+		MLE_ASSERT(scene); MLE_ASSERT(scene->isa(#C)); return (C *) scene; } \
     static void initClass(void)
 
 // This macro should be placed in the implementation of any subclass of
@@ -71,10 +72,6 @@
     int C::isa(const char *type) const { \
 	if ( !strcmp(type,#C) ) return 1; \
 	else return S::isa(type); \
-    } \
-    C *C::cast(MleScene *scene) { \
-	MLE_ASSERT(scene->isa(#C)); \
-	return (C *)scene; \
     } \
     MleScene *_mlCreate##C(void); MleScene *_mlCreate##C(void) { return new C; }
 
@@ -111,6 +108,8 @@
 
 // Need a statement so trailing semicolon will work.
 #define MLE_SCENE_HEADER(C) \
+  public: \
+	static C *cast(MleScene *scene) { return (C *) scene; } \
 	friend class _mleDummy
 #define MLE_SCENE_SOURCE(C,S) \
     MleScene *_mlCreate##C(void) { return new C; }

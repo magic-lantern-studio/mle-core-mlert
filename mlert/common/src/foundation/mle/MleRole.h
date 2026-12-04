@@ -298,6 +298,22 @@ class MLE_RUNTIME_API MleRole
 #include "mle/mlAssert.h"
 #include "mle/MleRoleClass.h"
 
+// MleRole macro for an interface: an abstract subclass of MleRole that
+// is only a header, so that it needs no library (it declares what other
+// parts may ask of a role, as virtual functions). C is the unquoted class
+// name and S the unquoted superclass name. The concrete class that
+// implements the interface names it as its superclass in MLE_ROLE_SOURCE.
+//
+// Note: This macro switches subsequent declarations to 'public.'
+#define MLE_ROLE_INTERFACE_HEADER(C,S) \
+	public: \
+		virtual int isa(const char *type) const { \
+			if ( !strcmp(type,#C) ) return 1; \
+			else return S::isa(type); } \
+		static C *cast(MleRole *role) { \
+			MLE_ASSERT(role); MLE_ASSERT(role->isa(#C)); return (C *) role; } \
+		static void initClass(void) { S::initClass(); }
+
 // MleRole Rehearsal-only macro.
 // 
 // This macro should be placed in the class declaration of a role.
@@ -313,7 +329,8 @@ class MLE_RUNTIME_API MleRole
 	public: \
 		virtual const char *getTypeName(void) const; \
 		virtual int isa(const char *type) const; \
-		static C *cast(MleRole *role); \
+		static C *cast(MleRole *role) { \
+		MLE_ASSERT(role); MLE_ASSERT(role->isa(#C)); return (C *) role; } \
 		static void initClass(void) 
 
 // MleRole Rehearsal-only macro.
@@ -332,10 +349,6 @@ class MLE_RUNTIME_API MleRole
 	int C::isa(const char *type) const { \
 		if ( !strcmp(type,#C) ) return 1; \
 		else return S::isa(type); \
-	} \
-	C *C::cast(MleRole *role) { \
-		MLE_ASSERT(role->isa(#C)); \
-		return (C *)role; \
 	} \
 	void C::initClass(void) { \
 		static int mlRoleClassInited = 0; \
@@ -361,11 +374,6 @@ class MLE_RUNTIME_API MleRole
 		if ( !strcmp(type,#C) ) return 1; \
 		else return S::isa(type); \
 	} \
-	C *C::cast(MleRole *role) { \
-		MLE_ASSERT(role); \
-		MLE_ASSERT(role->isa(#C)); \
-		return (C *)role; \
-	} \
 	void C::initClass(void) { \
 		static int mlRoleClassInited = 0; \
 		if ( mlRoleClassInited ) return; \
@@ -382,6 +390,10 @@ class MLE_RUNTIME_API MleRole
 /* Make a dummy statement to avoid errors with the trailing semicolon. */
 
 #define MLE_ROLE_HEADER(C) \
+    public: \
+        static C *cast(MleRole *role) { return (C *)role; } \
+        friend class _mleDummy
+#define MLE_ROLE_INTERFACE_HEADER(C,S) \
     public: \
         static C *cast(MleRole *role) { return (C *)role; } \
         friend class _mleDummy

@@ -120,6 +120,12 @@ MleSet::attach(MleRole * /* parent */, MleRole * /* child */)
     // Does nothing in the base class.
 }
 
+void
+MleSet::detach(MleRole * /* child */)
+{
+    // Does nothing in the base class.
+}
+
 
 MleSet *_mlCreateMleSet(void)
 {

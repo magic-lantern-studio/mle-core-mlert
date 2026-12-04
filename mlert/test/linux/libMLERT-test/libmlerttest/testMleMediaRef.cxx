@@ -268,3 +268,40 @@ TEST_F(MediaRefTest, UnloadGivesBackTheReferences)
 }
 
 #endif /* MLE_DIGITAL_WORKPRINT */
+
+/*** Interfaces (only headers) ***/
+
+namespace {
+
+// An interface of a media reference, and one that implements it: a role
+// reaches the media reference only through the interface.
+class TestMediaRefInterface : public MleMediaRef
+{
+    MLE_MEDIAREF_INTERFACE_HEADER(TestMediaRefInterface, MleMediaRef);
+  public:
+    virtual int answer(void) = 0;
+};
+
+class TestInterfaceMediaRef : public TestMediaRefInterface
+{
+    MLE_MEDIAREF_HEADER(TestInterfaceMediaRef);
+  public:
+    virtual int answer(void) { return 5; }
+};
+
+}
+
+MLE_MEDIAREF_SOURCE(TestInterfaceMediaRef, TestMediaRefInterface);
+
+TEST_F(MediaRefTest, AMediaRefIsReachedThroughItsInterface)
+{
+    MleMediaRef *mediaRef = new TestInterfaceMediaRef;
+    EXPECT_EQ(5, TestMediaRefInterface::cast(mediaRef)->answer());
+#if defined(MLE_DIGITAL_WORKPRINT)
+    EXPECT_TRUE(mediaRef->isa("TestInterfaceMediaRef"));
+    EXPECT_TRUE(mediaRef->isa("TestMediaRefInterface"));
+    EXPECT_TRUE(mediaRef->isa("MleMediaRef"));
+    EXPECT_FALSE(mediaRef->isa("TestSetInterface"));
+#endif
+    delete mediaRef;
+}

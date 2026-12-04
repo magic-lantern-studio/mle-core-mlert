@@ -73,9 +73,11 @@ class QWindow;
 // Include Magic Lantern Runtime Engine header files.
 #include "mle/MleStageClass.h"
 
-class MleSet;
 class MleDwpDataUnion;
 #endif /* MLE_DIGITAL_WORKPRINT */
+
+class MleSet;
+struct MleSchedulerItem;
 
 
 // Include Magic Lantern header files.
@@ -145,6 +147,30 @@ class MLE_RUNTIME_API MleStage : public MleObject
      * default window.
      */
     virtual void getSize(int *width,int *height);
+
+    /**
+     * @brief Add a set to the stage.
+     *
+     * A set adds itself when it is initialized, so that it need not know
+     * the class of the stage. The base class does nothing.
+     *
+     * @param render The function that renders the set, or NULL if the
+     * stage renders it.
+     * @param set The set to add.
+     *
+     * @return The scheduler item of the render function, or NULL.
+     */
+    virtual MleSchedulerItem *addSet(void (*render)(MleSet *),MleSet *set);
+
+    /**
+     * @brief Remove a set from the stage.
+     *
+     * A set removes itself when it is deleted. It does nothing in the base
+     * class, and nothing for a set that was not added.
+     *
+     * @param set The set to remove.
+     */
+    virtual void removeSet(MleSet *set);
 
 #ifdef MLE_DIGITAL_WORKPRINT
     // This section defines rehearsal interfaces.
@@ -531,11 +557,27 @@ class MLE_RUNTIME_API MleStage : public MleObject
 // of MleStage.  It defines some basic functions needed by every subclass.
 // The single argument is the unquoted class name.  Be aware that
 // this macro switches subsequent declarations to public.
+// MleStage macro for an interface: an abstract subclass of MleStage that
+// is only a header, so that it needs no library (it declares what other
+// parts may ask of a stage, as virtual functions). C is the unquoted class
+// name and S the unquoted superclass name.
+//
+// Note: This macro switches subsequent declarations to 'public.'
+#define MLE_STAGE_INTERFACE_HEADER(C,S) \
+  public: \
+    virtual int isa(const char *type) const { \
+        if ( !strcmp(type,#C) ) return 1; \
+        else return S::isa(type); } \
+    static C *cast(MleStage *stage) { \
+		MLE_ASSERT(stage); MLE_ASSERT(stage->isa(#C)); return (C *) stage; } \
+    static void initClass(void) { S::initClass(); }
+
 #define MLE_STAGE_HEADER(C) \
   public: \
     virtual const char *getTypeName(void) const; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleStage *stage); \
+    static C *cast(MleStage *stage) { \
+		MLE_ASSERT(stage); MLE_ASSERT(stage->isa(#C)); return (C *) stage; } \
     static void initClass(void)
 
 // This macro should be placed in the implementation of any subclass of
@@ -547,10 +589,6 @@ class MLE_RUNTIME_API MleStage : public MleObject
     if ( !strcmp(type,#C) ) return 1; \
     else return S::isa(type); \
     } \
-    C *C::cast(MleStage *stage) { \
-        MLE_ASSERT(stage->isa(#C)); \
-        return (C *)stage; \
-    } \
     MleStage *_mlCreate##C(void) { return new C; }
 
 // This macro should be used instead of MLE_STAGE_HEADER for abstract classes.
@@ -558,7 +596,8 @@ class MLE_RUNTIME_API MleStage : public MleObject
   public: \
     virtual const char *getTypeName(void) const = 0; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleStage *stage); \
+    static C *cast(MleStage *stage) { \
+		MLE_ASSERT(stage); MLE_ASSERT(stage->isa(#C)); return (C *) stage; } \
     static void initClass(void)
 
 // This macro should be used instead of MLE_STAGE_SOURCE for abstract classes.
@@ -566,10 +605,6 @@ class MLE_RUNTIME_API MleStage : public MleObject
     int C::isa(const char *type) const { \
         if ( !strcmp(type,#C) ) return 1; \
         else return S::isa(type); \
-    } \
-    C *C::cast(MleStage *stage) { \
-        MLE_ASSERT(stage->isa(#C)); \
-        return (C *)stage; \
     } \
     MleStage *_mlCreate##C(void) { return NULL; }
 
@@ -616,6 +651,10 @@ class MLE_RUNTIME_API MleStage : public MleObject
 // Null macros for non-rehearsal - see above for description.
 
 // Need a statement so trailing semicolon will work.
+#define MLE_STAGE_INTERFACE_HEADER(C,S) \
+  public: \
+    static C *cast(MleStage *stage) { return (C *) stage; } \
+    friend class _mleDummy
 #define MLE_STAGE_HEADER(C) \
   public: \
     static C *cast(MleStage *stage) { return (C *) stage; } \

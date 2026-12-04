@@ -160,7 +160,8 @@ class MleRole;
   public: \
     virtual const char *getTypeName(void) const; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleActor *actor); \
+    static C *cast(MleActor *actor) { \
+		MLE_ASSERT(actor); MLE_ASSERT(actor->isa(#C)); return (C *) actor; } \
     static void initClass(void)
 
 // MleActor DWP-only macro.
@@ -181,10 +182,6 @@ class MleRole;
 	if ( !strcmp(type,#C) ) return 1; \
 	else return S::isa(type); \
     } \
-    C *C::cast(MleActor *actor) { \
-	MLE_ASSERT(actor->isa(#C)); \
-	return (C *)actor; \
-    } \
     MleActor *_mlCreate##C(void) { return new C; }
 
 // MleActor DWP-only macro.
@@ -194,7 +191,8 @@ class MleRole;
   public: \
     virtual const char *getTypeName(void) const = 0; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleActor *actor); \
+    static C *cast(MleActor *actor) { \
+		MLE_ASSERT(actor); MLE_ASSERT(actor->isa(#C)); return (C *) actor; } \
     static void initClass(void)
 
 // MleActor DWP-only macro.
@@ -204,10 +202,6 @@ class MleRole;
     int C::isa(const char *type) const { \
 	if ( !strcmp(type,#C) ) return 1; \
 	else return S::isa(type); \
-    } \
-    C *C::cast(MleActor *actor) { \
-	MLE_ASSERT(actor->isa(#C)); \
-	return (C *)actor; \
     } \
     MleActor *_mlCreate##C(void) { return NULL; }
 
@@ -286,8 +280,12 @@ class MleRole;
 
 // Need a statement so trailing semicolon will work.
 #define MLE_ACTOR_HEADER(C) \
+  public: \
+    static C *cast(MleActor *actor) { return (C *) actor; } \
     friend class _mleDummy
 #define MLE_ACTOR_ABSTRACT_HEADER(C) \
+  public: \
+    static C *cast(MleActor *actor) { return (C *) actor; } \
     friend class _mleDummy
 #define MLE_ACTOR_SOURCE(C,S) \
     MleActor *_mlCreate##C(void) { return new C; }

@@ -198,7 +198,8 @@ class MLE_RUNTIME_API MleGroup : public MlePtrContainer<MleActor*>
   public: \
     virtual const char *getTypeName(void) const; \
     virtual int isa(const char *type) const; \
-    static C *cast(MleGroup *group); \
+    static C *cast(MleGroup *group) { \
+		MLE_ASSERT(group); MLE_ASSERT(group->isa(#C)); return (C *) group; } \
     static void initClass(void)
 
 // This macro should be placed in the implementation of any subclass of
@@ -209,10 +210,6 @@ class MLE_RUNTIME_API MleGroup : public MlePtrContainer<MleActor*>
     int C::isa(const char *type) const { \
 	if ( !strcmp(type,#C) ) return 1; \
 	else return S::isa(type); \
-    } \
-    C *C::cast(MleGroup *group) { \
-	MLE_ASSERT(group->isa(#C)); \
-	return (C *)group; \
     } \
     MleGroup *_mlCreate##C(void); MleGroup *_mlCreate##C(void) { return new C; }
 
@@ -249,6 +246,8 @@ class MLE_RUNTIME_API MleGroup : public MlePtrContainer<MleActor*>
 
 // Need a statement so trailing semicolon will work.
 #define MLE_GROUP_HEADER(C) \
+  public: \
+	static C *cast(MleGroup *group) { return (C *) group; } \
 	friend class _mleDummy
 #define MLE_GROUP_SOURCE(C,S) \
 	MleGroup *_mlCreate##C(void) { return new C; }
