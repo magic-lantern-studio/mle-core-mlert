@@ -14,6 +14,12 @@ Actions CI for Visual Studio 2022:
   <img src="https://github.com/magic-lantern-studio/mle-core-mlert/actions/workflows/continuous-integration-windows-msvc17.yml/badge.svg" alt="Windows build">
 </a>
 
+# Unit Tests
+Actions Unit Tests for Ubuntu 24.04 LTS 64bit: 
+<a href="https://github.com/magic-lantern-studio/mle-core-mlert/actions/workflows/unit-tests-ubuntu-24.04.yml">
+  <img src="https://github.com/magic-lantern-studio/mle-core-mlert/actions/workflows/unit-tests-ubuntu-24.04.yml/badge.svg" alt="Ubuntu 24.04 unit tests">
+</a>
+
 # Documentation
 Documentation on the Magic Lantern Runtime Engine library can be found at:
 
