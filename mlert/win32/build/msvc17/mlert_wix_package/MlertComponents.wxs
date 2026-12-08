@@ -14,6 +14,8 @@
 				<File Id="HeaderFile10" Source="..\..\..\..\common\src\input\mle\MleKeyboardPolled.h" />
 				<File Id="HeaderFile11" Source="..\..\..\..\common\src\input\mle\MleKeyMap.h" />
 				<File Id="HeaderFile12" Source="..\..\..\..\common\src\foundation\mle\MleLoad.h" />
+				<File Id="HeaderFile34" Source="..\..\..\..\common\src\foundation\mle\player.h" />
+				<File Id="HeaderFile33" Source="..\..\..\..\common\src\foundation\mle\MleLoader.h" />
 				<File Id="HeaderFile13" Source="..\..\..\..\common\src\foundation\mle\MleMediaRef.h" />
 				<File Id="HeaderFile14" Source="..\..\..\..\common\src\foundation\mle\MleMediaRefConverter.h" />
 				<File Id="HeaderFile15" Source="..\..\..\..\common\src\foundation\mle\MleMonitor.h" />

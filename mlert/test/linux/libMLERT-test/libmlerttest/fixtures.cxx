@@ -40,6 +40,8 @@
 #include <malloc.h>
 
 #include "fixtures.h"
+#include "titleLoader.h"
+#include "mle/MleLoader.h"
 
 void DirectorTest::SetUp()
 {
@@ -52,10 +54,12 @@ void DirectorTest::SetUp()
     m_director->m_theScheduler->init();
     m_director->m_theEventMgr = new MleEventDispatcher();
     g_theTitle = m_director;
+    installTitleLoader();
 }
 
 void DirectorTest::TearDown()
 {
+    mlSetLoader(NULL);
     delete m_director->m_theEventMgr;
     delete m_director->m_theScheduler;
     delete m_director;

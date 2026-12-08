@@ -130,14 +130,11 @@ endif()
 # The tests of the shared code, and the stand-in title with the tests that
 # need its classes. The inventor library is built from the rehearsal sources
 # (without MLE_REHEARSAL), so it uses the same tests and title as rehearsal.
-# loadSet.cxx and loaddwp.cxx are linked into the title by libmlloaders; the
-# tests build them from the source tree of this library.
-get_filename_component(MLERT_SOURCE_DIR
-  ${CMAKE_CURRENT_SOURCE_DIR}/../../../common/src/foundation ABSOLUTE)
-
 set(MLERT_COMMON_TESTS
   libmlerttest/libmlerttest.cxx
   libmlerttest/fixtures.cxx
+  libmlerttest/titleLoader.cxx
+  libmlerttest/testLoader.cxx
   libmlerttest/testInfrastructure.cxx
   libmlerttest/testMleScheduler.cxx
   libmlerttest/testMleEventDispatcher.cxx
@@ -171,9 +168,7 @@ if (MLERT_FLAVOR STREQUAL "runtime")
     libmlerttest/runtime/testLoadPlayprint.cxx
     libmlerttest/runtime/testDamagedPlayprint.cxx
     title/runtime/mltables.cxx
-    title/runtime/toc.cxx
-    # mlLoadSet is in the loaders, in the source tree of this library.
-    ${MLERT_SOURCE_DIR}/loadSet.cxx)
+    title/runtime/toc.cxx)
 else()
   set(MLERT_FLAVOR_DIR libmlerttest/rehearsal)
   set(MLERT_TITLE_SUBDIR workprint)
@@ -182,15 +177,7 @@ else()
     libmlerttest/rehearsal/TestActorClass.cxx
     libmlerttest/rehearsal/testMleActor.cxx
     libmlerttest/rehearsal/testMleActorClass.cxx
-    libmlerttest/rehearsal/testClassRegistries.cxx
-    # The loaders of workprints (libmlloaders) are in the source tree.
-    ${MLERT_SOURCE_DIR}/loadSet.cxx
-    ${MLERT_SOURCE_DIR}/loaddwp.cxx)
-  if (MLERT_FLAVOR STREQUAL "rehearsal")
-    list(APPEND MLERT_FLAVOR_TESTS ${MLERT_SOURCE_DIR}/player.cxx)
-    # player.h is not installed with the other headers: it is looked up last.
-    set(MLERT_EXTRA_INCLUDES ${MLERT_SOURCE_DIR})
-  endif()
+    libmlerttest/rehearsal/testClassRegistries.cxx)
   list(APPEND MLERT_FLAVOR_TESTS libmlerttest/testLoadWorkprint.cxx)
 endif()
 
@@ -203,8 +190,7 @@ target_include_directories(mlerttest PRIVATE
   libmlerttest
   ${MLERT_FLAVOR_DIR}
   $ENV{MLE_ROOT}/include
-  $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>
-  ${MLERT_EXTRA_INCLUDES})
+  $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>)
 
 # The workprint and the golden playprints are in title.
 
@@ -267,8 +253,7 @@ target_include_directories(fuzzMlertLoad PRIVATE
   include
   libmlerttest
   ${MLERT_FLAVOR_DIR}
-  $ENV{MLE_ROOT}/include
-  ${MLERT_EXTRA_INCLUDES})
+  $ENV{MLE_ROOT}/include)
 target_link_libraries(fuzzMlertLoad
   mlerttest
   ${MLERT_LIBRARIES}

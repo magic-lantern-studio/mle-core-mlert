@@ -23,6 +23,7 @@ libmlert_la_SOURCES = \
 	$(top_srcdir)/../../common/src/foundation/MleGroup.cxx \
 	$(top_srcdir)/../../common/src/foundation/MleGroupClass.cxx \
 	$(top_srcdir)/../../common/src/foundation/MleLoad.cxx \
+	$(top_srcdir)/../../common/src/foundation/MleLoader.cxx \
 	$(top_srcdir)/../../common/src/foundation/MleMediaRef.cxx \
 	$(top_srcdir)/../../common/src/foundation/MleMediaRefClass.cxx \
 	$(top_srcdir)/../../common/src/foundation/MleMonitor.cxx \

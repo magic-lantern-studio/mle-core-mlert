@@ -34,6 +34,9 @@
     <ClCompile Include="..\..\..\common\src\foundation\MleLoad.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\src\foundation\MleLoader.cxx">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\common\src\foundation\MleMediaRef.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -88,12 +91,6 @@
     <ClCompile Include="..\..\..\common\src\foundation\MleStageClass.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\common\src\foundation\loadSet.cxx">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\common\src\foundation\loaddwp.cxx">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\..\common\src\foundation\player.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -136,6 +133,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleLoad.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\common\src\foundation\mle\MleLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleMediaRef.h">

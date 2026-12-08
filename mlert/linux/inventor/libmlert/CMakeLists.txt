@@ -103,6 +103,7 @@ set(libmlert_SOURCES
     ../../../common/src/foundation/MleGroup.cxx
     ../../../common/src/foundation/MleGroupClass.cxx
     ../../../common/src/foundation/MleLoad.cxx
+    ../../../common/src/foundation/MleLoader.cxx
     ../../../common/src/foundation/MleMediaRef.cxx
     ../../../common/src/foundation/MleMediaRefClass.cxx
     ../../../common/src/foundation/MleMonitor.cxx
@@ -182,6 +183,7 @@ install(
       ../../../common/src/foundation/mle/MleGroupClass.h
       ../../../common/src/foundation/mle/MleGroup.h
       ../../../common/src/foundation/mle/MleLoad.h
+      ../../../common/src/foundation/mle/MleLoader.h
       ../../../common/src/foundation/mle/MleMediaRefClass.h
       ../../../common/src/foundation/mle/MleMediaRefConverter.h
       ../../../common/src/foundation/mle/MleMediaRef.h

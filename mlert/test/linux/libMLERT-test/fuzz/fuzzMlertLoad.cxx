@@ -68,15 +68,14 @@
 #include "TestActor.h"
 #include "TestRole.h"
 #include "TestSet.h"
-#if defined(MLE_REHEARSAL)
-#include "mle/player.h"
-#endif
 #endif
 
 #if defined(MLE_DIGITAL_WORKPRINT)
 // The loader of the libraries of classes (MleDso.cxx).
 extern MleDSOLoader g_loader;
 #endif
+
+#include "titleLoader.h"
 
 namespace {
 
@@ -94,14 +93,6 @@ MleDwpItem *readWorkprint()
         return NULL;
     return MleDwpItem::readAll(&in);
 }
-
-#if defined(MLE_REHEARSAL)
-// The rehearsal player gives the loaders a workprint for each request.
-MleDwpItem *giveWorkprint(const char *)
-{
-    return readWorkprint();
-}
-#endif
 
 // The sets that were loaded are not owned by anything.
 void deleteSets()
@@ -131,22 +122,10 @@ void load()
     MleDwpItem *root = readWorkprint();
     if (root == NULL)
         return;
-#if defined(MLE_REHEARSAL)
-    mlInitPlayer();
-    mlAddGetWorkprintGroup(giveWorkprint);
-    mlAddGetWorkprintScene(giveWorkprint);
-    mlAddGetWorkprintMediaRef(giveWorkprint);
-    mlAddGetWorkprintSet(giveWorkprint);
-#else
     mlSetWorkprint(root);
-#endif
     delete mlLoadBootScene(root);
     deleteSets();
-#if defined(MLE_REHEARSAL)
-    mlClosePlayer();
-#else
     mlSetWorkprint(NULL);
-#endif
     delete root;
 #endif
     MleSet::g_currentSet = NULL;
@@ -169,6 +148,7 @@ extern "C" int LLVMFuzzerInitialize(int *, char ***)
     director->m_theScheduler->init();
     director->m_theEventMgr = new MleEventDispatcher();
     g_theTitle = director;
+    installTitleLoader();
 
 #if defined(MLE_DIGITAL_WORKPRINT)
     // The classes of the title. A class that the input names is not looked

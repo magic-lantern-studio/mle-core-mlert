@@ -46,6 +46,7 @@ SOURCES += \
     $$PWD/../../common/src/foundation/MleGroupClass.cxx \
     $$PWD/../../common/src/foundation/MleGroup.cxx \
     $$PWD/../../common/src/foundation/MleLoad.cxx \
+    $$PWD/../../common/src/foundation/MleLoader.cxx \
     $$PWD/../../common/src/foundation/MleMediaRefClass.cxx \
     $$PWD/../../common/src/foundation/MleMediaRef.cxx \
     $$PWD/../../common/src/foundation/MleMonitor.cxx \
@@ -80,6 +81,7 @@ HEADERS += \
     $$PWD/../../common/src/foundation/mle/MleGroupClass.h \
     $$PWD/../../common/src/foundation/mle/MleGroup.h \
     $$PWD/../../common/src/foundation/mle/MleLoad.h \
+    $$PWD/../../common/src/foundation/mle/MleLoader.h \
     $$PWD/../../common/src/foundation/mle/MleMediaRefClass.h \
     $$PWD/../../common/src/foundation/mle/MleMediaRefConverter.h \
     $$PWD/../../common/src/foundation/mle/MleMediaRef.h \

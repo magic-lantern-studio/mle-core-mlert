@@ -58,9 +58,6 @@
 #include "mle/DwpActor.h"
 #include "mle/MleDsoLoader.h"
 #include "mle/MleActorClass.h"
-#if defined(MLE_REHEARSAL)
-#include "mle/player.h"
-#endif
 
 #include "fixtures.h"
 #include "TestActor.h"
@@ -103,15 +100,6 @@ void loadError(MleDwpActor *wpActor)
     g_errors++;
 }
 
-#if defined(MLE_REHEARSAL)
-// The rehearsal player gives the loaders a workprint for each request: the
-// loader deletes it when it has released the item.
-MleDwpItem *giveWorkprint(const char *)
-{
-    return readWorkprint();
-}
-#endif
-
 class LoadWorkprintTest : public DirectorTest
 {
   protected:
@@ -143,31 +131,19 @@ class LoadWorkprintTest : public DirectorTest
         DirectorTest::TearDown();
     }
 
-    // Makes the loaders find the workprint file that g_workprintFile names.
+    // Makes the loader find the workprint file that g_workprintFile names.
     void openWorkprint()
     {
-#if defined(MLE_REHEARSAL)
-        mlInitPlayer();
-        mlAddGetWorkprintGroup(giveWorkprint);
-        mlAddGetWorkprintScene(giveWorkprint);
-        mlAddGetWorkprintMediaRef(giveWorkprint);
-        mlAddGetWorkprintSet(giveWorkprint);
-#else
         // The title sets the workprint, and keeps it.
         m_root = readWorkprint();
         mlSetWorkprint(m_root);
-#endif
     }
 
     void closeWorkprint()
     {
-#if defined(MLE_REHEARSAL)
-        mlClosePlayer();
-#else
         mlSetWorkprint(NULL);
         delete m_root;
         m_root = NULL;
-#endif
     }
 
     // Another workprint file.
@@ -465,36 +441,6 @@ TEST_F(LoadWorkprintTest, TheItemsOfADamagedWorkprintThatAreWholeAreLoaded)
     EXPECT_TRUE((*group)[0]->getRole()->m_set == NULL);
     delete group;
     EXPECT_EQ(0, TestActor::s_live);
-}
-
-TEST_F(LoadWorkprintTest, ASetThatIsNotInTheWorkprintIsNotLoaded)
-{
-    MleSet *set = mlLoadSet("noSuchSet");
-    fflush(stdout);
-    EXPECT_TRUE(set == NULL);
-}
-
-// In the rehearsal player each request reads the workprint: one that does not
-// have the set is released too.
-TEST_F(LoadWorkprintTest, LoadingASetThatIsNotInTheWorkprintKeepsNothing)
-{
-    for (int i = 0; i < 3; i++)
-        EXPECT_TRUE(mlLoadSet("noSuchSet") == NULL);
-    fflush(stdout);
-    size_t before = heapBytesInUse();
-    for (int i = 0; i < 100; i++)
-        mlLoadSet("noSuchSet");
-    fflush(stdout);
-    EXPECT_LT(heapGrowthSince(before), kHeapNoise);
-}
-
-TEST_F(LoadWorkprintTest, ASetIsLoadedByName)
-{
-    MleSet *set = mlLoadSet("theSet");
-    fflush(stdout);
-    ASSERT_TRUE(set != NULL);
-    EXPECT_EQ(1, TestSet::s_initCount);
-    EXPECT_EQ((void *)set, MleSet::getInstanceRegistry()->find("theSet"));
 }
 
 /*** Classes in libraries (mlLoadDSO) ***/
