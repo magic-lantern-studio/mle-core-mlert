@@ -440,7 +440,9 @@ MleActor::resolveEdit(const char *)
 MlePtrArray *
 MleActor::getPropNames(const char *propDatasetName) const
 {
-    return m_actorClass->getPropNames(propDatasetName);
+    // The class is looked up the first time it is needed.
+    const MleActorClass *actorClass = const_cast<MleActor *>(this)->getClass();
+    return actorClass ? actorClass->getPropNames(propDatasetName) : NULL;
 }
 
 MlErr

@@ -320,6 +320,13 @@ TEST(ClassRegistryTest, TheNamesOfTheMembersOfADatasetAreKeptOnceEach)
     EXPECT_EQ(2, cls->getPropNames("transform")->getSize());
 }
 
+// An actor looks up its class when it first needs it.
+TEST(ClassRegistryTest, AnActorThatHasNotLookedUpItsClassHasNoNamesOfADataset)
+{
+    MleActor actor;
+    EXPECT_TRUE(actor.getPropNames("transform") == NULL);
+}
+
 /*** The other classes ***/
 
 TEST(ClassRegistryTest, ASetClassIsFoundByNameAndMakesInstances)
