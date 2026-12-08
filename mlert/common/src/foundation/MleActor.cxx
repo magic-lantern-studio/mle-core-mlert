@@ -49,6 +49,26 @@
 #include "mle/MleRole.h"
 #include "mle/mlMalloc.h"
 
+#ifdef MLE_DIGITAL_WORKPRINT
+// A property is read and written through its getter and setter. The getter
+// copies the value into what it is given; it does not give its address.
+template <class T>
+static T readProperty(MleObject *object, const MleActorMember *member)
+{
+    T value = T();
+    MlePropertyEntry *entry = member->getEntry();
+    entry->getProperty(object, entry->name, (unsigned char **)&value);
+    return value;
+}
+
+template <class T>
+static void writeProperty(MleObject *object, const MleActorMember *member, T &value)
+{
+    MlePropertyEntry *entry = member->getEntry();
+    entry->setProperty(object, entry->name, (unsigned char *)&value);
+}
+#endif /* MLE_DIGITAL_WORKPRINT */
+
 void MleActor::getProperty(MleObject * /*object*/, const char * /*name*/, unsigned char **value)
 {
     value = 0;
@@ -527,12 +547,11 @@ MleActor::setTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpTransform::typeId) )
     {
         //MlTransform *p = (MlTransform *) ((char *)this + member->getOffset());
-        MlTransform *p;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&p);
+        MlTransform value = readProperty<MlTransform>(this, member);
+        MlTransform *p = &value;
 
         *p = t;
+        writeProperty(this, member, value);
     }
 
     member = m_actorClass->findMember("position");
@@ -540,25 +559,23 @@ MleActor::setTransform(MlTransform& t)
     {
         if (member->getType()->isa(MleDwpVector3::typeId)) {
             //MlScalar *p = (MlScalar *) ((char *) this +    member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector3 value = readProperty<MlVector3>(this, member);
+            MlScalar *p = &value[0];
 
             p[0] = t[3][0];
             p[1] = t[3][1];
             p[2] = t[3][2];
+            writeProperty(this, member, value);
         }
         else if (member->getType()->isa(MleDwpVector2::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector2 value = readProperty<MlVector2>(this, member);
+            MlScalar *p = &value[0];
 
             p[0] = t[3][0];
             p[1] = t[3][1];
+            writeProperty(this, member, value);
         }
     }
 
@@ -568,25 +585,23 @@ MleActor::setTransform(MlTransform& t)
         if (member->getType()->isa(MleDwpVector3::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector3 value = readProperty<MlVector3>(this, member);
+            MlScalar *p = &value[0];
 
             p[0] = t[3][0];
             p[1] = t[3][1];
             p[2] = t[3][2];
+            writeProperty(this, member, value);
         }
         else if (member->getType()->isa(MleDwpVector2::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector2 value = readProperty<MlVector2>(this, member);
+            MlScalar *p = &value[0];
 
             p[0] = t[3][0];
             p[1] = t[3][1];
+            writeProperty(this, member, value);
         }
     }
 
@@ -594,10 +609,8 @@ MleActor::setTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpVector3::typeId) )
     {
         //MlScalar *s = (MlScalar *)((char *)this + member->getOffset());
-        MlScalar *s;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&s);
+        MlVector3 value = readProperty<MlVector3>(this, member);
+        MlScalar *s = &value[0];
 
         s[0] = mlSqrt(
             mlSquare(t[0][0]) +
@@ -625,16 +638,15 @@ MleActor::setTransform(MlTransform& t)
         t[2][0] = mlMul(t[2][0],tmp);
         t[2][1] = mlMul(t[2][1],tmp);
         t[2][2] = mlMul(t[2][2],tmp);
+        writeProperty(this, member, value);
     }
 
     member = m_actorClass->findMember("scale");
     if ( member && member->getType()->isa(MleDwpScalar::typeId) )
     {
         //MlScalar *s = (MlScalar *)((char *)this + member->getOffset());
-        MlScalar *s;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&s);
+        MlScalar value = readProperty<MlScalar>(this, member);
+        MlScalar *s = &value;
 
 
         *s = mlSqrt(
@@ -652,6 +664,7 @@ MleActor::setTransform(MlTransform& t)
         t[2][0] = mlMul(t[2][0],tmp);
         t[2][1] = mlMul(t[2][1],tmp);
         t[2][2] = mlMul(t[2][2],tmp);
+        writeProperty(this, member, value);
     }
 
     member = m_actorClass->findMember("orientation");
@@ -659,10 +672,8 @@ MleActor::setTransform(MlTransform& t)
     {
         MlScalar quat[4];
         //MlRotation *rot = (MlRotation *) ((char *)this + member->getOffset());
-        MlRotation *rot;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&rot);
+        MlRotation value = readProperty<MlRotation>(this, member);
+        MlRotation *rot = &value;
         
         int i,j,k;
         // First, find largest diagonal in matrix:
@@ -711,22 +722,22 @@ MleActor::setTransform(MlTransform& t)
         }
 
         rot->setValue(quat);
+        writeProperty(this, member, value);
     }
 
     member = m_actorClass->findMember("rotation");
     if ( member && member->getType()->isa(MleDwpVector3::typeId) )
     {
         //MlScalar *rot = (MlScalar *)((char *)this + member->getOffset());
-        MlScalar *rot;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&rot);
+        MlVector3 value = readProperty<MlVector3>(this, member);
+        MlScalar *rot = &value[0];
 
         MlVector3 rotation;
         t.getRotation(rotation);
         rot[0]=rotation[0];
         rot[1]=rotation[1];
         rot[2]=rotation[2];
+        writeProperty(this, member, value);
     }    
 
     return rval;
@@ -749,10 +760,8 @@ MleActor::getTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpTransform::typeId) )
     {
         //MlTransform *p = (MlTransform *) ((char *)this + member->getOffset());
-        MlTransform *p;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&p);
+        MlTransform value = readProperty<MlTransform>(this, member);
+        MlTransform *p = &value;
 
         t = *p;
     }
@@ -763,10 +772,8 @@ MleActor::getTransform(MlTransform& t)
         if(member->getType()->isa(MleDwpVector3::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector3 value = readProperty<MlVector3>(this, member);
+            MlScalar *p = &value[0];
 
             t[3][0] = p[0];
             t[3][1] = p[1];
@@ -775,10 +782,8 @@ MleActor::getTransform(MlTransform& t)
         else if (member->getType()->isa(MleDwpVector2::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector2 value = readProperty<MlVector2>(this, member);
+            MlScalar *p = &value[0];
 
             t[3][0] = p[0];
             t[3][1] = p[1];
@@ -790,10 +795,8 @@ MleActor::getTransform(MlTransform& t)
         if(member->getType()->isa(MleDwpVector3::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector3 value = readProperty<MlVector3>(this, member);
+            MlScalar *p = &value[0];
 
             t[3][0] = p[0];
             t[3][1] = p[1];
@@ -802,10 +805,8 @@ MleActor::getTransform(MlTransform& t)
         else if(member->getType()->isa(MleDwpVector2::typeId))
         {
             //MlScalar *p = (MlScalar *) ((char *) this + member->getOffset());
-            MlScalar *p;
-            MlePropertyEntry *entry = member->getEntry();
-            // TBD: the following needs to be tested!!!
-            entry->getProperty(this, entry->name, (unsigned char **)&p);
+            MlVector2 value = readProperty<MlVector2>(this, member);
+            MlScalar *p = &value[0];
 
             t[3][0] = p[0];
             t[3][1] = p[1];
@@ -816,10 +817,8 @@ MleActor::getTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpRotation::typeId) )
     {
         //MlRotation *rot = (MlRotation *) ((char *)this + member->getOffset());
-        MlRotation *rot;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&rot);
+        MlRotation value = readProperty<MlRotation>(this, member);
+        MlRotation *rot = &value;
 
         // Get the matrix for this rotation.
         MlTransform r;
@@ -836,10 +835,8 @@ MleActor::getTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpVector3::typeId) )
     {
         //MlScalar *rot = (MlScalar *)((char *)this + member->getOffset());
-        MlScalar *rot;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&rot);
+        MlVector3 value = readProperty<MlVector3>(this, member);
+        MlScalar *rot = &value[0];
 
         // Get the matrix for this rotation.
         MlVector3 rotation;
@@ -854,10 +851,8 @@ MleActor::getTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpVector3::typeId) )
     {
         //MlScalar *s = (MlScalar *)((char *)this + member->getOffset());
-        MlScalar *s;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&s);
+        MlVector3 value = readProperty<MlVector3>(this, member);
+        MlScalar *s = &value[0];
 
         t[0][0] = mlMul(t[0][0],s[0]);
         t[0][1] = mlMul(t[0][1],s[0]);
@@ -874,10 +869,8 @@ MleActor::getTransform(MlTransform& t)
     if ( member && member->getType()->isa(MleDwpScalar::typeId) )
     {
         //MlScalar *s = (MlScalar *)((char *)this + member->getOffset());
-        MlScalar *s;
-        MlePropertyEntry *entry = member->getEntry();
-        // TBD: the following needs to be tested!!!
-        entry->getProperty(this, entry->name, (unsigned char **)&s);
+        MlScalar value = readProperty<MlScalar>(this, member);
+        MlScalar *s = &value;
 
         t[0][0] = mlMul(t[0][0],*s);
         t[0][1] = mlMul(t[0][1],*s);

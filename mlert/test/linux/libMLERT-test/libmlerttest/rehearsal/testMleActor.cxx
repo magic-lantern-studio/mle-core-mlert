@@ -43,6 +43,7 @@
 #include "mle/MleTables.h"
 #include "mle/DwpDataUnion.h"
 #include "mle/DwpVector3.h"
+#include "mle/Dwp.h"
 
 // Include Magic Lantern Runtime unit test header files.
 #include "TestActor.h"
@@ -241,4 +242,39 @@ TEST(MleActorTest, TestActorPropertiesUpdate) {
     EXPECT_EQ(vector[2], position[2]);
 
     delete tActor;
+}
+
+
+// The transform of an actor is read from, and written to, its properties
+// through their getters and setters. A getter copies the value into what it is
+// given; it does not give the address of the value.
+TEST(MleActorTest, TheTransformIsReadFromAndWrittenToTheProperties) {
+	mleDwpInit();
+	TestActor::initClass();
+	TestActor *actor = TestActor::cast(_mlCreateTestActor());
+
+	MlTransform t;
+	actor->getTransform(t);
+	EXPECT_EQ(t[3][0], 100.0f);
+	EXPECT_EQ(t[3][1], 50.0f);
+	EXPECT_EQ(t[3][2], 250.0f);
+	EXPECT_EQ(t[0][0], 1.0f);
+
+	// A quarter turn about z, and a move.
+	MlTransform wanted;
+	wanted.makeIdentity();
+	wanted[0][0] = 0; wanted[0][1] = 1;
+	wanted[1][0] = -1; wanted[1][1] = 0;
+	wanted[3][0] = 1; wanted[3][1] = 2; wanted[3][2] = 3;
+	actor->setPropDataset(MLE_PROP_DATASET_TRANSFORM, &wanted);
+	EXPECT_EQ(actor->position[0], 1.0f);
+	EXPECT_EQ(actor->position[1], 2.0f);
+	EXPECT_EQ(actor->position[2], 3.0f);
+
+	actor->getTransform(t);
+	for (int i = 0; i < 4; i++)
+		for (int j = 0; j < 3; j++)
+			EXPECT_NEAR(t[i][j], wanted[i][j], 1e-5) << i << "," << j;
+
+	delete actor;
 }
