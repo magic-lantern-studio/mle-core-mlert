@@ -43,7 +43,6 @@
 #include "mle/MleTables.h"
 #include "mle/DwpDataUnion.h"
 #include "mle/DwpVector3.h"
-#include "mle/Dwp.h"
 
 // Include Magic Lantern Runtime unit test header files.
 #include "TestActor.h"
@@ -249,7 +248,6 @@ TEST(MleActorTest, TestActorPropertiesUpdate) {
 // through their getters and setters. A getter copies the value into what it is
 // given; it does not give the address of the value.
 TEST(MleActorTest, TheTransformIsReadFromAndWrittenToTheProperties) {
-	mleDwpInit();
 	TestActor::initClass();
 	TestActor *actor = TestActor::cast(_mlCreateTestActor());
 
