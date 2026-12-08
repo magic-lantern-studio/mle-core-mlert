@@ -42,6 +42,7 @@
 // COPYRIGHT_END
 
 // Include Magic Lantern header files.
+#include "mle/MleDso.h"
 #include "mle/MleDsoLoader.h"
 
 MleDSOLoader g_loader;
