@@ -167,6 +167,7 @@ if (MLERT_FLAVOR STREQUAL "runtime")
     libmlerttest/runtime/testActorGC.cxx
     libmlerttest/runtime/testLoadPlayprint.cxx
     libmlerttest/runtime/testDamagedPlayprint.cxx
+    libmlerttest/runtime/testLoadMediaRef.cxx
     title/runtime/mltables.cxx
     title/runtime/toc.cxx)
 else()

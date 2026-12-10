@@ -871,10 +871,11 @@ mlGenRegistryKeyFromMedia(int id)
 }
 
 
+// beginMref returns what this returns: TRUE, for the information was read.
 static int _getMediaRefInfo(void *clientData,void *callData)
 {
     memcpy(clientData,callData,sizeof(MleMediaRefInfoChunk));
-    return(0);
+    return TRUE;
 }
 
 

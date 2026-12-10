@@ -61,7 +61,7 @@ void TestActor::resetLog(void)
 }
 
 TestActor::TestActor()
-  : id(0), text(NULL)
+  : id(0), text(NULL), media(MLE_NO_MEDIA)
 {
 	s_live++;
 	// One element: MleArray::resize cannot shrink an array (it asks for a
@@ -127,6 +127,10 @@ TestActor:: getProperty(MleObject *object, const char *name, unsigned char **val
     {
         MlTransform orientation = ((TestActor *)object)->getOrientationProperty();
         *((MlTransform *)value) = orientation;
+    } else if (strcmp("media",name) == 0)
+    {
+        MlMediaRef media = ((TestActor *)object)->getMediaProperty();
+        *((MlMediaRef *)value) = media;
     } else
     {
         // TBD: log warning.
@@ -158,6 +162,11 @@ TestActor::setProperty(MleObject *object, const char *name, unsigned char *value
     } else if (strcmp("orientation",name) == 0)
     {
         ((TestActor *)object)->setOrientationProperty(*((MlTransform *)value));
+    } else if (strcmp("media",name) == 0)
+    {
+        // A media reference is an MlMediaRef, as for the property classes of
+        // the parts (Mle3dModelProperty).
+        ((TestActor *)object)->setMediaProperty(*((MlMediaRef *)value));
     }else {
         // TBD: log warning.
         cout << "***** ERROR: Unknown TestActor property: " << name << endl;

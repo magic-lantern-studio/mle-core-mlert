@@ -81,6 +81,9 @@ extern MleGroup *_mlCreateMleGroup(void);
 
 extern MleScene *_mlCreateMleScene(void);
 
+// The media reference class of the media playprint (MediaTest.dwp).
+extern MleMediaRef *_mlCreateTestMediaRef(void);
+
 /*
  * Declare external MediaRef class constructor references. These
  * are used to access MediaRef constructors.  There is one entry
@@ -104,6 +107,8 @@ MleRTPropertyEntry mlRTActorProperties[] = {
     { MLE_PROPERTY_ENTRY(TestActor, length) },
     { MLE_PROPERTY_ENTRY(TestActor, position) },
     { MLE_PROPERTY_ENTRY(TestActor, text) },
+    // Last, so that the indexes of the others stay as they are.
+    { MLE_PROPERTY_ENTRY(TestActor, media) },
     { NULL }
 };
 
@@ -257,7 +262,9 @@ int mlRTSetLength = sizeof(mlRTSet) / sizeof(mlRTSet[0]);
 
 MleRTMediaRefEntry mlRTMediaRef[] = {
 #if defined(MLE_DEBUG)
+    { _mlCreateTestMediaRef },
 #else
+    { _mlCreateTestMediaRef },
 #endif /* MLE_DEBUG */
     { NULL }
 };

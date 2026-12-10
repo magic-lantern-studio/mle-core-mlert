@@ -44,6 +44,7 @@
 #include "mle/MleObject.h"
 #include "mle/MleActor.h"
 #include "mle/MleSet.h"
+#include "mle/MleMediaRef.h"
 #include "math/vector.h"
 #include "math/transfrm.h"
 
@@ -62,6 +63,7 @@ class TestActor : public MleActor
 	MLE_ACTOR_ARRAY_PROPERTY(float, length, getLengthProperty, setLengthProperty)
 	MLE_ACTOR_PROPERTY(MlVector3, position, getPositionProperty, setPositionProperty)
 	MLE_ACTOR_PROPERTY(MlTransform, orientation, getOrientationProperty, setOrientationProperty)
+	MLE_ACTOR_PROPERTY(MlMediaRef, media, getMediaProperty, setMediaProperty)
 
   public:
 

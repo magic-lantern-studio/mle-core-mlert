@@ -507,7 +507,17 @@ int parseStream(unsigned char *&streamPtrRef,
                     ok = FALSE;
                     break;
                 }
+#if defined(MLE_DIGITAL_PLAYPRINT)
+                {
+                    // The setter reads an MlMediaRef (a long in a playprint),
+                    // as the property classes do (Mle3dModelProperty): an int
+                    // would give it only some of the bytes that it reads.
+                    MlMediaRef mediaRef = mrefIndex;
+                    propertyEntry->setProperty(currentActor, propertyEntry->name, (unsigned char *)&mediaRef);
+                }
+#else
                 propertyEntry->setProperty(currentActor, propertyEntry->name, (unsigned char *)&mrefIndex);
+#endif /* MLE_DIGITAL_PLAYPRINT */
             }
             break;
 

@@ -135,6 +135,29 @@ TEST(ActorGCTest, AGroupChunkCreatesTheActorsAndSetsTheirProperties)
     releaseChunk();
 }
 
+// A media reference is set as an MlMediaRef (a long in the runtime flavor):
+// the setter of a property reads all of its bytes, so they must be the index.
+TEST(ActorGCTest, AMediaReferenceIsSetAsAnMlMediaRef)
+{
+    unsigned char stream[] = {
+        createActorOpcode, 0x00,                    // actor 0: TestActor
+        setPropertyOffsetOpcode, 0x05,              // property 5: media
+        copyMediaRefOpcode, 0x01,                   // media reference 1
+        endActorGroupOpcode
+    };
+    unsigned char *ptr = stream;
+    chunkInitialization(1);
+    parseStream(ptr, stream, stream + sizeof(stream), MLE_CHUNK_GROUP);
+    fflush(stdout);
+
+    TestActor *actor = (TestActor *)g_actorRegistry[0].m_actor;
+    ASSERT_TRUE(actor != NULL);
+    EXPECT_EQ((MlMediaRef)1, actor->media);
+
+    delete actor;
+    releaseChunk();
+}
+
 // The registry that was made for the chunk is the chunk's: a second chunk
 // has its own.
 TEST(ActorGCTest, ASecondChunkStartsAtTheFirstSlotOfItsOwnRegistry)

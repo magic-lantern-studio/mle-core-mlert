@@ -1,0 +1,15 @@
+#DWP 1.0 ascii
+( Scene scene1 MleScene
+  ( HeaderFile mle/MleScene.h )
+  ( Group group1 MleGroup
+    ( HeaderFile mle/MleGroup.h )
+  )
+)
+( MediaRef model TestMediaRef
+  ( MediaRefSource
+    ( Media 0 model /opt/MagicLantern/media/model.txt )
+  )
+  ( MediaRefTarget 0
+    ( Media 0 model /opt/MagicLantern/media/model.txt )
+  )
+)
