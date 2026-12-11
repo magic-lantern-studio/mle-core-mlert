@@ -26,3 +26,9 @@
 
 /mlert/linux/*_release/
 /mlert/linux/*_debug/
+
+## Linux CMake: the Release and Debug build folders of the unit tests in
+## mle-core-env/build/linux/Makefile.tests
+
+/mlert/test/linux/*_release/
+/mlert/test/linux/*_debug/
