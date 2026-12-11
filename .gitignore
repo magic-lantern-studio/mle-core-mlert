@@ -21,3 +21,8 @@
 **/exampleProgram
 # The source of the test runner is not a build product.
 !mlert/test/linux/libMLERT-test/exampleProgram
+
+## Linux CMake: the Release and Debug build folders of mle-core-env/build/linux/Makefile.cmake
+
+/mlert/linux/*_release/
+/mlert/linux/*_debug/
