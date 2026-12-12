@@ -1,0 +1,382 @@
+.TH "mle/MleLoad.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleLoad.h \- There are three possible numberings of a scene, group, or actor that we must be concerned about\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlMalloc\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBmlSceneRefToType\fP(ID)   MleDPPSceneID_##ID"
+.br
+.RI "mlSceneRefTo Macro\&. "
+.ti -1c
+.RI "#define \fBmlSceneRefToLoad\fP(ID)   MleDPPScene_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareSceneRefToType\fP(ID)   extern int MleDPPSceneID_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareSceneRefToLoad\fP(ID)   extern int MleDPPScene_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlGroupRefToFind\fP(SID,  GID)   MleDPPSceneGroupID_##SID_##GID"
+.br
+.RI "mlGroupRefTo Macro\&. "
+.ti -1c
+.RI "#define \fBmlGroupRefToType\fP(ID)   MleDPPGroupID_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlGroupRefToLoad\fP(ID)   MleDPPGroup_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareGroupRefToFind\fP(SID,  GID)   extern int MleDPPSceneGroupID_##SID_##GID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareGroupRefToType\fP(ID)   extern int MleDPPGroupID_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareGroupRefToLoad\fP(ID)   extern int MleDPPGroup_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlActorRefToType\fP(ID)   MleDPPActor_##ID"
+.br
+.RI "mlActorRefTo Macro\&. "
+.ti -1c
+.RI "#define \fBmlActorRefToFind\fP(GID,  AID)   MleDPPGroupActorID_##GID_##AID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareActorRefToType\fP(ID)   extern int MleDPPActor_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareActorRefToFind\fP(GID,  AID)   extern int MleDPPGroupActorID_##GID_##AID"
+.br
+.ti -1c
+.RI "#define \fBmlSetRefTo\fP(ID)   MleDPPSet_##ID"
+.br
+.RI "mlSetRefTo Macro\&. "
+.ti -1c
+.RI "#define \fBmlDeclareSetRef\fP(ID)   extern int MleDPPSet_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlMediaRefTo\fP(ID)   MleDPPMedia_##ID"
+.br
+.RI "mlMediaRefTo Macro\&. "
+.ti -1c
+.RI "#define \fBmlDeclareMediaRef\fP(ID)   extern int MleDPPMedia_##ID"
+.br
+.ti -1c
+.RI "#define \fBmlGenRegistryKeyFromMedia\fP(id)   \fB_mlGenRegistryKeyFromMedia\fP(id)"
+.br
+.ti -1c
+.RI "#define \fBmlFreeMediaRegistryKey\fP(key)   mlFree(key)"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "char * \fB_mlGenRegistryKeyFromMedia\fP (int id)"
+.br
+.RI "Generate a registry key for the specified identifier\&. "
+.ti -1c
+.RI "\fBMleScene\fP * \fBmlLoadScene\fP (const int id)"
+.br
+.RI "Load a scene\&. "
+.ti -1c
+.RI "\fBMleScene\fP * \fBmlLoadBootScene\fP (void)"
+.br
+.RI "Load the boot scene\&. "
+.ti -1c
+.RI "\fBMleGroup\fP * \fBmlLoadGroup\fP (const int id)"
+.br
+.RI "Load a group of actors\&. "
+.ti -1c
+.RI "\fBMleMediaRef\fP * \fBmlLoadMediaRef\fP (const int id, void *userData)"
+.br
+.RI "Load a media reference\&. "
+.ti -1c
+.RI "\fBMleSet\fP * \fBmlLoadSet\fP (const int id)"
+.br
+.RI "Load a set of actors\&. "
+.ti -1c
+.RI "MleDppInput * \fBmlLoadPlayprint\fP (const char *filename, unsigned long type)"
+.br
+.RI "Load a Digital Playprint from the specified file\&. "
+.ti -1c
+.RI "unsigned char * \fBmlReadPlayprintChunk\fP (const int index, unsigned int *length)"
+.br
+.RI "Read a chunk of the title's playprint\&. "
+.ti -1c
+.RI "void \fBmlUnloadPlayprint\fP (MleDppInput *dpp)"
+.br
+.RI "Unload a Digital Playprint\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+There are three possible numberings of a scene, group, or actor that we must be concerned about\&. 
+
+They are 
+.PD 0
+.IP "1." 4
+chunk number of the item within the global list of all chunks, e\&.g\&., first group might be chunk 8\&. 
+.IP "2." 4
+item number within the list of items of that type, e\&.g\&., Nth group would have group index [N-1] (0-based) 
+.IP "3." 4
+item number within the parent item containing it, e\&.g\&., if Nth group is group 3 in 2nd scene, then its SceneGroup index within that scene is 3\&.<\&.li> 
+.PP
+.PP
+These three types of numbering are good for the activities 
+.PD 0
+.IP "1." 4
+item LOADing from workprint/playprint applicable to scenes and groups, but not actors\&. 
+.IP "2." 4
+item class TYPEing within all items of a generic type (eg, groups) applicable to scenes, groups and actors\&. 
+.IP "3." 4
+item FINDing within a parent container applicable to groups and actors\&. 
+.PP
+.PP
+Thus the 7 macros for mleXXXRefTo{Load,Type,Find}()\&. 
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define mlActorRefToFind(GID, AID)   MleDPPGroupActorID_##GID_##AID"
+
+.SS "#define mlActorRefToType(ID)   MleDPPActor_##ID"
+
+.PP
+mlActorRefTo Macro\&. Converts an actor id into a pointer to the actor\&. The definition is used as a symbol for a unique reference that is generated during the targeting process\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIID\fP The actor identifier\&. 
+.br
+\fIGID\fP The group identifier\&. 
+.RE
+.PP
+
+.SS "#define mlDeclareActorRefToFind(GID, AID)   extern int MleDPPGroupActorID_##GID_##AID"
+
+.SS "#define mlDeclareActorRefToType(ID)   extern int MleDPPActor_##ID"
+
+.SS "#define mlDeclareGroupRefToFind(SID, GID)   extern int MleDPPSceneGroupID_##SID_##GID"
+
+.SS "#define mlDeclareGroupRefToLoad(ID)   extern int MleDPPGroup_##ID"
+
+.SS "#define mlDeclareGroupRefToType(ID)   extern int MleDPPGroupID_##ID"
+
+.SS "#define mlDeclareMediaRef(ID)   extern int MleDPPMedia_##ID"
+
+.SS "#define mlDeclareSceneRefToLoad(ID)   extern int MleDPPScene_##ID"
+
+.SS "#define mlDeclareSceneRefToType(ID)   extern int MleDPPSceneID_##ID"
+
+.SS "#define mlDeclareSetRef(ID)   extern int MleDPPSet_##ID"
+
+.SS "#define mlFreeMediaRegistryKey(key)   mlFree(key)"
+
+.SS "#define mlGenRegistryKeyFromMedia(id)   \fB_mlGenRegistryKeyFromMedia\fP(id)"
+
+.SS "#define mlGroupRefToFind(SID, GID)   MleDPPSceneGroupID_##SID_##GID"
+
+.PP
+mlGroupRefTo Macro\&. Converts a group reference id into a global scene name (rehearsal player) or index (target player)\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fISID\fP The Scene identifier\&. 
+.br
+\fIGID\fP The Group identifier\&. 
+.RE
+.PP
+
+.SS "#define mlGroupRefToLoad(ID)   MleDPPGroup_##ID"
+
+.SS "#define mlGroupRefToType(ID)   MleDPPGroupID_##ID"
+
+.SS "#define mlMediaRefTo(ID)   MleDPPMedia_##ID"
+
+.PP
+mlMediaRefTo Macro\&. Converts a media reference id into an object suitable to serve as key for the media registry\&. The definition is used as a symbol for a unique reference that is generated during the targeting process\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIID\fP The media reference identifier\&. 
+.RE
+.PP
+
+.SS "#define mlSceneRefToLoad(ID)   MleDPPScene_##ID"
+
+.SS "#define mlSceneRefToType(ID)   MleDPPSceneID_##ID"
+
+.PP
+mlSceneRefTo Macro\&. Converts a scene reference id into a global scene name (rehearsal player) or index (target player)\&. 
+.SS "#define mlSetRefTo(ID)   MleDPPSet_##ID"
+
+.PP
+mlSetRefTo Macro\&. Converts a set id into a pointer to the set\&. The definition is used as a symbol for a unique reference that is generated during the targeting process\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIThe\fP set identifier\&. 
+.RE
+.PP
+
+.SH "Function Documentation"
+.PP 
+.SS "char * _mlGenRegistryKeyFromMedia (int id)\fR [extern]\fP"
+
+.PP
+Generate a registry key for the specified identifier\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIid\fP A unique identifier specifying the media reference to generate a key for\&.\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A character string is returned repersenting the generated key\&. 
+.RE
+.PP
+
+.SS "\fBMleScene\fP * mlLoadBootScene (void)\fR [extern]\fP"
+
+.PP
+Load the boot scene\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIA\fP unique identifier specifying the scene to load upon title startup\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the loaded boot scene is returned, or NULL if the playprint does not have it or it is damaged\&. 
+.RE
+.PP
+
+.SS "\fBMleGroup\fP * mlLoadGroup (const int id)\fR [extern]\fP"
+
+.PP
+Load a group of actors\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIA\fP unique identifier specifying the group to load\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the loaded group is returned, or NULL if the playprint does not have it or it is damaged\&. 
+.RE
+.PP
+
+.SS "\fBMleMediaRef\fP * mlLoadMediaRef (const int id, void * userData)\fR [extern]\fP"
+
+.PP
+Load a media reference\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIid\fP A unique identifier specifying the media reference to load\&. 
+.br
+\fIuserData\fP User data to be passed to the loader\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the loaded media reference is returned\&. 
+.RE
+.PP
+
+.SS "MleDppInput * mlLoadPlayprint (const char * filename, unsigned long type)\fR [extern]\fP"
+
+.PP
+Load a Digital Playprint from the specified file\&. XXX - This should really be a byte stream\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIfilename\fP The name of the Digital Playprint to load\&. 
+.br
+\fItype\fP The type of Digital Playprint to load\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The playprint, with its header and table of contents read, or NULL if the file is missing or they are damaged\&. 
+.RE
+.PP
+
+.SS "\fBMleScene\fP * mlLoadScene (const int id)\fR [extern]\fP"
+
+.PP
+Load a scene\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIA\fP unique identifier specifying the scene to load\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the loaded scene is returned, or NULL if the playprint does not have it or it is damaged\&. 
+.RE
+.PP
+
+.SS "\fBMleSet\fP * mlLoadSet (const int id)\fR [extern]\fP"
+
+.PP
+Load a set of actors\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIA\fP unique identifier specifying the set to load\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the loaded set is returned, or NULL if the playprint does not have it or it is damaged\&. 
+.RE
+.PP
+
+.SS "unsigned char * mlReadPlayprintChunk (const int index, unsigned int * length)\fR [extern]\fP"
+
+.PP
+Read a chunk of the title's playprint\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIindex\fP The index of the chunk in the table of contents\&. 
+.br
+\fIlength\fP Set to the length of the chunk's data\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The data of the chunk, to be deleted with delete [], or NULL if the playprint does not have the chunk or the chunk is not all in the file\&. 
+.RE
+.PP
+
+.SS "void mlUnloadPlayprint (MleDppInput * dpp)\fR [extern]\fP"
+
+.PP
+Unload a Digital Playprint\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIdpp\fP The Digital Playprint to unload\&. 
+.RE
+.PP
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

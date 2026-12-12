@@ -1,0 +1,112 @@
+.TH "mle/MleMediaRef.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleMediaRef.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <string\&.h>\fP
+.br
+\fR#include 'mle/DwpStrKeyDict\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+\fR#include 'mle/mlAssert\&.h'\fP
+.br
+\fR#include 'mle/MleMediaRefClass\&.h'\fP
+.br
+\fR#include 'mle/MleMediaRefConverter\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_MleMediaLoadReference\fP"
+.br
+.ti -1c
+.RI "class \fBMleMediaRef\fP"
+.br
+.RI "\fBMleMediaRef\fP is the base class for Media References\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_MEDIAREF_INTERFACE_HEADER\fP(C,  S)"
+.br
+.ti -1c
+.RI "#define \fBMLE_MEDIAREF_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_MEDIAREF_SOURCE\fP(C,  S)"
+.br
+.ti -1c
+.RI "#define \fBMLE_NO_MEDIA\fP   \fBNULL\fP"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fB_MleMediaLoadReference\fP \fBMleMediaLoadReference\fP"
+.br
+.ti -1c
+.RI "typedef char * \fBMlMediaRef\fP"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_MEDIAREF_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    virtual const char *getTypeName(void) const; \\
+    virtual int isa(const char *type) const; \\
+    static C *cast(MleMediaRef *mediaRef) { \\
+        MLE_ASSERT(mediaRef); MLE_ASSERT(mediaRef\->isa(#C)); return (C *) mediaRef; } \\
+    static void initClass(void)
+.fi
+
+.SS "#define MLE_MEDIAREF_INTERFACE_HEADER(C, S)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    virtual int isa(const char *type) const { \\
+        if ( !strcmp(type,#C) ) return 1; \\
+        else return S::isa(type); } \\
+    static C *cast(MleMediaRef *mediaRef) { \\
+        MLE_ASSERT(mediaRef); MLE_ASSERT(mediaRef\->isa(#C)); return (C *) mediaRef; } \\
+    static void initClass(void) { S::initClass(); }
+.fi
+
+.SS "#define MLE_MEDIAREF_SOURCE(C, S)"
+\fBValue:\fP.PP
+.nf
+    const char *C::getTypeName(void) const { return #C; } \\
+    MleMediaRef *_mlCreate##C(void); MleMediaRef *_mlCreate##C(void) { return new C; } \\
+    int C::isa(const char *type) const { \\
+        if ( !strcmp(type,#C) ) return 1; \\
+        else return S::isa(type); \\
+    } \\
+    void C::initClass(void) { \\
+    static int _mlMediaRefClassInited = 0; \\
+        if ( _mlMediaRefClassInited ) return ; \\
+    _mlMediaRefClassInited = 1; \\
+    S::initClass(); \\
+    MleMediaRefClass::add(#C,_mlCreate##C); \\
+    }
+.fi
+
+.SS "#define MLE_NO_MEDIA   \fBNULL\fP"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_MleMediaLoadReference\fP \fBMleMediaLoadReference\fP"
+
+.SS "typedef char* \fBMlMediaRef\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

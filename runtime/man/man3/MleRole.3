@@ -1,0 +1,224 @@
+.TH "MleRole" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleRole \- \fBMleRole\fP is the platform-specific code for an actor\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleRole\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleRole\fP (\fBMleActor\fP *theActor)"
+.br
+.RI "A constructor that attaches a role to the specifed actor\&. "
+.ti -1c
+.RI "virtual \fB~MleRole\fP ()"
+.br
+.RI "Destructor\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "\fBMleActor\fP * \fBgetActor\fP (void) const"
+.br
+.RI "Get the role's associated actor\&. "
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.RI "Initialize the role\&. "
+.ti -1c
+.RI "virtual void \fBaddChild\fP (\fBMleRole\fP *child)"
+.br
+.RI "Add a child to this role\&. "
+.ti -1c
+.RI "virtual void \fBsetAttribute\fP (const char *name, void *value)"
+.br
+.RI "Set the role's value for the named attribute\&. "
+.ti -1c
+.RI "virtual void * \fBgetAttribute\fP (const char *name)"
+.br
+.RI "Get the role's value for the named attribute\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBinitClass\fP (void)"
+.br
+.RI "Initialize the class\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleSet\fP * \fBm_set\fP"
+.br
+.RI "Points to the role's set\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMleRole\fP is the platform-specific code for an actor\&. 
+
+\fBMleRole\fP implements the platform-specific code for an actor\&. Each instance of \fBMleActor\fP can have zero or one corresponding role instance\&. At runtime, the only space overhead for \fBMleRole\fP is a pointer to the role's actor instance\&. 
+.PP
+\fBgetActor()\fP returns the role instance's corresponding actor instance\&. \fBinit()\fP can be used to initialize the role after it has been attached to its actor and to the forum/role hierarchy\&. 
+.PP
+\fBMleRole\fP instances are created by mleLoadGroup() and mleLoadScene() when actors are loaded from either the workprint or playprint\&. mleLoadGroup() (which is called by mleLoadScene() goes through the following sequence to initialize the role/ actor pair): 
+.PD 0
+.IP "1." 4
+
+.PP
+
+.br
+ When an actor is found inside a group that is being loaded, the actor is created (i\&.e\&., memory is allocated and its constructor is called)\&.
+.PP
+The values of the actor's properties in the workprint (or playprint) are inserted into the appropiate actor member variable locations in memory\&.
+.PP
+If the workprint (or playprint) has a role class binding for the actor, then an instance of that role class is created (the role's constructor is called)\&.
+.PP
+The role instance is bound to its actor\&.
+.PP
+The role is attached either to another role or to the current forum, depending on whether the role class supports role-to-role attachment\&. \fBaddChild()\fP is used to add a role to another role whenever the roles support attachment\&.
+.PP
+The role's actor \fBinit()\fP member function is called\&. This allows the actor to do final initialization since all of its data has been loaded and its role has been attached\&. The role actor might at this point call the role's \fBinit()\fP function\&.  
+.PP
+\fBMleRole\fP's instance variable forum points to the role instance's forum (i\&.e\&., the forum to which it is directly or indirectly attached)\&. 
+.PP
+REHEARSAL PLAYER 
+.PP
+getTypeName() and isa() allow you to query the role's class name and position in the role inheritance hierarchy\&. 
+.PP
+setIdentifier() sets the role name's into the rehearsal-time role registry\&. This name is thus associate with the role instance for authoring tool lookups\&. The instance variable pickRegistry contains that registry\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleActor\fP 
+.PP
+Mle2dRole 
+.PP
+Mle3dRole\&. 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleRole::MleRole (\fBMleActor\fP * theActor)\fR [inline]\fP"
+
+.PP
+A constructor that attaches a role to the specifed actor\&. \fBMleRole\fP constructor sets the actor to point to this role 
+.br
+ because both sides of the link must be maintained at all times\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fItheActor\fP A pointer to the \fBMleActor\fP that will be associated with this role\&. 
+.RE
+.PP
+
+.SS "virtual MleRole::~MleRole ()\fR [virtual]\fP"
+
+.PP
+Destructor\&. Base destructor function calls the role actor's removeRole() function to notify the actor that it's role should be removed\&. This protocol allows the role's actor to perform any other necessary actions at the time its role is actually deleted\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void MleRole::addChild (\fBMleRole\fP * child)\fR [virtual]\fP"
+
+.PP
+Add a child to this role\&. \fBaddChild()\fP is a virtual function to attach other roles to this role\&. It should be overridden by subclasses of \fBMleRole\fP for which there's a semantic policy for attachment\&. The base function does nothing\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIchild\fP A pointer to the \fBMleRole\fP to add as a child\&. 
+.RE
+.PP
+
+.SS "\fBMleActor\fP * MleRole::getActor (void) const\fR [inline]\fP"
+
+.PP
+Get the role's associated actor\&. Returns the actor associated with this role\&. \fBgetActor()\fP should not be called inside the role's constructor because the role's actor might not be necessarily bound to the role when the role's constructor is called\&.
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the \fBMleActor\fP is returned\&. 
+.RE
+.PP
+
+.SS "virtual void * MleRole::getAttribute (const char * name)\fR [virtual]\fP"
+
+.PP
+Get the role's value for the named attribute\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the attribute to retrieve\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the value is returned\&. NULL will be returned if the attribute does not exist\&. 
+.RE
+.PP
+
+.SS "virtual void MleRole::init (void)\fR [virtual]\fP"
+
+.PP
+Initialize the role\&. \fBinit()\fP is a virtual to initialize the role\&. This may involve initial data 'pull' from the actor, scheduling, etc\&. The base class implementation does nothing\&. 
+.SS "static void MleRole::initClass (void)\fR [inline]\fP, \fR [static]\fP"
+
+.PP
+Initialize the class\&. 
+.SS "void MleRole::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleRole::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual void MleRole::setAttribute (const char * name, void * value)\fR [virtual]\fP"
+
+.PP
+Set the role's value for the named attribute\&. Role's may have attributes associated with them\&. An attribute is a name/value pair and is specific to a particular Role definition\&. For example, an attribute may be used to manage the value for an Actor's property\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the attribute\&. 
+.br
+\fIvalue\fP The value of the attribute\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleSet\fP* MleRole::m_set"
+
+.PP
+Points to the role's set\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

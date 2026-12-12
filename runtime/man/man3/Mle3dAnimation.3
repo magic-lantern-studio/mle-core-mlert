@@ -1,0 +1,65 @@
+.TH "Mle3dAnimation" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+Mle3dAnimation \- 3D Animation  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <3danim\&.h>\fP
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBMle3dSequence\fP * \fBgetSequence\fP (\fBMle3dAnimation\fP *animation, unsigned int index)"
+.br
+.ti -1c
+.RI "static \fBMle3dSequence\fP * \fBgetSequence\fP (\fBMle3dAnimation\fP *animation, char *nameSearch)"
+.br
+.ti -1c
+.RI "static \fBMle3dSequence\fP ** \fBgetSequenceList\fP (\fBMle3dAnimation\fP *animation)"
+.br
+.ti -1c
+.RI "static void \fBprint\fP (\fBMle3dAnimation\fP *animation, FILE *out=\fBNULL\fP)"
+.br
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "char \fBm_name\fP [\fBMLE_NAME_LENGTH\fP]"
+.br
+.ti -1c
+.RI "unsigned long \fBm_numSequences\fP"
+.br
+.ti -1c
+.RI "unsigned long \fBm_numFrames\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+3D Animation 
+.SH "Member Function Documentation"
+.PP 
+.SS "static \fBMle3dSequence\fP * Mle3dAnimation::getSequence (\fBMle3dAnimation\fP * animation, char * nameSearch)\fR [static]\fP"
+
+.SS "static \fBMle3dSequence\fP * Mle3dAnimation::getSequence (\fBMle3dAnimation\fP * animation, unsigned int index)\fR [static]\fP"
+
+.SS "static \fBMle3dSequence\fP ** Mle3dAnimation::getSequenceList (\fBMle3dAnimation\fP * animation)\fR [static]\fP"
+
+.SS "static void Mle3dAnimation::print (\fBMle3dAnimation\fP * animation, FILE * out = \fR\fBNULL\fP\fP)\fR [static]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "char Mle3dAnimation::m_name[\fBMLE_NAME_LENGTH\fP]"
+
+.SS "unsigned long Mle3dAnimation::m_numFrames"
+
+.SS "unsigned long Mle3dAnimation::m_numSequences"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

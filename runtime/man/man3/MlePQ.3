@@ -1,0 +1,357 @@
+.TH "MlePQ" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MlePQ \- \fBMlePQ\fP is a priority queue\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MlePq\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMlePQ\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "\fBMlePQ\fP (unsigned int size)"
+.br
+.RI "Constructor that takes an initial size\&. "
+.ti -1c
+.RI "virtual \fB~MlePQ\fP (void)"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "virtual void \fBinsert\fP (\fBMlePQItem\fP &item)"
+.br
+.RI "Insert a new item\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBremove\fP (\fBMlePQItem\fP &item)"
+.br
+.RI "Remove the highest priority item\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBremove\fP (int priority, \fBMlePQItem\fP **items, unsigned int *numItems)"
+.br
+.RI "Remove all items for specified priority\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBreplace\fP (\fBMlePQItem\fP &item)"
+.br
+.RI "Replace the specified item\&. "
+.ti -1c
+.RI "virtual void \fBdestroy\fP (void)"
+.br
+.RI "Delete the highest priority item\&. "
+.ti -1c
+.RI "virtual void \fBdestroy\fP (int priority)"
+.br
+.RI "Delete all items with matching 'priority'\&. "
+.ti -1c
+.RI "unsigned int \fBcopyQueue\fP (\fBMlePQItem\fP **queue)"
+.br
+.RI "Create and return a copy of the queue\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBinQueue\fP (int priority)"
+.br
+.RI "Determine if an item with the specified 'priority' is in queue\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBinQueue\fP (\fBMlePQItem\fP &item)"
+.br
+.RI "Determine if a specified 'item' is in queue\&. "
+.ti -1c
+.RI "void \fBprint\fP (void)"
+.br
+.RI "Print the queue\&. "
+.ti -1c
+.RI "void \fBprintSorted\fP (void)"
+.br
+.RI "Print the queue - with sorted priorities\&. "
+.ti -1c
+.RI "virtual void \fBclear\fP (void)"
+.br
+.RI "Clear the queue\&. "
+.ti -1c
+.RI "virtual unsigned int \fBfindItem\fP (int priority)"
+.br
+.RI "Find an item with specified priority\&. "
+.ti -1c
+.RI "virtual unsigned int \fBfindItem\fP (\fBMlePQItem\fP &item)"
+.br
+.ti -1c
+.RI "virtual unsigned int \fBfindItem\fP (\fBMlePQCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "virtual void \fBdestroyItem\fP (unsigned int k)"
+.br
+.RI "Delete an arbitrary item\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBchangeItem\fP (unsigned int k, int priority)"
+.br
+.RI "Change the priority of an item\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBpeek\fP (unsigned int k, \fBMlePQItem\fP &item)"
+.br
+.RI "Peek into queue for specified item\&. "
+.ti -1c
+.RI "unsigned int \fBgetNumItems\fP (void)"
+.br
+.RI "Get the number of items in the queue\&. "
+.ti -1c
+.RI "void \fBoperator=\fP (\fBMlePQ\fP &queue)"
+.br
+.RI "Overload assignment operator\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBMlePQ\fP * \fBjoin\fP (\fBMlePQ\fP &pq1, \fBMlePQ\fP &pq2)"
+.br
+.RI "Join two priority queues into one larger one\&. "
+.ti -1c
+.RI "static void \fBsort\fP (\fBMlePQItem\fP *queue, int numItems)"
+.br
+.RI "Sort the specified queue\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "MlBoolean \fBgrow\fP (void)"
+.br
+.RI "Extend the queue\&. "
+.ti -1c
+.RI "MlBoolean \fBgrow\fP (unsigned int size)"
+.br
+.ti -1c
+.RI "void \fBupHeap\fP (unsigned int k)"
+.br
+.RI "Traverse through the heap from bottom to top, reordering priorities\&. "
+.ti -1c
+.RI "void \fBdownHeap\fP (unsigned int k)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMlePQ\fP is a priority queue\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MlePQ::MlePQ (void)"
+
+.PP
+Default constructor\&. 
+.SS "MlePQ::MlePQ (unsigned int size)"
+
+.PP
+Constructor that takes an initial size\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIsize\fP The initial size to set the queue to\&. 
+.RE
+.PP
+
+.SS "virtual MlePQ::~MlePQ (void)\fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual MlBoolean MlePQ::changeItem (unsigned int k, int priority)\fR [virtual]\fP"
+
+.PP
+Change the priority of an item\&. 
+.SS "virtual void MlePQ::clear (void)\fR [virtual]\fP"
+
+.PP
+Clear the queue\&. 
+.SS "unsigned int MlePQ::copyQueue (\fBMlePQItem\fP ** queue)"
+
+.PP
+Create and return a copy of the queue\&. 
+.SS "virtual void MlePQ::destroy (int priority)\fR [virtual]\fP"
+
+.PP
+Delete all items with matching 'priority'\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpriority\fP The matching priority to use to delete an item from the queue\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+If the item is successfully deleted, then TRUE will be returned\&. Otherwise, FALSE will be removed\&. 
+.RE
+.PP
+
+.SS "virtual void MlePQ::destroy (void)\fR [virtual]\fP"
+
+.PP
+Delete the highest priority item\&. 
+.PP
+\fBReturns\fP
+.RS 4
+If the item is successfully deleted, then TRUE will be returned\&. Otherwise, FALSE will be removed\&. 
+.RE
+.PP
+
+.SS "virtual void MlePQ::destroyItem (unsigned int k)\fR [virtual]\fP"
+
+.PP
+Delete an arbitrary item\&. 
+.SS "void MlePQ::downHeap (unsigned int k)\fR [protected]\fP"
+
+.SS "virtual unsigned int MlePQ::findItem (int priority)\fR [virtual]\fP"
+
+.PP
+Find an item with specified priority\&. 
+.SS "virtual unsigned int MlePQ::findItem (\fBMlePQCallback\fP func, void * clientData)\fR [virtual]\fP"
+
+.SS "virtual unsigned int MlePQ::findItem (\fBMlePQItem\fP & item)\fR [virtual]\fP"
+
+.SS "unsigned int MlePQ::getNumItems (void)\fR [inline]\fP"
+
+.PP
+Get the number of items in the queue\&. 
+.SS "MlBoolean MlePQ::grow (unsigned int size)\fR [protected]\fP"
+
+.SS "MlBoolean MlePQ::grow (void)\fR [protected]\fP"
+
+.PP
+Extend the queue\&. 
+.SS "virtual MlBoolean MlePQ::inQueue (int priority)\fR [virtual]\fP"
+
+.PP
+Determine if an item with the specified 'priority' is in queue\&. 
+.SS "virtual MlBoolean MlePQ::inQueue (\fBMlePQItem\fP & item)\fR [virtual]\fP"
+
+.PP
+Determine if a specified 'item' is in queue\&. 
+.SS "virtual void MlePQ::insert (\fBMlePQItem\fP & item)\fR [virtual]\fP"
+
+.PP
+Insert a new item\&. This method will grow the queue if necessary\&. Once extended, the queue will never shrink back to its original size (it remains extended)\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIitem\fP The item to insert into the queue\&. 
+.RE
+.PP
+
+.SS "static \fBMlePQ\fP * MlePQ::join (\fBMlePQ\fP & pq1, \fBMlePQ\fP & pq2)\fR [static]\fP"
+
+.PP
+Join two priority queues into one larger one\&. 
+.SS "void MlePQ::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MlePQ::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void MlePQ::operator= (\fBMlePQ\fP & queue)"
+
+.PP
+Overload assignment operator\&. 
+.SS "virtual MlBoolean MlePQ::peek (unsigned int k, \fBMlePQItem\fP & item)\fR [virtual]\fP"
+
+.PP
+Peek into queue for specified item\&. 
+.SS "void MlePQ::print (void)"
+
+.PP
+Print the queue\&. 
+.SS "void MlePQ::printSorted (void)"
+
+.PP
+Print the queue - with sorted priorities\&. 
+.SS "virtual MlBoolean MlePQ::remove (int priority, \fBMlePQItem\fP ** items, unsigned int * numItems)\fR [virtual]\fP"
+
+.PP
+Remove all items for specified priority\&. If the action is successful, 'item' will point to an array containing all data matching the requested priority\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIpriority\fP The prioority of the items which are to be removed\&. 
+.br
+\fIitems\fP A pointer to an array of items matching the requeted priority\&. 
+.br
+\fInumItems\fP A pointer to the number of items in the returned arary\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+If the items are successfully removed, then TRUE will be returned\&. Otherwise, FALSE will be removed\&. 
+.RE
+.PP
+
+.SS "virtual MlBoolean MlePQ::remove (\fBMlePQItem\fP & item)\fR [virtual]\fP"
+
+.PP
+Remove the highest priority item\&. If the action is successful, 'item' will contain the data referenced by the removed entry\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIitem\fP The item to remove from the queue\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+If the item is successfully removed, then TRUE will be returned\&. Otherwise, FALSE will be removed\&. 
+.RE
+.PP
+
+.SS "virtual MlBoolean MlePQ::replace (\fBMlePQItem\fP & item)\fR [virtual]\fP"
+
+.PP
+Replace the specified item\&. Replace the highest priority item with a new one (unless the new item is of higher priority)\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIitem\fP The new item to replace\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+If the item is successfully replaced, then TRUE will be returned\&. Otherwise, FALSE will be removed\&. 
+.RE
+.PP
+
+.SS "static void MlePQ::sort (\fBMlePQItem\fP * queue, int numItems)\fR [static]\fP"
+
+.PP
+Sort the specified queue\&. The resulting queue will be sorted from lowest to highest priority (queue[0] = lowest priority item and queue[numItems] = highest priority item)\&. 
+.SS "void MlePQ::upHeap (unsigned int k)\fR [protected]\fP"
+
+.PP
+Traverse through the heap from bottom to top, reordering priorities\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

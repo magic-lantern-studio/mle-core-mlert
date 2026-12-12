@@ -1,0 +1,152 @@
+.TH "mle/MleDirector.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleDirector.h \- This contains the title globals that are needed by the default Magic Lantern runtime (the title engine)\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBMleDirector\fP"
+.br
+.RI "The \fBMleDirector\fP structure contains title generic information that is needed by parts of the Magic Lantern runtime engine\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBPHASE_ACTOR\fP   \fBg_theActorPhase\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_POST_ACTOR\fP   \fBg_thePostActorPhase\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_PRE_ROLE\fP   \fBg_thePreRolePhase\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_ROLE\fP   \fBg_theRolePhase\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_SET\fP   \fBg_theSetPhase\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_STAGE\fP   \fBg_theStagePhase\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_COLLISION\fP   \fBPHASE_POST_ACTOR\fP"
+.br
+.ti -1c
+.RI "#define \fBPHASE_PUSH\fP   \fBPHASE_PRE_ROLE\fP"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fBMleDirector\fP \fBMleDirector\fP"
+.br
+.RI "The \fBMleDirector\fP structure contains title generic information that is needed by parts of the Magic Lantern runtime engine\&. "
+.in -1c
+.SS "Variables"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDirector\fP * \fBg_theTitle\fP"
+.br
+.RI "The main title elements as managed by the \fBMleDirector\fP\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBg_theActorPhase\fP"
+.br
+.RI "Global actor phase handle for use with \fBMleScheduler::insertFunc()\fP\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBg_thePostActorPhase\fP"
+.br
+.RI "Global post actor phase handle for use with \fBMleScheduler::insertFunc()\fP\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBg_thePreRolePhase\fP"
+.br
+.RI "Global pre role phase handle for use with \fBMleScheduler::insertFunc()\fP\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBg_theRolePhase\fP"
+.br
+.RI "Global role phase handle for use with \fBMleScheduler::insertFunc()\fP\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBg_theSetPhase\fP"
+.br
+.RI "Global set phase handle for use with \fBMleScheduler::insertFunc()\fP\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBg_theStagePhase\fP"
+.br
+.RI "Global stage phase handle for use with \fBMleScheduler::insertFunc()\fP\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This contains the title globals that are needed by the default Magic Lantern runtime (the title engine)\&. 
+
+It does not contain title specific globals; they are contained in the titleData structure\&. 
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define PHASE_ACTOR   \fBg_theActorPhase\fP"
+
+.SS "#define PHASE_COLLISION   \fBPHASE_POST_ACTOR\fP"
+
+.SS "#define PHASE_POST_ACTOR   \fBg_thePostActorPhase\fP"
+
+.SS "#define PHASE_PRE_ROLE   \fBg_thePreRolePhase\fP"
+
+.SS "#define PHASE_PUSH   \fBPHASE_PRE_ROLE\fP"
+
+.SS "#define PHASE_ROLE   \fBg_theRolePhase\fP"
+
+.SS "#define PHASE_SET   \fBg_theSetPhase\fP"
+
+.SS "#define PHASE_STAGE   \fBg_theStagePhase\fP"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fBMleDirector\fP \fBMleDirector\fP"
+
+.PP
+The \fBMleDirector\fP structure contains title generic information that is needed by parts of the Magic Lantern runtime engine\&. 
+.SH "Variable Documentation"
+.PP 
+.SS "MleSchedulerPhase* g_theActorPhase\fR [extern]\fP"
+
+.PP
+Global actor phase handle for use with \fBMleScheduler::insertFunc()\fP\&. 
+.SS "MleSchedulerPhase* g_thePostActorPhase\fR [extern]\fP"
+
+.PP
+Global post actor phase handle for use with \fBMleScheduler::insertFunc()\fP\&. 
+.SS "MleSchedulerPhase* g_thePreRolePhase\fR [extern]\fP"
+
+.PP
+Global pre role phase handle for use with \fBMleScheduler::insertFunc()\fP\&. 
+.SS "MleSchedulerPhase* g_theRolePhase\fR [extern]\fP"
+
+.PP
+Global role phase handle for use with \fBMleScheduler::insertFunc()\fP\&. 
+.SS "MleSchedulerPhase* g_theSetPhase\fR [extern]\fP"
+
+.PP
+Global set phase handle for use with \fBMleScheduler::insertFunc()\fP\&. 
+.SS "MleSchedulerPhase* g_theStagePhase\fR [extern]\fP"
+
+.PP
+Global stage phase handle for use with \fBMleScheduler::insertFunc()\fP\&. 
+.SS "\fBMleDirector\fP* g_theTitle\fR [extern]\fP"
+
+.PP
+The main title elements as managed by the \fBMleDirector\fP\&. 
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

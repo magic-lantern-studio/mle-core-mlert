@@ -1,0 +1,75 @@
+.TH "mle/3danim.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/3danim.h \- This file defines 3D animation registry structures\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <stdio\&.h>\fP
+.br
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'math/transfrm\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBMle3dSequence\fP"
+.br
+.ti -1c
+.RI "class \fBMle3dAnimation\fP"
+.br
+.RI "3D Animation "
+.ti -1c
+.RI "class \fBMle3dAnimationRegistry\fP"
+.br
+.RI "3D Animation Registry "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_UNKNOWN_LENGTH\fP   1"
+.br
+.ti -1c
+.RI "#define \fBMLE_NAME_LENGTH\fP   32"
+.br
+.ti -1c
+.RI "#define \fBMLE_3D_ANIM_MAGIC\fP   (char *)'MLEa1'"
+.br
+.ti -1c
+.RI "#define \fBMLE_3D_ANIM_MAGIC_LITTLE_ENDIAN\fP   (char *)'MLEa2'"
+.br
+.ti -1c
+.RI "#define \fBMLE_3D_ANIM_MAGIC_FIXED_POINT\fP   (char *)'MLEa3'"
+.br
+.ti -1c
+.RI "#define \fBMLE_3D_ANIM_MAGIC_LITTLE_FIXED\fP   (char *)'MLEa4'"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This file defines 3D animation registry structures\&. 
+
+
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_3D_ANIM_MAGIC   (char *)'MLEa1'"
+
+.SS "#define MLE_3D_ANIM_MAGIC_FIXED_POINT   (char *)'MLEa3'"
+
+.SS "#define MLE_3D_ANIM_MAGIC_LITTLE_ENDIAN   (char *)'MLEa2'"
+
+.SS "#define MLE_3D_ANIM_MAGIC_LITTLE_FIXED   (char *)'MLEa4'"
+
+.SS "#define MLE_NAME_LENGTH   32"
+
+.SS "#define MLE_UNKNOWN_LENGTH   1"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

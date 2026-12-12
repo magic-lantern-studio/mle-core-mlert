@@ -1,0 +1,111 @@
+.TH "MleSetMemberIter" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleSetMemberIter \- This is a simple iterator class to run through an Set class property list\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleSetClass\&.h>\fP
+.PP
+Inherits MleDwpDictIter\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleSetMemberIter\fP (\fBMleSetClass\fP *ac)"
+.br
+.RI "A constructor\&. "
+.ti -1c
+.RI "const char * \fBgetName\fP (void) const"
+.br
+.RI "Get the name for the current property\&. "
+.ti -1c
+.RI "const \fBMleSetMember\fP * \fBgetMember\fP (void) const"
+.br
+.RI "Get the member object pointer for the current property\&. "
+.ti -1c
+.RI "int \fBnext\fP (void)"
+.br
+.RI "Change the state of the iterator to the next property\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is a simple iterator class to run through an Set class property list\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleSetMemberIter::MleSetMemberIter (\fBMleSetClass\fP * ac)\fR [inline]\fP"
+
+.PP
+A constructor\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIac\fP The argument is the Set class whose properties are of interest\&. 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "const \fBMleSetMember\fP * MleSetMemberIter::getMember (void) const\fR [inline]\fP"
+
+.PP
+Get the member object pointer for the current property\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the MleSetMemeber is returned\&. 
+.RE
+.PP
+
+.SS "const char * MleSetMemberIter::getName (void) const\fR [inline]\fP"
+
+.PP
+Get the name for the current property\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The name of the current property is returned\&. 
+.RE
+.PP
+
+.SS "int MleSetMemberIter::next (void)\fR [inline]\fP"
+
+.PP
+Change the state of the iterator to the next property\&. 
+.SS "void MleSetMemberIter::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleSetMemberIter::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

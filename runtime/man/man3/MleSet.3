@@ -1,0 +1,196 @@
+.TH "MleSet" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleSet \- Base class for Sets\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleSet\&.h>\fP
+.PP
+Inherits \fBMleObject\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleSet\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleSet\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.RI "Initialize the set\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "virtual void \fBattach\fP (\fBMleRole\fP *parent, \fBMleRole\fP *child)"
+.br
+.RI "Attach the roles to the set\&. "
+.ti -1c
+.RI "virtual void \fBdetach\fP (\fBMleRole\fP *child)"
+.br
+.RI "Detach a role from this set\&. "
+.ti -1c
+.RI "virtual int \fBisa\fP (const char *type) const"
+.br
+.in -1c
+
+Public Member Functions inherited from \fBMleObject\fP
+.in +1c
+.ti -1c
+.RI "\fBMleObject\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleObject\fP ()"
+.br
+.RI "Destructor\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (\fBMleObject\fP *object, const char *name, unsigned char **value)"
+.br
+.RI "Default property get accessor\&. "
+.ti -1c
+.RI "static void \fBsetProperty\fP (\fBMleObject\fP *object, const char *name, unsigned char *value)"
+.br
+.RI "Default property set accessor\&. "
+.in -1c
+
+Static Public Member Functions inherited from \fBMleObject\fP
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (\fBMleObject\fP *, const char *, unsigned char **value)"
+.br
+.RI "Default property get accessor\&. "
+.ti -1c
+.RI "static void \fBsetProperty\fP (\fBMleObject\fP *, const char *, unsigned char *)"
+.br
+.RI "Default property set accessor\&. "
+.in -1c
+.SS "Static Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleSet\fP * \fBg_currentSet\fP"
+.br
+.RI "This static holds the current forum, which is valid during a group load\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Base class for Sets\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleSet::MleSet (void)"
+
+.PP
+Default constructor\&. 
+.SS "virtual MleSet::~MleSet (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void MleSet::attach (\fBMleRole\fP * parent, \fBMleRole\fP * child)\fR [virtual]\fP"
+
+.PP
+Attach the roles to the set\&. The implementations of this function will generally cast the MleRole* arguments to the type of roles which the given forum use and then perform role specific operations to perform the attach\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIparent\fP The parent \fBMleRole\fP of the specified child\&. 
+.br
+\fIchild\fP A pointer the the chile \fBMleRole\fP to attach to the specified parent\&. 
+.RE
+.PP
+
+.SS "virtual void MleSet::detach (\fBMleRole\fP * child)\fR [virtual]\fP"
+
+.PP
+Detach a role from this set\&. The counterpart of \fBattach()\fP: a role that is deleted calls it, so that it need not know the class of its set\&. It does nothing in the base class, and nothing for a role that is not attached\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIchild\fP A pointer to the \fBMleRole\fP to detach\&. 
+.RE
+.PP
+
+.SS "static void MleSet::getProperty (\fBMleObject\fP * object, const char * name, unsigned char ** value)\fR [static]\fP"
+
+.PP
+Default property get accessor\&. Does nothing since there aren't any default properties to get\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIobject\fP A pointer to the Object container instance\&. 
+.br
+\fIname\fP A pointer to the name of the property to get\&. 
+.br
+\fIvalue\fP An output parameter for returning the property value\&. 
+.RE
+.PP
+
+.SS "virtual void MleSet::init (void)\fR [virtual]\fP"
+
+.PP
+Initialize the set\&. This function is a hook to do any initialization Typically, the set may schedule itself here\&. The base class implementation does nothing\&. 
+.SS "virtual int MleSet::isa (const char * type) const\fR [virtual]\fP"
+
+.SS "void MleSet::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleSet::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "static void MleSet::setProperty (\fBMleObject\fP * object, const char * name, unsigned char * value)\fR [static]\fP"
+
+.PP
+Default property set accessor\&. Does nothing since there aren't any default properties to set\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIobject\fP A pointer to the Object container instance\&. 
+.br
+\fIname\fP A pointer to the name of the property to set\&. 
+.br
+\fIvalue\fP An input parameter for setting the property value\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleSet\fP* MleSet::g_currentSet\fR [static]\fP"
+
+.PP
+This static holds the current forum, which is valid during a group load\&. Actors or roles that are instantiated by a group load may refer to this variable only in their \fBinit()\fP function to get a pointer to the forum that contains them\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

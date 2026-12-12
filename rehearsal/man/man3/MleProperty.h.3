@@ -1,0 +1,53 @@
+.TH "mle/MleProperty.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleProperty.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleObject\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_MlePropertyEntry\fP"
+.br
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_PROPERTY_ENTRY\fP(C,  NAME)       #NAME, C::getProperty, C::setProperty"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef void(* \fBMlePropertyGetter\fP) (\fBMleObject\fP *object, const char *name, unsigned char **value)"
+.br
+.ti -1c
+.RI "typedef void(* \fBMlePropertySetter\fP) (\fBMleObject\fP *object, const char *name, unsigned char *value)"
+.br
+.ti -1c
+.RI "typedef struct \fB_MlePropertyEntry\fP \fBMlePropertyEntry\fP"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_PROPERTY_ENTRY(C, NAME)       #NAME, C::getProperty, C::setProperty"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_MlePropertyEntry\fP \fBMlePropertyEntry\fP"
+
+.SS "typedef void(* MlePropertyGetter) (\fBMleObject\fP *object, const char *name, unsigned char **value)"
+
+.SS "typedef void(* MlePropertySetter) (\fBMleObject\fP *object, const char *name, unsigned char *value)"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

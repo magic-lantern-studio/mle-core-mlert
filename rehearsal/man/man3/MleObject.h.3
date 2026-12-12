@@ -1,0 +1,67 @@
+.TH "mle/MleObject.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleObject.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleMonitor\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleObject\fP"
+.br
+.RI "The class is a base class for Magic Lantern classes that provide common functional behavior (i\&.e\&. "
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fB_MlePropertyEntry\fP \fBMlePropertyEntry\fP"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "int \fBmlePokeProperty\fP (\fBMleObject\fP *object, \fBMlePropertyEntry\fP *entry, const MleDwpDatatype *type, MleDwpDataUnion *value)"
+.br
+.RI "Converts the value of a workprint property to the type that the setter of the property takes, and calls the setter (which copies the value)\&. "
+.in -1c
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_MlePropertyEntry\fP \fBMlePropertyEntry\fP"
+
+.SH "Function Documentation"
+.PP 
+.SS "int mlePokeProperty (\fBMleObject\fP * object, \fBMlePropertyEntry\fP * entry, const MleDwpDatatype * type, MleDwpDataUnion * value)\fR [extern]\fP"
+
+.PP
+Converts the value of a workprint property to the type that the setter of the property takes, and calls the setter (which copies the value)\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIobject\fP The object (an actor or a set) that has the property\&. 
+.br
+\fIentry\fP The entry of the property in the class of the object\&. 
+.br
+\fItype\fP The datatype of the member of the class\&. 
+.br
+\fIvalue\fP The value from the workprint\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+0 is returned\&. 
+.RE
+.PP
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

@@ -1,0 +1,73 @@
+.TH "MleMousePolled" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleMousePolled
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleMousePolled\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleMousePolled\fP (void)"
+.br
+.ti -1c
+.RI "\fB~MleMousePolled\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetNumberOfButtons\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBbuttonDown\fP (unsigned int keysym)"
+.br
+.ti -1c
+.RI "MlBoolean \fBmodifierDown\fP (unsigned int keysym)"
+.br
+.ti -1c
+.RI "void \fBgetPosition\fP (int *x, int *y)"
+.br
+.ti -1c
+.RI "MlBoolean \fBsetCursor\fP (char *filename)"
+.br
+.ti -1c
+.RI "void \fBsetVisibility\fP (MlBoolean show)"
+.br
+.in -1c
+.SS "Static Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleMousePolled\fP * \fBmouseManager\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleMousePolled::MleMousePolled (void)"
+
+.SS "MleMousePolled::~MleMousePolled (void)"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleMousePolled::buttonDown (unsigned int keysym)"
+
+.SS "int MleMousePolled::getNumberOfButtons (void)"
+
+.SS "void MleMousePolled::getPosition (int * x, int * y)"
+
+.SS "MlBoolean MleMousePolled::modifierDown (unsigned int keysym)"
+
+.SS "MlBoolean MleMousePolled::setCursor (char * filename)"
+
+.SS "void MleMousePolled::setVisibility (MlBoolean show)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleMousePolled\fP* MleMousePolled::mouseManager\fR [static]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

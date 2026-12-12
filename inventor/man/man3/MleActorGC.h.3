@@ -1,0 +1,117 @@
+.TH "mle/MleActorGC.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleActorGC.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleActor\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBMleGCRegistry\fP"
+.br
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fB_ML_IN_TABLE\fP(index,  length)   ((index) >= 0 && (index) < (length))"
+.br
+.in -1c
+.SS "Enumerations"
+
+.in +1c
+.ti -1c
+.RI "enum \fBMleChunkType\fP { \fBMLE_CHUNK_MEDIA\fP, \fBMLE_CHUNK_GROUP\fP, \fBMLE_CHUNK_SET\fP }"
+.br
+.RI "This is an enum used in the runtime opcode parser\&. "
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "void \fBchunkInitialization\fP (int sizeofRegistry)"
+.br
+.ti -1c
+.RI "int \fBreadIndex\fP (unsigned char *&streamPtrRef, unsigned char *streamStart, unsigned char *streamEnd)"
+.br
+.ti -1c
+.RI "int \fBreadInt\fP (unsigned char *&streamPtrRef, unsigned char *streamStart, unsigned char *streamEnd)"
+.br
+.ti -1c
+.RI "int \fBparseStream\fP (unsigned char *&streamPtrRef, unsigned char *streamStart, unsigned char *streamEnd, \fBMleChunkType\fP chunkType)"
+.br
+.in -1c
+.SS "Variables"
+
+.in +1c
+.ti -1c
+.RI "unsigned char * \fBg_streamEnd\fP"
+.br
+.ti -1c
+.RI "struct \fBMleGCRegistry\fP * \fBg_actorRegistry\fP"
+.br
+.ti -1c
+.RI "struct \fBMleGCRegistry\fP * \fBg_actorRegistryPtr\fP"
+.br
+.ti -1c
+.RI "struct \fBMleGCRegistry\fP * \fBg_actorRegistryEnd\fP"
+.br
+.RI "The end of registry\&. "
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define _ML_IN_TABLE(index, length)   ((index) >= 0 && (index) < (length))"
+
+.SH "Enumeration Type Documentation"
+.PP 
+.SS "enum \fBMleChunkType\fP"
+
+.PP
+This is an enum used in the runtime opcode parser\&. This really should be shared with the targeting library's MleChunkTable\&.h, there is a ChunkEntryType with the same content\&. We decided to keep them separate for now because 
+.PD 0
+.IP "1." 4
+\fBMleActorGC\&.h\fP cannot include MleChunkTable\&.h 
+.IP "2." 4
+MleChunkTable\&.h can include \fBMleActorGC\&.h\fP but it will make targeting library additional dependencies on the player library\&. 
+.PP
+
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIMLE_CHUNK_MEDIA \fP\fP
+.TP
+\fB\fIMLE_CHUNK_GROUP \fP\fP
+.TP
+\fB\fIMLE_CHUNK_SET \fP\fP
+.SH "Function Documentation"
+.PP 
+.SS "void chunkInitialization (int sizeofRegistry)\fR [extern]\fP"
+
+.SS "int parseStream (unsigned char *& streamPtrRef, unsigned char * streamStart, unsigned char * streamEnd, \fBMleChunkType\fP chunkType)\fR [extern]\fP"
+
+.SS "int readIndex (unsigned char *& streamPtrRef, unsigned char * streamStart, unsigned char * streamEnd)\fR [extern]\fP"
+
+.SS "int readInt (unsigned char *& streamPtrRef, unsigned char * streamStart, unsigned char * streamEnd)\fR [extern]\fP"
+
+.SH "Variable Documentation"
+.PP 
+.SS "struct \fBMleGCRegistry\fP* g_actorRegistry\fR [extern]\fP"
+
+.SS "struct \fBMleGCRegistry\fP* g_actorRegistryEnd\fR [extern]\fP"
+
+.PP
+The end of registry\&. 
+.SS "struct \fBMleGCRegistry\fP* g_actorRegistryPtr\fR [extern]\fP"
+
+.SS "unsigned char* g_streamEnd\fR [extern]\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

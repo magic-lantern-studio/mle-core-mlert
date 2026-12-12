@@ -1,0 +1,103 @@
+.TH "mle/MleOpcode.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleOpcode.h
+.SH SYNOPSIS
+.br
+.PP
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBvalueBits\fP   7"
+.br
+.ti -1c
+.RI "#define \fBvalueMask\fP   ((1 << (\fBvalueBits\fP)) \- 1)"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef enum \fB_MleDppOpcodes\fP \fBMleDppOpcodes\fP"
+.br
+.RI "An enumeration for the Digital Playprint operational codes\&. "
+.in -1c
+.SS "Enumerations"
+
+.in +1c
+.ti -1c
+.RI "enum \fB_MleDppOpcodes\fP { \fBbeginActorSetOpcode\fP = 0x80, \fBcreateActorOpcode\fP, \fBsetSetOpcode\fP, \fBbindRoleOpcode\fP, \fBparentRoleOpcode\fP, \fBchildRoleOpcode\fP, \fBsetPropertyOffsetOpcode\fP, \fBsetPropertyLengthOpcode\fP, \fBcopyPropertyOpcode\fP, \fBcopyMediaRefOpcode\fP, \fBendActorGroupOpcode\fP, \fBcopyDynamicPropertyOpcode\fP, \fBcopyArrayPropertyOpcode\fP, \fBcreateSetOpcode\fP, \fBendSetOpcode\fP }"
+.br
+.RI "An enumeration for the Digital Playprint operational codes\&. "
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define valueBits   7"
+
+.SS "#define valueMask   ((1 << (\fBvalueBits\fP)) \- 1)"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef enum \fB_MleDppOpcodes\fP \fBMleDppOpcodes\fP"
+
+.PP
+An enumeration for the Digital Playprint operational codes\&. 
+.SH "Enumeration Type Documentation"
+.PP 
+.SS "enum \fB_MleDppOpcodes\fP"
+
+.PP
+An enumeration for the Digital Playprint operational codes\&. 
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIbeginActorSetOpcode \fP\fP
+Begin an Actor Set\&. 
+.TP
+\fB\fIcreateActorOpcode \fP\fP
+Create an Actor\&. 
+.TP
+\fB\fIsetSetOpcode \fP\fP
+Set the Set as current\&. 
+.TP
+\fB\fIbindRoleOpcode \fP\fP
+Bind a Role to an Actor\&. 
+.TP
+\fB\fIparentRoleOpcode \fP\fP
+Bind a Role to a parent Role\&. 
+.TP
+\fB\fIchildRoleOpcode \fP\fP
+Role is a child if another Role\&. 
+.TP
+\fB\fIsetPropertyOffsetOpcode \fP\fP
+Set Property offset\&. 
+.TP
+\fB\fIsetPropertyLengthOpcode \fP\fP
+Set Property length\&. 
+.TP
+\fB\fIcopyPropertyOpcode \fP\fP
+Copy Property\&. 
+.TP
+\fB\fIcopyMediaRefOpcode \fP\fP
+Copy Media Reference\&. 
+.TP
+\fB\fIendActorGroupOpcode \fP\fP
+Mark the end of an actor group or cast\&. 
+.TP
+\fB\fIcopyDynamicPropertyOpcode \fP\fP
+Copy an Dynamic Property\&. 
+.TP
+\fB\fIcopyArrayPropertyOpcode \fP\fP
+Copy an Array of Properties\&. 
+.TP
+\fB\fIcreateSetOpcode \fP\fP
+Create a Set\&. 
+.TP
+\fB\fIendSetOpcode \fP\fP
+Mark the end of a Set\&. 
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

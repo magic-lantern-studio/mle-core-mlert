@@ -1,0 +1,122 @@
+.TH "mle/player.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/player.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+\fR#include 'mle/DwpItem\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_playerStruct\fP"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef MleDwpItem *(* \fBPlayerSendGetDwpItem\fP) (const char *)"
+.br
+.ti -1c
+.RI "typedef struct \fB_playerStruct\fP \fBMlePlayerStruct\fP"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "MlBoolean \fBmlInitPlayer\fP ()"
+.br
+.ti -1c
+.RI "MlBoolean \fBmlClosePlayer\fP ()"
+.br
+.ti -1c
+.RI "\fBMlePlayerStruct\fP * \fBmlGetPlayer\fP ()"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintGroup\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintGroup\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintGroup\fP (const char *)"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintScene\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintScene\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintScene\fP (const char *)"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintSet\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintSet\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintSet\fP (const char *)"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintMediaRef\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintMediaRef\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintMediaRef\fP (const char *)"
+.br
+.in -1c
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_playerStruct\fP \fBMlePlayerStruct\fP"
+
+.SS "typedef MleDwpItem *(* PlayerSendGetDwpItem) (const char *)"
+
+.SH "Function Documentation"
+.PP 
+.SS "void mlAddGetWorkprintGroup (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.SS "void mlAddGetWorkprintMediaRef (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.SS "void mlAddGetWorkprintScene (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.SS "void mlAddGetWorkprintSet (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.SS "void mlClearGetWorkprintGroup ()\fR [extern]\fP"
+
+.SS "void mlClearGetWorkprintMediaRef ()\fR [extern]\fP"
+
+.SS "void mlClearGetWorkprintScene ()\fR [extern]\fP"
+
+.SS "void mlClearGetWorkprintSet ()\fR [extern]\fP"
+
+.SS "MlBoolean mlClosePlayer ()\fR [extern]\fP"
+
+.SS "\fBMlePlayerStruct\fP * mlGetPlayer ()\fR [extern]\fP"
+
+.SS "MleDwpItem * mlGetWorkprintGroup (const char *)\fR [extern]\fP"
+
+.SS "MleDwpItem * mlGetWorkprintMediaRef (const char *)\fR [extern]\fP"
+
+.SS "MleDwpItem * mlGetWorkprintScene (const char *)\fR [extern]\fP"
+
+.SS "MleDwpItem * mlGetWorkprintSet (const char *)\fR [extern]\fP"
+
+.SS "MlBoolean mlInitPlayer ()\fR [extern]\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

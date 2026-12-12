@@ -1,0 +1,229 @@
+.TH "mle/MleTables.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleTables.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleObject\&.h'\fP
+.br
+\fR#include 'mle/MleActor\&.h'\fP
+.br
+\fR#include 'mle/MleRole\&.h'\fP
+.br
+\fR#include 'mle/MleSet\&.h'\fP
+.br
+\fR#include 'mle/MleGroup\&.h'\fP
+.br
+\fR#include 'mle/MleScene\&.h'\fP
+.br
+\fR#include 'mle/MleMediaRef\&.h'\fP
+.br
+\fR#include 'mle/MleProperty\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_MleRTActorClassEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTRoleClassEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTSetClassEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTSetEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTGroupClassEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTSceneClassEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTMediaRefEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MleRTIndexMapEntry\fP"
+.br
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_INDEX_NULL\fP   \-1"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef \fBMlePropertyEntry\fP \fBMleRTPropertyEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTActorClassEntry\fP \fBMleRTActorClassEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTRoleClassEntry\fP \fBMleRTRoleClassEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTSetClassEntry\fP \fBMleRTSetClassEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTSetEntry\fP \fBMleRTSetEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTGroupClassEntry\fP \fBMleRTGroupClassEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTSceneClassEntry\fP \fBMleRTSceneClassEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTMediaRefEntry\fP \fBMleRTMediaRefEntry\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MleRTIndexMapEntry\fP \fBMleRTIndexMapEntry\fP"
+.br
+.in -1c
+.SS "Variables"
+
+.in +1c
+.ti -1c
+.RI "\fBMleRTPropertyEntry\fP \fBmlRTActorProperties\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTPropertyEntry\fP \fBmlRTSetProperties\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTActorClassEntry\fP \fBmlRTActorClass\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTRoleClassEntry\fP \fBmlRTRoleClass\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTSetClassEntry\fP \fBmlRTSetClass\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTSetEntry\fP \fBmlRTSet\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTGroupClassEntry\fP \fBmlRTGroupClass\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTSceneClassEntry\fP \fBmlRTSceneClass\fP []"
+.br
+.ti -1c
+.RI "\fBMleRTMediaRefEntry\fP \fBmlRTMediaRef\fP []"
+.br
+.ti -1c
+.RI "int \fBMleRTSetChunk\fP []"
+.br
+.ti -1c
+.RI "int \fBMleRTGroupChunk\fP []"
+.br
+.ti -1c
+.RI "int \fBMleRTSceneChunk\fP []"
+.br
+.ti -1c
+.RI "int \fBmlRTActorPropertyLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTSetPropertyLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTActorClassLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTRoleClassLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTSetClassLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTSetLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTGroupClassLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTSceneClassLength\fP"
+.br
+.ti -1c
+.RI "int \fBmlRTMediaRefLength\fP"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_INDEX_NULL   \-1"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_MleRTActorClassEntry\fP \fBMleRTActorClassEntry\fP"
+
+.SS "typedef struct \fB_MleRTGroupClassEntry\fP \fBMleRTGroupClassEntry\fP"
+
+.SS "typedef struct \fB_MleRTIndexMapEntry\fP \fBMleRTIndexMapEntry\fP"
+
+.SS "typedef struct \fB_MleRTMediaRefEntry\fP \fBMleRTMediaRefEntry\fP"
+
+.SS "typedef \fBMlePropertyEntry\fP \fBMleRTPropertyEntry\fP"
+
+.SS "typedef struct \fB_MleRTRoleClassEntry\fP \fBMleRTRoleClassEntry\fP"
+
+.SS "typedef struct \fB_MleRTSceneClassEntry\fP \fBMleRTSceneClassEntry\fP"
+
+.SS "typedef struct \fB_MleRTSetClassEntry\fP \fBMleRTSetClassEntry\fP"
+
+.SS "typedef struct \fB_MleRTSetEntry\fP \fBMleRTSetEntry\fP"
+
+.SH "Variable Documentation"
+.PP 
+.SS "int MleRTGroupChunk[]\fR [extern]\fP"
+
+.SS "int MleRTSceneChunk[]\fR [extern]\fP"
+
+.SS "int MleRTSetChunk[]\fR [extern]\fP"
+
+.SS "\fBMleRTActorClassEntry\fP mlRTActorClass[]\fR [extern]\fP"
+
+.SS "int mlRTActorClassLength\fR [extern]\fP"
+
+.SS "\fBMleRTPropertyEntry\fP mlRTActorProperties[]\fR [extern]\fP"
+
+.SS "int mlRTActorPropertyLength\fR [extern]\fP"
+
+.SS "\fBMleRTGroupClassEntry\fP mlRTGroupClass[]\fR [extern]\fP"
+
+.SS "int mlRTGroupClassLength\fR [extern]\fP"
+
+.SS "\fBMleRTMediaRefEntry\fP mlRTMediaRef[]\fR [extern]\fP"
+
+.SS "int mlRTMediaRefLength\fR [extern]\fP"
+
+.SS "\fBMleRTRoleClassEntry\fP mlRTRoleClass[]\fR [extern]\fP"
+
+.SS "int mlRTRoleClassLength\fR [extern]\fP"
+
+.SS "\fBMleRTSceneClassEntry\fP mlRTSceneClass[]\fR [extern]\fP"
+
+.SS "int mlRTSceneClassLength\fR [extern]\fP"
+
+.SS "\fBMleRTSetEntry\fP mlRTSet[]\fR [extern]\fP"
+
+.SS "\fBMleRTSetClassEntry\fP mlRTSetClass[]\fR [extern]\fP"
+
+.SS "int mlRTSetClassLength\fR [extern]\fP"
+
+.SS "int mlRTSetLength\fR [extern]\fP"
+
+.SS "\fBMleRTPropertyEntry\fP mlRTSetProperties[]\fR [extern]\fP"
+
+.SS "int mlRTSetPropertyLength\fR [extern]\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

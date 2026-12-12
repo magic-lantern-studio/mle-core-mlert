@@ -1,0 +1,44 @@
+# Doxygen configuration common to the three flavors of the mle-core-mlert API
+# pages. generate.sh adds <flavor>.cfg to it, sets MLERT_SRC (the mlert
+# directory of a checkout of the sources) and runs doxygen from the root of the
+# gh-pages branch.
+
+PROJECT_NAME           = "mle-core-mlert"
+PROJECT_NUMBER         = 1.0.0
+
+STRIP_FROM_PATH        = . \
+                         $(MLERT_SRC)/common/src/foundation \
+                         $(MLERT_SRC)/common/src/input \
+                         $(MLERT_SRC)/linux/include \
+                         $(MLERT_SRC)/rehearsal/include
+
+# Document everything that the headers declare, whether it has a comment or not.
+EXTRACT_ALL            = YES
+JAVADOC_AUTOBRIEF      = YES
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+# MLE_DEBUG: include what only a Debug build declares. <flavor>.cfg adds the
+# definitions of its flavor.
+PREDEFINED             = __linux__ \
+                         __cplusplus \
+                         MLE_DEBUG \
+                         ML_FIXED_POINT=0 \
+                         MLE_RUNTIME_API= \
+                         MLE_DWP_API=
+
+HTML_OUTPUT            = .
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+
+GENERATE_MAN           = YES
+MAN_OUTPUT             = man
+MAN_EXTENSION          = .3
+# A page for each function and member, such as "man MleStage".
+MAN_LINKS              = YES
+
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES

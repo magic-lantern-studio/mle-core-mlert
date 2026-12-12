@@ -1,0 +1,207 @@
+.TH "MleGroupClass" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleGroupClass \- This is an object that holds information about an Group class\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleGroupClass\&.h>\fP
+.PP
+Inherits MleDwpStrKeyDict\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleGroupClass\fP (const char *name, \fBMleGroup\fP *(*\fBcreate\fP)(void), const char *superclass)"
+.br
+.RI "A constructor that initializes the Group's class name, a creation function pointer, and immediate superclass\&. "
+.ti -1c
+.RI "\fBMleGroupClass\fP (const char *name, \fBMleGroup\fP *(*\fBcreate\fP)(void), const char *superclass, const char *editor, const char *contentEditor)"
+.br
+.RI "A constructor that initializes the Group's class name, a creation function pointer, and immediate superclass\&. "
+.ti -1c
+.RI "\fB~MleGroupClass\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "\fBMleGroup\fP * \fBcreateInstance\fP (void) const"
+.br
+.RI "Creates a new instance of the class\&. "
+.ti -1c
+.RI "char * \fBgetEditorName\fP ()"
+.br
+.ti -1c
+.RI "char * \fBgetContentEditorName\fP ()"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleGroupClass\fP * \fBfind\fP (const char *name)"
+.br
+.RI "A static member function that looks up a Group class object from a string name\&. "
+.in -1c
+.SS "Static Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "static MleDSOLoader \fBg_loader\fP"
+.br
+.RI "The Group class loader\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleGroup\fP *(* \fBcreate\fP )(void)"
+.br
+.RI "The instance creation function pointer\&. "
+.ti -1c
+.RI "char * \fBm_editorName\fP"
+.br
+.RI "The name of the Group class editor\&. "
+.ti -1c
+.RI "char * \fBm_contentEditorName\fP"
+.br
+.RI "The name of the Group editor\&. "
+.in -1c
+.SS "Static Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleGroupClassDict\fP \fBg_registry\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is an object that holds information about an Group class\&. 
+
+It contains a function pointer that knows how to create an instance of the Group class, and it is a dictionary of Group members (properties)\&. It has a static \fBfind()\fP function that can be used look up an group class by name\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleGroupClass::MleGroupClass (const char * name, \fBMleGroup\fP *(*)(void) create, const char * superclass)"
+
+.PP
+A constructor that initializes the Group's class name, a creation function pointer, and immediate superclass\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The class name\&. 
+.br
+\fIcreate\fP An instance creation function pointer\&. 
+.br
+\fIsuperclass\fP The name of the immediate superclass\&. 
+.RE
+.PP
+
+.SS "MleGroupClass::MleGroupClass (const char * name, \fBMleGroup\fP *(*)(void) create, const char * superclass, const char * editor, const char * contentEditor)"
+
+.PP
+A constructor that initializes the Group's class name, a creation function pointer, and immediate superclass\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The class name\&. 
+.br
+\fIcreate\fP An instance creation function pointer\&. 
+.br
+\fIsuperclass\fP The name of the immediate superclass\&. 
+.br
+\fIeditor\fP The Group class editor\&. 
+.br
+\fIcontentEditor\fP The Group editor\&. 
+.RE
+.PP
+
+.SS "MleGroupClass::~MleGroupClass ()"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBMleGroup\fP * MleGroupClass::createInstance (void) const"
+
+.PP
+Creates a new instance of the class\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the new instance is returned\&. 
+.RE
+.PP
+
+.SS "static \fBMleGroupClass\fP * MleGroupClass::find (const char * name)\fR [static]\fP"
+
+.PP
+A static member function that looks up a Group class object from a string name\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the Group class\&.
+.br
+\fIA\fP pointer to the found \fBMleGroupClass\fP is returned\&. 
+.RE
+.PP
+
+.SS "char * MleGroupClass::getContentEditorName ()\fR [inline]\fP"
+
+.SS "char * MleGroupClass::getEditorName ()\fR [inline]\fP"
+
+.SS "void MleGroupClass::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleGroupClass::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleGroup\fP *(* MleGroupClass::create) (void)\fR [protected]\fP"
+
+.PP
+The instance creation function pointer\&. 
+.SS "MleDSOLoader MleGroupClass::g_loader\fR [static]\fP"
+
+.PP
+The Group class loader\&. 
+.SS "\fBMleGroupClassDict\fP MleGroupClass::g_registry\fR [static]\fP, \fR [protected]\fP"
+
+.SS "char* MleGroupClass::m_contentEditorName\fR [protected]\fP"
+
+.PP
+The name of the Group editor\&. 
+.SS "char* MleGroupClass::m_editorName\fR [protected]\fP"
+
+.PP
+The name of the Group class editor\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

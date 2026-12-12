@@ -1,0 +1,154 @@
+.TH "MleNotifier" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleNotifier
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleNotifier\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleNotifier\fP (int hashsize, int poolsize)"
+.br
+.ti -1c
+.RI "\fBMleNotifier\fP (int hashsize, \fBMleNotifierPool\fP *pool)"
+.br
+.ti -1c
+.RI "\fB~MleNotifier\fP ()"
+.br
+.ti -1c
+.RI "void \fBinitialize\fP (int hashsize)"
+.br
+.ti -1c
+.RI "void \fBaddCallback\fP (const void *key, \fBMleNotifierFunc\fP func, const void *client)"
+.br
+.ti -1c
+.RI "void \fBremoveCallback\fP (const void *key, \fBMleNotifierFunc\fP func, const void *client)"
+.br
+.ti -1c
+.RI "void \fBremoveCallbacks\fP (const void *key)"
+.br
+.ti -1c
+.RI "void \fBnotify\fP (const void *key) const"
+.br
+.ti -1c
+.RI "\fBMleNotifierPool\fP * \fBgetPool\fP (void) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "unsigned int \fBhash\fP (const void *key) const"
+.br
+.RI "Hash function\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "int \fBm_nbuckets\fP"
+.br
+.RI "The number of hash table entries\&. "
+.ti -1c
+.RI "\fBMleNotifierEntry\fP ** \fBm_bucket\fP"
+.br
+.RI "A pointer to the hash table\&. "
+.ti -1c
+.RI "\fBMleNotifierPool\fP * \fBm_pool\fP"
+.br
+.RI "A pointer to the allocation pool\&. "
+.ti -1c
+.RI "bool \fBm_ownsPool\fP"
+.br
+.RI "True when the notifier made the pool, and so deletes it\&. "
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleNotifier::MleNotifier (int hashsize, int poolsize)"
+
+.SS "MleNotifier::MleNotifier (int hashsize, \fBMleNotifierPool\fP * pool)"
+
+.SS "MleNotifier::~MleNotifier ()"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleNotifier::addCallback (const void * key, \fBMleNotifierFunc\fP func, const void * client)"
+
+.SS "\fBMleNotifierPool\fP * MleNotifier::getPool (void) const\fR [inline]\fP"
+
+.SS "unsigned int MleNotifier::hash (const void * key) const\fR [protected]\fP"
+
+.PP
+Hash function\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIkey\fP The key for the hash\&. 
+.RE
+.PP
+
+.SS "void MleNotifier::initialize (int hashsize)"
+
+.SS "void MleNotifier::notify (const void * key) const"
+
+.SS "void MleNotifier::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleNotifier::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void MleNotifier::removeCallback (const void * key, \fBMleNotifierFunc\fP func, const void * client)"
+
+.SS "void MleNotifier::removeCallbacks (const void * key)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleNotifierEntry\fP** MleNotifier::m_bucket\fR [protected]\fP"
+
+.PP
+A pointer to the hash table\&. 
+.SS "int MleNotifier::m_nbuckets\fR [protected]\fP"
+
+.PP
+The number of hash table entries\&. 
+.SS "bool MleNotifier::m_ownsPool\fR [protected]\fP"
+
+.PP
+True when the notifier made the pool, and so deletes it\&. 
+.SS "\fBMleNotifierPool\fP* MleNotifier::m_pool\fR [protected]\fP"
+
+.PP
+A pointer to the allocation pool\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

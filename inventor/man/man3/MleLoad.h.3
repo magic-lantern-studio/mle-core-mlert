@@ -1,0 +1,205 @@
+.TH "mle/MleLoad.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleLoad.h \- There are three possible numberings of a scene, group, or actor that we must be concerned about\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlMalloc\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBmlSceneRefToType\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlSceneRefToLoad\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareSceneRefToType\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareSceneRefToLoad\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlGroupRefToFind\fP(SID,  GID)   #GID"
+.br
+.ti -1c
+.RI "#define \fBmlGroupRefToType\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlGroupRefToLoad\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareGroupRefToFind\fP(SID,  GID)"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareGroupRefToType\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareGroupRefToLoad\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlActorRefToType\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlActorRefToFind\fP(GID,  AID)   #AID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareActorRefToType\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareActorRefToFind\fP(GID,  AID)"
+.br
+.ti -1c
+.RI "#define \fBmlSetRefTo\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareSetRef\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlMediaRefTo\fP(ID)   #ID"
+.br
+.ti -1c
+.RI "#define \fBmlDeclareMediaRef\fP(ID)"
+.br
+.ti -1c
+.RI "#define \fBmlGenRegistryKeyFromMedia\fP(id)   id"
+.br
+.ti -1c
+.RI "#define \fBmlFreeMediaRegistryKey\fP(key)   0"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleScene\fP * \fBmlLoadScene\fP (const char *id)"
+.br
+.ti -1c
+.RI "\fBMleScene\fP * \fBmlLoadScene\fP (MleDwpScene *scene)"
+.br
+.ti -1c
+.RI "\fBMleScene\fP * \fBmlLoadBootScene\fP (MleDwpItem *item)"
+.br
+.ti -1c
+.RI "\fBMleGroup\fP * \fBmlLoadGroup\fP (const char *id)"
+.br
+.ti -1c
+.RI "\fBMleGroup\fP * \fBmlLoadGroup\fP (MleDwpGroup *group)"
+.br
+.ti -1c
+.RI "\fBMleMediaRef\fP * \fBmlLoadMediaRef\fP (const char *id, void *userData)"
+.br
+.ti -1c
+.RI "\fBMleSet\fP * \fBmlLoadSet\fP (const char *id)"
+.br
+.ti -1c
+.RI "void \fBmlSetLoadErrorCallback\fP (void(*loadErrorCB)(MleDwpActor *wpActor))"
+.br
+.in -1c
+.SS "Variables"
+
+.in +1c
+.ti -1c
+.RI "MleDwpItem * \fBg_mlRehearsalWorkprint\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+There are three possible numberings of a scene, group, or actor that we must be concerned about\&. 
+
+They are 
+.PD 0
+.IP "1." 4
+chunk number of the item within the global list of all chunks, e\&.g\&., first group might be chunk 8\&. 
+.IP "2." 4
+item number within the list of items of that type, e\&.g\&., Nth group would have group index [N-1] (0-based) 
+.IP "3." 4
+item number within the parent item containing it, e\&.g\&., if Nth group is group 3 in 2nd scene, then its SceneGroup index within that scene is 3\&.<\&.li> 
+.PP
+.PP
+These three types of numbering are good for the activities 
+.PD 0
+.IP "1." 4
+item LOADing from workprint/playprint applicable to scenes and groups, but not actors\&. 
+.IP "2." 4
+item class TYPEing within all items of a generic type (eg, groups) applicable to scenes, groups and actors\&. 
+.IP "3." 4
+item FINDing within a parent container applicable to groups and actors\&. 
+.PP
+.PP
+Thus the 7 macros for mleXXXRefTo{Load,Type,Find}()\&. 
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define mlActorRefToFind(GID, AID)   #AID"
+
+.SS "#define mlActorRefToType(ID)   #ID"
+
+.SS "#define mlDeclareActorRefToFind(GID, AID)"
+
+.SS "#define mlDeclareActorRefToType(ID)"
+
+.SS "#define mlDeclareGroupRefToFind(SID, GID)"
+
+.SS "#define mlDeclareGroupRefToLoad(ID)"
+
+.SS "#define mlDeclareGroupRefToType(ID)"
+
+.SS "#define mlDeclareMediaRef(ID)"
+
+.SS "#define mlDeclareSceneRefToLoad(ID)"
+
+.SS "#define mlDeclareSceneRefToType(ID)"
+
+.SS "#define mlDeclareSetRef(ID)"
+
+.SS "#define mlFreeMediaRegistryKey(key)   0"
+
+.SS "#define mlGenRegistryKeyFromMedia(id)   id"
+
+.SS "#define mlGroupRefToFind(SID, GID)   #GID"
+
+.SS "#define mlGroupRefToLoad(ID)   #ID"
+
+.SS "#define mlGroupRefToType(ID)   #ID"
+
+.SS "#define mlMediaRefTo(ID)   #ID"
+
+.SS "#define mlSceneRefToLoad(ID)   #ID"
+
+.SS "#define mlSceneRefToType(ID)   #ID"
+
+.SS "#define mlSetRefTo(ID)   #ID"
+
+.SH "Function Documentation"
+.PP 
+.SS "\fBMleScene\fP * mlLoadBootScene (MleDwpItem * item)\fR [extern]\fP"
+
+.SS "\fBMleGroup\fP * mlLoadGroup (const char * id)\fR [extern]\fP"
+
+.SS "\fBMleGroup\fP * mlLoadGroup (MleDwpGroup * group)\fR [extern]\fP"
+
+.SS "\fBMleMediaRef\fP * mlLoadMediaRef (const char * id, void * userData)\fR [extern]\fP"
+
+.SS "\fBMleScene\fP * mlLoadScene (const char * id)\fR [extern]\fP"
+
+.SS "\fBMleScene\fP * mlLoadScene (MleDwpScene * scene)\fR [extern]\fP"
+
+.SS "\fBMleSet\fP * mlLoadSet (const char * id)\fR [extern]\fP"
+
+.SS "void mlSetLoadErrorCallback (void(*)(MleDwpActor *wpActor) loadErrorCB)"
+
+.SH "Variable Documentation"
+.PP 
+.SS "MleDwpItem* g_mlRehearsalWorkprint\fR [extern]\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

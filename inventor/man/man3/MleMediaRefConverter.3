@@ -1,0 +1,99 @@
+.TH "MleMediaRefConverter" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleMediaRefConverter \- \fBMleMediaRefConverter\fP is the base class for media reference converter\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleMediaRefConverter\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleMediaRefConverter\fP ()"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleMediaRefConverter\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "virtual void \fBsetReference\fP (char *reference)"
+.br
+.RI "Set the media reference for this converter\&. "
+.ti -1c
+.RI "char * \fBgetReference\fP (void) const"
+.br
+.RI "Get the media reference for this converter\&. "
+.ti -1c
+.RI "virtual char * \fBgetFilename\fP (void) const"
+.br
+.RI "Get the filename of the media reference associated for this converter\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBgetFile\fP (void)"
+.br
+.RI "Get the file of the media reference associated for this converter\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "char * \fBm_reference\fP"
+.br
+.RI "The media reference represented as a local file\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMleMediaRefConverter\fP is the base class for media reference converter\&. 
+
+Base class for media reference converter\&. Gives a local file name from the media reference, which may be a file, URL, or some other type of identifier\&. 
+.br
+ This base class treats the reference as a local file name\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleMediaRef\fP 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleMediaRefConverter::MleMediaRefConverter ()\fR [inline]\fP"
+
+.PP
+Default constructor\&. 
+.SS "virtual MleMediaRefConverter::~MleMediaRefConverter ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual MlBoolean MleMediaRefConverter::getFile (void)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Get the file of the media reference associated for this converter\&. 
+.SS "virtual char * MleMediaRefConverter::getFilename (void) const\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Get the filename of the media reference associated for this converter\&. 
+.SS "char * MleMediaRefConverter::getReference (void) const\fR [inline]\fP"
+
+.PP
+Get the media reference for this converter\&. 
+.SS "virtual void MleMediaRefConverter::setReference (char * reference)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Set the media reference for this converter\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "char* MleMediaRefConverter::m_reference\fR [protected]\fP"
+
+.PP
+The media reference represented as a local file\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

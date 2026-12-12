@@ -1,0 +1,56 @@
+.TH "_MleEventNode" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+_MleEventNode \- Event node definition\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleEventDispatcher\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "unsigned long \fBm_flags\fP"
+.br
+.RI "Flags for mode, \&.\&.\&. "
+.ti -1c
+.RI "\fBMleEvent\fP \fBm_event\fP"
+.br
+.RI "Event value\&. "
+.ti -1c
+.RI "\fBMlePQ\fP * \fBm_callbacks\fP"
+.br
+.RI "Priority queue of callbacks\&. "
+.ti -1c
+.RI "struct \fB_MleEventNode\fP * \fBm_next\fP"
+.br
+.RI "Next event node\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Event node definition\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMlePQ\fP* _MleEventNode::m_callbacks"
+
+.PP
+Priority queue of callbacks\&. 
+.SS "\fBMleEvent\fP _MleEventNode::m_event"
+
+.PP
+Event value\&. 
+.SS "unsigned long _MleEventNode::m_flags"
+
+.PP
+Flags for mode, \&.\&.\&. 
+.SS "struct \fB_MleEventNode\fP* _MleEventNode::m_next"
+
+.PP
+Next event node\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

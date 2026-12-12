@@ -1,0 +1,142 @@
+.TH "MleStageMember" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleStageMember \- This class represents a property registered by a Stage in its initClass() routine\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleStageClass\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "const MleDwpDatatype * \fBgetType\fP (void) const"
+.br
+.RI "Get the type of the property, specified as a workprint type object\&. "
+.ti -1c
+.RI "\fBMlePropertyEntry\fP * \fBgetEntry\fP (void) const"
+.br
+.RI "Get the meta-data of this property\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleStageMember\fP (const char *type, \fBMlePropertyEntry\fP *entry)"
+.br
+.RI "A constructor that initializes the type and meta-data\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "const MleDwpDatatype * \fBm_type\fP"
+.br
+.RI "Property data type\&. "
+.ti -1c
+.RI "\fBMlePropertyEntry\fP * \fBm_entry\fP"
+.br
+.RI "Property meta-data\&. "
+.in -1c
+.SS "Friends"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleStageClass\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class represents a property registered by a Stage in its initClass() routine\&. 
+
+There will be one of these objects in the \fBMleStageClass\fP dictionary for every property registered with \fBmleRegisterStageMember()\fP\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleStageMember::MleStageMember (const char * type, \fBMlePropertyEntry\fP * entry)\fR [protected]\fP"
+
+.PP
+A constructor that initializes the type and meta-data\&. These items are only created through operation of the \fBMleStageClass\fP, so the constructor is not publically accessible\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fItype\fP A pointer to the member's data type\&. 
+.br
+\fIentry\fP A pointer to the meta-data container\&. 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBMlePropertyEntry\fP * MleStageMember::getEntry (void) const\fR [inline]\fP"
+
+.PP
+Get the meta-data of this property\&. This is used to poke values directly into the stage using the registered setter member function\&.
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the meta-data container is returned\&. 
+.RE
+.PP
+
+.SS "const MleDwpDatatype * MleStageMember::getType (void) const\fR [inline]\fP"
+
+.PP
+Get the type of the property, specified as a workprint type object\&. The type object knows how to read and write from a workprint, as well as how to put data into an actor\&.
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the property type is returned\&. 
+.RE
+.PP
+
+.SS "void MleStageMember::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleStageMember::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SH "Friends And Related Symbol Documentation"
+.PP 
+.SS "friend class \fBMleStageClass\fP\fR [friend]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMlePropertyEntry\fP* MleStageMember::m_entry\fR [protected]\fP"
+
+.PP
+Property meta-data\&. 
+.SS "const MleDwpDatatype* MleStageMember::m_type\fR [protected]\fP"
+
+.PP
+Property data type\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

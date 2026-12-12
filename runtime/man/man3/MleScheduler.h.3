@@ -1,0 +1,50 @@
+.TH "mle/MleScheduler.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleScheduler.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleScheduler\fP"
+.br
+.RI "The \fBMleScheduler\fP class implements the Magic Lantern runtime engine scheduler\&. "
+.ti -1c
+.RI "class \fBMleSchedulerIterator\fP"
+.br
+.RI "The \fBMleSchedulerIterator\fP class allows you to sequentially access all MLE scheduler phases\&. "
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef void(* \fBMleSchedulerFunc\fP) (void *)"
+.br
+.RI "Convenience typedef for casting functions to pass to insertFunc()\&. "
+.in -1c
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef void(* MleSchedulerFunc) (void *)"
+
+.PP
+Convenience typedef for casting functions to pass to insertFunc()\&. This allows a programmer to do, for example:
+.PP
+\fR void myfunction(MyObject *);\fP
+.PP
+\fRtheScheduler->scheduler->insertFunc(PHASE_ACTOR,(MleSchedulerFunc)myfunction, \&.\&.\&. \fP
+.PP
+instead of the more cryptic cast of
+.PP
+\fR (void (*)(void *))myfunction \fP 
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

@@ -1,0 +1,145 @@
+.TH "MlePtrDict" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MlePtrDict \- This is a dictionary class that maps pointers to pointers\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MlePtrDict\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMlePtrDict\fP (int hashsize, int poolsize)"
+.br
+.ti -1c
+.RI "\fBMlePtrDict\fP (int hashsize, \fBMlePtrDictPool\fP *pool)"
+.br
+.ti -1c
+.RI "\fB~MlePtrDict\fP ()"
+.br
+.ti -1c
+.RI "void * \fBfind\fP (const void *key) const"
+.br
+.ti -1c
+.RI "void \fBset\fP (const void *key, const void *value)"
+.br
+.ti -1c
+.RI "void \fBremove\fP (const void *key)"
+.br
+.ti -1c
+.RI "\fBMlePtrDictPool\fP * \fBgetPool\fP (void) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual unsigned int \fBhash\fP (const void *key) const"
+.br
+.ti -1c
+.RI "virtual int \fBmatch\fP (const void *key0, const void *key1) const"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "int \fBm_nbuckets\fP"
+.br
+.RI "The number of hash table entries\&. "
+.ti -1c
+.RI "\fBMlePtrDictEntry\fP ** \fBm_bucket\fP"
+.br
+.RI "A pointer to the hash table\&. "
+.ti -1c
+.RI "\fBMlePtrDictPool\fP * \fBm_pool\fP"
+.br
+.RI "A pointer to the allocation pool\&. "
+.ti -1c
+.RI "bool \fBm_ownsPool\fP"
+.br
+.RI "True when the dictionary made the pool, and so deletes it\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is a dictionary class that maps pointers to pointers\&. 
+
+This is a dictionary class that maps pointers to pointers\&. In this base class, the key pointer is used numerically as the input to a hashing function, and the match test is pointer equality\&. Subclasses can override these protected member functions to do other mappings, such as required for string keys\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MlePtrDict::MlePtrDict (int hashsize, int poolsize)"
+
+.SS "MlePtrDict::MlePtrDict (int hashsize, \fBMlePtrDictPool\fP * pool)"
+
+.SS "MlePtrDict::~MlePtrDict ()"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void * MlePtrDict::find (const void * key) const"
+
+.SS "\fBMlePtrDictPool\fP * MlePtrDict::getPool (void) const"
+
+.SS "virtual unsigned int MlePtrDict::hash (const void * key) const\fR [protected]\fP, \fR [virtual]\fP"
+
+.SS "virtual int MlePtrDict::match (const void * key0, const void * key1) const\fR [protected]\fP, \fR [virtual]\fP"
+
+.SS "void MlePtrDict::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MlePtrDict::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void MlePtrDict::remove (const void * key)"
+
+.SS "void MlePtrDict::set (const void * key, const void * value)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMlePtrDictEntry\fP** MlePtrDict::m_bucket\fR [protected]\fP"
+
+.PP
+A pointer to the hash table\&. 
+.SS "int MlePtrDict::m_nbuckets\fR [protected]\fP"
+
+.PP
+The number of hash table entries\&. 
+.SS "bool MlePtrDict::m_ownsPool\fR [protected]\fP"
+
+.PP
+True when the dictionary made the pool, and so deletes it\&. 
+.SS "\fBMlePtrDictPool\fP* MlePtrDict::m_pool\fR [protected]\fP"
+
+.PP
+A pointer to the allocation pool\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

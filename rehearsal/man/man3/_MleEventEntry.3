@@ -1,0 +1,56 @@
+.TH "_MleEventEntry" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+_MleEventEntry \- Event entry definition\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleEventDispatcher\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleEvent\fP \fBm_event\fP"
+.br
+.RI "The Magic Lantern event\&. "
+.ti -1c
+.RI "\fBMleCallback\fP \fBm_callback\fP"
+.br
+.RI "The event callback function\&. "
+.ti -1c
+.RI "void * \fBm_clientData\fP"
+.br
+.RI "The event callback client data\&. "
+.ti -1c
+.RI "unsigned long \fBm_flags\fP"
+.br
+.RI "Flags for \&.\&.\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Event entry definition\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleCallback\fP _MleEventEntry::m_callback"
+
+.PP
+The event callback function\&. 
+.SS "void* _MleEventEntry::m_clientData"
+
+.PP
+The event callback client data\&. 
+.SS "\fBMleEvent\fP _MleEventEntry::m_event"
+
+.PP
+The Magic Lantern event\&. 
+.SS "unsigned long _MleEventEntry::m_flags"
+
+.PP
+Flags for \&.\&.\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

@@ -1,0 +1,112 @@
+.TH "MleSchedulerIterator" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleSchedulerIterator \- The \fBMleSchedulerIterator\fP class allows you to sequentially access all MLE scheduler phases\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleScheduler\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleSchedulerIterator\fP (\fBMleScheduler\fP *\fBscheduler\fP)"
+.br
+.RI "Constructor referencing the sceduler\&. "
+.ti -1c
+.RI "virtual \fB~MleSchedulerIterator\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBfirstPhase\fP (void)"
+.br
+.RI "Get the first phase\&. "
+.ti -1c
+.RI "MleSchedulerPhase * \fBnextPhase\fP (void)"
+.br
+.RI "Get the next phase\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleScheduler\fP * \fBscheduler\fP"
+.br
+.ti -1c
+.RI "unsigned int \fBcurrentPhaseIndex\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+The \fBMleSchedulerIterator\fP class allows you to sequentially access all MLE scheduler phases\&. 
+
+The \fBMleSchedulerIterator\fP class allows you to sequentially access all Magic Lantern scheduler phases\&. It is used to access the first phase of the scheduler, then to successively step to subsequent phases until all phases have been traversed\&. 
+.br
+.PP
+The iterator traverses the phases in their sorted order based on their places of insertion\&. For instance, if you inserted phases A, B, C and D as follows, the iteration order would be ADBC\&.
+.PP
+\fR theTitle->scheduler->insertPhase( A ); theTitle->scheduler->insertPhase( B ); theTitle->scheduler->insertPhase( C ); theTitle->scheduler->insertPhase( D, B ); // D before B \fP
+.PP
+You may operatr on multiple iterators at once, even if all share a given scheduler\&. However, inserting or deleting a phase while operating an iterator may yield unexpected behavior\&.
+.PP
+For instance, this example code is used within the Magic Lantern runtime engine scheduler to iterate over all scheduled phases in the title\&.
+.PP
+\fR // The standard loop over all scheduled phases looks like this\&.\fP
+.PP
+\fR\fBMleSchedulerIterator\fP iter( theTitle->scheduler );\fP
+.PP
+\fRfor ( MleSchedulerPhase *phase = iter\&.firstPhase(); NULL != phase; phase = iter\&.nextPhase() ) { theTitle->scheduler->go( phase ); } \fP 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleSchedulerIterator::MleSchedulerIterator (\fBMleScheduler\fP * scheduler)"
+
+.PP
+Constructor referencing the sceduler\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIscheduler\fP Create an iterator that is not useable until a scheduler is set\&. 
+.RE
+.PP
+
+.SS "virtual MleSchedulerIterator::~MleSchedulerIterator ()\fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "MleSchedulerPhase * MleSchedulerIterator::firstPhase (void)"
+
+.PP
+Get the first phase\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Return a pointer to the first phase in the scheduler\&. 
+.RE
+.PP
+
+.SS "MleSchedulerPhase * MleSchedulerIterator::nextPhase (void)"
+
+.PP
+Get the next phase\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Return a pointer to the next phase in the scheduler, assuming that \fBfirstPhase()\fP has been called and that we have not run out of phases\&. Returns NULL if no more phases\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "unsigned int MleSchedulerIterator::currentPhaseIndex\fR [protected]\fP"
+
+.SS "\fBMleScheduler\fP* MleSchedulerIterator::scheduler\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

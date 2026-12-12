@@ -1,0 +1,129 @@
+.TH "MleObject" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleObject \- The class is a base class for Magic Lantern classes that provide common functional behavior (i\&.e\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleObject\&.h>\fP
+.PP
+Inherits \fBMleMonitor\fP\&.
+.PP
+Inherited by \fBMleActor\fP, \fBMleSet\fP, and \fBMleStage\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleObject\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleObject\fP ()"
+.br
+.RI "Destructor\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleMonitor\fP
+.in +1c
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (\fBMleObject\fP *, const char *, unsigned char **value)"
+.br
+.RI "Default property get accessor\&. "
+.ti -1c
+.RI "static void \fBsetProperty\fP (\fBMleObject\fP *, const char *, unsigned char *)"
+.br
+.RI "Default property set accessor\&. "
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Static Public Attributes inherited from \fBMleMonitor\fP
+.in +1c
+.ti -1c
+.RI "static \fBMleNotifier\fP \fBg_deleteNotifier\fP"
+.br
+.RI "The delete notifier\&. "
+.in -1c
+
+Protected Member Functions inherited from \fBMleMonitor\fP
+.in +1c
+.ti -1c
+.RI "virtual \fB~MleMonitor\fP ()"
+.br
+.RI "The destructor\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+The class is a base class for Magic Lantern classes that provide common functional behavior (i\&.e\&. 
+
+properties)\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleActor\fP 
+.PP
+\fBMleSet\fP 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleObject::MleObject (void)"
+
+.PP
+Default constructor\&. This is the base object class constructor\&. 
+.SS "virtual MleObject::~MleObject ()\fR [virtual]\fP"
+
+.PP
+Destructor\&. This is the base object class destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "static void MleObject::getProperty (\fBMleObject\fP *, const char *, unsigned char ** value)\fR [inline]\fP, \fR [static]\fP"
+
+.PP
+Default property get accessor\&. Does nothing since there aren't any default properties to get\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIobject\fP A pointer to the Object instance\&. 
+.br
+\fIname\fP A pointer to the name of the property to get\&. 
+.br
+\fIvalue\fP An output parameter for returning the property value\&. 
+.RE
+.PP
+
+.SS "static void MleObject::setProperty (\fBMleObject\fP *, const char *, unsigned char *)\fR [inline]\fP, \fR [static]\fP"
+
+.PP
+Default property set accessor\&. Does nothing since there aren't any default properties to set\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIobject\fP A pointer to the Object instance\&. 
+.br
+\fIname\fP A pointer to the name of the property to set\&. 
+.br
+\fIvalue\fP An input parameter for setting the property value\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

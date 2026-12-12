@@ -1,0 +1,198 @@
+.TH "MleMediaRef" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleMediaRef \- \fBMleMediaRef\fP is the base class for Media References\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleMediaRef\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleMediaRef\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleMediaRef\fP (void)"
+.br
+.RI "Destructor\&. "
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.RI "Initialize the media reference\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBload\fP (unsigned long numEntries, void *usrData)"
+.br
+.RI "Load the media\&. "
+.ti -1c
+.RI "virtual void \fBunload\fP (void)"
+.br
+.RI "Unload the media\&. "
+.ti -1c
+.RI "\fBMleMediaLoadReference\fP * \fBgetNextMediaRef\fP (\fBMleMediaLoadReference\fP *loadReference)"
+.br
+.RI "Get the next media reference relative to the specifed load reference\&. "
+.ti -1c
+.RI "unsigned long \fBgetMediaRefFlags\fP (\fBMleMediaLoadReference\fP *loadReference)"
+.br
+.RI "Get the media reference flags for the specified load reference\&. "
+.ti -1c
+.RI "unsigned long \fBgetMediaRefBufsiz\fP (\fBMleMediaLoadReference\fP *loadReference)"
+.br
+.RI "Get the media reference buffer size for the specified load reference\&. "
+.ti -1c
+.RI "char * \fBgetMediaRefBuffer\fP (\fBMleMediaLoadReference\fP *loadReference)"
+.br
+.RI "Get the media reference buffer for the specified load reference\&. "
+.ti -1c
+.RI "void \fBsetConverter\fP (\fBMleMediaRefConverter\fP *converter)"
+.br
+.RI "Set the reference converter\&. "
+.ti -1c
+.RI "\fBMleMediaRefConverter\fP * \fBgetConverter\fP (void)"
+.br
+.RI "Get the reference converter\&. "
+.ti -1c
+.RI "void \fBdeleteConverter\fP (void)"
+.br
+.RI "Delete the reference converter associated with this media reference\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleMediaLoadReference\fP * \fBm_references\fP"
+.br
+.ti -1c
+.RI "unsigned long \fBm_numReferences\fP"
+.br
+.ti -1c
+.RI "\fBMleMediaRefConverter\fP * \fBm_converter\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMleMediaRef\fP is the base class for Media References\&. 
+
+
+.PP
+\fBSee also\fP
+.RS 4
+MleReferenceConverter 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleMediaRef::MleMediaRef (void)"
+
+.PP
+Default constructor\&. 
+.SS "virtual MleMediaRef::~MleMediaRef (void)\fR [virtual]\fP"
+
+.PP
+Destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleMediaRef::deleteConverter (void)"
+
+.PP
+Delete the reference converter associated with this media reference\&. 
+.SS "\fBMleMediaRefConverter\fP * MleMediaRef::getConverter (void)"
+
+.PP
+Get the reference converter\&. 
+.SS "char * MleMediaRef::getMediaRefBuffer (\fBMleMediaLoadReference\fP * loadReference)"
+
+.PP
+Get the media reference buffer for the specified load reference\&. 
+.SS "unsigned long MleMediaRef::getMediaRefBufsiz (\fBMleMediaLoadReference\fP * loadReference)"
+
+.PP
+Get the media reference buffer size for the specified load reference\&. 
+.SS "unsigned long MleMediaRef::getMediaRefFlags (\fBMleMediaLoadReference\fP * loadReference)"
+
+.PP
+Get the media reference flags for the specified load reference\&. 
+.SS "\fBMleMediaLoadReference\fP * MleMediaRef::getNextMediaRef (\fBMleMediaLoadReference\fP * loadReference)"
+
+.PP
+Get the next media reference relative to the specifed load reference\&. 
+.SS "virtual void MleMediaRef::init (void)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Initialize the media reference\&. This function is a hook to do any initialization\&. Typically, the media ref may initialize itself here\&. The base class implementation does nothing\&. 
+.SS "virtual MlBoolean MleMediaRef::load (unsigned long numEntries, void * usrData)\fR [virtual]\fP"
+
+.PP
+Load the media\&. This function is used to load the media data from either the Digital Workprint or the runtime Digital Playprint\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fInumEntries\fP The number of number entries to load\&. 
+.br
+\fIusrData\fP A pointer to user data to use upon loading\&. 
+.RE
+.PP
+
+.SS "void MleMediaRef::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleMediaRef::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void MleMediaRef::setConverter (\fBMleMediaRefConverter\fP * converter)"
+
+.PP
+Set the reference converter\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIconverter\fP A pointer to the media reference converter to set for this media reference\&. 
+.RE
+.PP
+
+.SS "virtual void MleMediaRef::unload (void)\fR [virtual]\fP"
+
+.PP
+Unload the media\&. This function is used to unload the media data from either the Digital Workprint or the runtime Digital Playprint\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleMediaRefConverter\fP* MleMediaRef::m_converter\fR [protected]\fP"
+
+.SS "unsigned long MleMediaRef::m_numReferences\fR [protected]\fP"
+
+.SS "\fBMleMediaLoadReference\fP* MleMediaRef::m_references\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

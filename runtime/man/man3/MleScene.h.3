@@ -1,0 +1,48 @@
+.TH "mle/MleScene.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleScene.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+\fR#include 'mle/MlePtrContainer\&.h'\fP
+.br
+\fR#include 'mle/MleGroup\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleScene\fP"
+.br
+.RI "\fBMleScene\fP is the base class for runtime scenes\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_SCENE_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_SCENE_SOURCE\fP(C,  S)       \fBMleScene\fP *_mlCreate##C(void) { return new C; }"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_SCENE_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    static C *cast(MleScene *scene) { return (C *) scene; } \\
+    friend class _mleDummy
+.fi
+
+.SS "#define MLE_SCENE_SOURCE(C, S)       \fBMleScene\fP *_mlCreate##C(void) { return new C; }"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

@@ -1,0 +1,76 @@
+.TH "mle/MleKeyboardEvent.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleKeyboardEvent.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleEventDispatcher\&.h'\fP
+.br
+\fR#include 'mle/MleKeyMap\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBMleKeyboardCallbackRecord\fP"
+.br
+.ti -1c
+.RI "class \fBMleKeyboardEvent\fP"
+.br
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_MAX_NUMBER_OF_SIMULTANEOUS_KEYS_DOWN\fP   20"
+.br
+.RI "Macro constant\&. "
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef void(* \fBMleKeyboardEventCallback\fP) (\fBMleKeyboardCallbackName\fP keyboardEvent, void *eventData, void *clientData)"
+.br
+.in -1c
+.SS "Enumerations"
+
+.in +1c
+.ti -1c
+.RI "enum \fBMleKeyboardCallbackName\fP { \fBMLE_EVENT_KEY_ALL\fP = 1, \fBMLE_EVENT_KEY_DOWN\fP, \fBMLE_EVENT_KEY_UP\fP }"
+.br
+.RI "Global enum\&. "
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_MAX_NUMBER_OF_SIMULTANEOUS_KEYS_DOWN   20"
+
+.PP
+Macro constant\&. Maximum number of keys which can be simultaneous down\&. Default is 20\&. 
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef void(* MleKeyboardEventCallback) (\fBMleKeyboardCallbackName\fP keyboardEvent, void *eventData, void *clientData)"
+
+.SH "Enumeration Type Documentation"
+.PP 
+.SS "enum \fBMleKeyboardCallbackName\fP"
+
+.PP
+Global enum\&. MleKeyboardCallbackName is used to specify whether a keyboard event callback should handle all events, the key down event or the key up event\&. 
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIMLE_EVENT_KEY_ALL \fP\fP
+.TP
+\fB\fIMLE_EVENT_KEY_DOWN \fP\fP
+.TP
+\fB\fIMLE_EVENT_KEY_UP \fP\fP
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

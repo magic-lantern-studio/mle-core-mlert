@@ -1,0 +1,90 @@
+.TH "MleActorClassDict" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleActorClassDict \- This is an object that contains \fBMleActorClass\fP pointers\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleActorClass\&.h>\fP
+.PP
+Inherits MleDwpStrKeyDict\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleActorClassDict\fP (int hashsize)"
+.br
+.RI "A constructor that initializes the size of the dictionary hash\&. "
+.ti -1c
+.RI "virtual MleDwpDictEntry * \fBmakeEntry\fP (void)"
+.br
+.RI "Utility function to make a dictionary entry\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is an object that contains \fBMleActorClass\fP pointers\&. 
+
+It needs to be a distinguished object so it can create dictionary entries that will delete the \fBMleActorClass\fP objects when the dictionary goes away\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleActorClassDict::MleActorClassDict (int hashsize)\fR [inline]\fP"
+
+.PP
+A constructor that initializes the size of the dictionary hash\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIhashsize\fP The size of the hash table\&. 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual MleDwpDictEntry * MleActorClassDict::makeEntry (void)\fR [virtual]\fP"
+
+.PP
+Utility function to make a dictionary entry\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the new entry is returned\&. 
+.RE
+.PP
+
+.SS "void MleActorClassDict::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleActorClassDict::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

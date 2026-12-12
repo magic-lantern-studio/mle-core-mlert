@@ -1,0 +1,195 @@
+.TH "MleIvPlatformData" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleIvPlatformData \- Inventor-specific platform data\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <mlPlatformData\&.h>\fP
+.PP
+Inherits \fBMlePlatformData\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleIvPlatformData\fP ()"
+.br
+.RI "The constructor\&. "
+.ti -1c
+.RI "void \fBsetKeyboardManager\fP (MlBoolean flag)"
+.br
+.RI "Input event mgmt: Is keyboard active? "
+.ti -1c
+.RI "MlBoolean \fBhasKeyboardManager\fP ()"
+.br
+.RI "Test if the platform has a keyboard manager\&. "
+.ti -1c
+.RI "void \fBsetMouseManager\fP (MlBoolean flag)"
+.br
+.RI "Set mouse manager\&. "
+.ti -1c
+.RI "MlBoolean \fBhasMouseManager\fP ()"
+.br
+.RI "Test if the platform has a mouse manager\&. "
+.ti -1c
+.RI "void \fBsetJoystickManager\fP (MlBoolean flag)"
+.br
+.RI "Set joystick manager\&. "
+.ti -1c
+.RI "MlBoolean \fBhasJoystickManager\fP ()"
+.br
+.RI "Test if the platform has a joystick manager\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMlePlatformData\fP
+.in +1c
+.ti -1c
+.RI "\fBMlePlatformData\fP ()"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MlePlatformData\fP ()"
+.br
+.RI "Destructor\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "Widget \fBm_widget\fP"
+.br
+.ti -1c
+.RI "XtAppContext \fBm_appContext\fP"
+.br
+.RI "Xt widget for player window's render area\&. "
+.ti -1c
+.RI "int \fBm_focusEventHandlerRefCount\fP"
+.br
+.RI "Application context for player window\&. "
+.ti -1c
+.RI "MlBoolean \fBm_inFocus\fP"
+.br
+.RI "Input event mgmt: Count of managers relying on focus events\&. "
+.ti -1c
+.RI "MlBoolean \fBm_keyboardActive\fP"
+.br
+.RI "Input event mgmt: Is widget in focus? "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Inventor-specific platform data\&. 
+
+This data structure is the Inventor-specific platform data used in the m_platformData slot of the \fBMleDirector\fP\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleIvPlatformData::MleIvPlatformData ()\fR [inline]\fP"
+
+.PP
+The constructor\&. There is no window and no input manager yet (a manager asserts that there is none when it is made)\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleIvPlatformData::hasJoystickManager ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Test if the platform has a joystick manager\&. 
+.PP
+\fBReturns\fP
+.RS 4
+\fBML_TRUE\fP will be returned if the platform has a joystic manager\&. Otherwise, \fBML_FALSE\fP will be returned\&. 
+.RE
+.PP
+
+.PP
+Reimplemented from \fBMlePlatformData\fP\&.
+.SS "MlBoolean MleIvPlatformData::hasKeyboardManager ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Test if the platform has a keyboard manager\&. 
+.PP
+\fBReturns\fP
+.RS 4
+\fBML_TRUE\fP will be returned if the platform has a keyboard manager\&. Otherwise, \fBML_FALSE\fP will be returned\&. 
+.RE
+.PP
+
+.PP
+Reimplemented from \fBMlePlatformData\fP\&.
+.SS "MlBoolean MleIvPlatformData::hasMouseManager ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Test if the platform has a mouse manager\&. 
+.PP
+\fBReturns\fP
+.RS 4
+\fBML_TRUE\fP will be returned if the platform has a mouse manager\&. Otherwise, \fBML_FALSE\fP will be returned\&. 
+.RE
+.PP
+
+.PP
+Reimplemented from \fBMlePlatformData\fP\&.
+.SS "void MleIvPlatformData::setJoystickManager (MlBoolean flag)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Set joystick manager\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP Boolean indicating that the joystick manager has been set for the platform\&. 
+.RE
+.PP
+
+.PP
+Reimplemented from \fBMlePlatformData\fP\&.
+.SS "void MleIvPlatformData::setKeyboardManager (MlBoolean flag)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Input event mgmt: Is keyboard active? Set keyboard manager\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP Boolean indicating that the keyboard manager has been set for the platform\&. 
+.RE
+.PP
+
+.PP
+Reimplemented from \fBMlePlatformData\fP\&.
+.SS "void MleIvPlatformData::setMouseManager (MlBoolean flag)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Set mouse manager\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP Boolean indicating that the mouse manager has been set for the platform\&. 
+.RE
+.PP
+
+.PP
+Reimplemented from \fBMlePlatformData\fP\&.
+.SH "Member Data Documentation"
+.PP 
+.SS "XtAppContext MleIvPlatformData::m_appContext"
+
+.PP
+Xt widget for player window's render area\&. 
+.SS "int MleIvPlatformData::m_focusEventHandlerRefCount"
+
+.PP
+Application context for player window\&. 
+.SS "MlBoolean MleIvPlatformData::m_inFocus"
+
+.PP
+Input event mgmt: Count of managers relying on focus events\&. 
+.SS "MlBoolean MleIvPlatformData::m_keyboardActive"
+
+.PP
+Input event mgmt: Is widget in focus? 
+.SS "Widget MleIvPlatformData::m_widget"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

@@ -1,0 +1,72 @@
+.TH "MleDirector" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDirector \- The \fBMleDirector\fP structure contains title generic information that is needed by parts of the Magic Lantern runtime engine\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleDirector\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleScheduler\fP * \fBm_theScheduler\fP"
+.br
+.RI "The execution cycle scheduler\&. "
+.ti -1c
+.RI "\fBMleEventDispatcher\fP * \fBm_theEventMgr\fP"
+.br
+.RI "The event dispatch manager\&. "
+.ti -1c
+.RI "MlBoolean \fBm_quit\fP"
+.br
+.RI "Flag for exiting a title gracefully\&. "
+.ti -1c
+.RI "MleDppInput * \fBm_dpp\fP"
+.br
+.RI "The Digital Playprint reader\&. "
+.ti -1c
+.RI "void * \fBm_platformData\fP"
+.br
+.RI "Machine specific data\&. "
+.ti -1c
+.RI "void * \fBm_titleData\fP"
+.br
+.RI "Title specific global state is stored relative to this pointer\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+The \fBMleDirector\fP structure contains title generic information that is needed by parts of the Magic Lantern runtime engine\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "MleDppInput* MleDirector::m_dpp"
+
+.PP
+The Digital Playprint reader\&. 
+.SS "void* MleDirector::m_platformData"
+
+.PP
+Machine specific data\&. Clients for this data include the stage, callbacks for system events, possibly a central audio class, etc\&. 
+.SS "MlBoolean MleDirector::m_quit"
+
+.PP
+Flag for exiting a title gracefully\&. Set to FALSE to quit title\&. 
+.SS "\fBMleEventDispatcher\fP* MleDirector::m_theEventMgr"
+
+.PP
+The event dispatch manager\&. 
+.SS "\fBMleScheduler\fP* MleDirector::m_theScheduler"
+
+.PP
+The execution cycle scheduler\&. 
+.SS "void* MleDirector::m_titleData"
+
+.PP
+Title specific global state is stored relative to this pointer\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

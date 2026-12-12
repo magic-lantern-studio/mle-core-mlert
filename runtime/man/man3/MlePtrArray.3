@@ -1,0 +1,164 @@
+.TH "MlePtrArray" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MlePtrArray \- \fBMlePtrArray\fP is a simple pointer array class\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MlePtrArray\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMlePtrArray\fP (int initSize)"
+.br
+.RI "A constructor\&. "
+.ti -1c
+.RI "\fB~MlePtrArray\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "int \fBgetSize\fP (void) const"
+.br
+.RI "Get the size of the array\&. "
+.ti -1c
+.RI "void *& \fBoperator[]\fP (int index)"
+.br
+.RI "The array operator allows use of the natural syntax to access array elements\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBadd\fP (void *ptr)"
+.br
+.RI "Adds a new value to the array\&. "
+.ti -1c
+.RI "void \fBremove\fP (void *ptr)"
+.br
+.RI "Removes the element with the pointer value argument\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "void *& \fBbadIndex\fP (void)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "int \fBm_n\fP"
+.br
+.ti -1c
+.RI "int \fBm_allocSize\fP"
+.br
+.ti -1c
+.RI "void ** \fBm_array\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMlePtrArray\fP is a simple pointer array class\&. 
+
+This is a simple pointer array class\&. The initial motivation for this functionality was to provide a slightly more memory efficient alternative to the simple pointer list, so it is not very concerned with keeping indices constant\&. It can be used (with care) for other applications\&. This class works by reallocation, so be aware of the consequences\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MlePtrArray::MlePtrArray (int initSize)"
+
+.PP
+A constructor\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIinitSize\fP The initial allocation size of the array is passed to the constructor\&. 
+.RE
+.PP
+
+.SS "MlePtrArray::~MlePtrArray ()"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "void MlePtrArray::add (void * ptr)"
+
+.PP
+Adds a new value to the array\&. It happens to append, though that is a product of implementation\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIptr\fP The element to add to the array\&. 
+.RE
+.PP
+
+.SS "void *& MlePtrArray::badIndex (void)\fR [protected]\fP"
+
+.SS "int MlePtrArray::getSize (void) const"
+
+.PP
+Get the size of the array\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Returns the number of elements in the array\&. 
+.RE
+.PP
+
+.SS "void MlePtrArray::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MlePtrArray::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void *& MlePtrArray::operator[] (int index)\fR [inline]\fP"
+
+.PP
+The array operator allows use of the natural syntax to access array elements\&. An index that is not in the array (less than 0, or not less than the size) does not touch the array: the result is a NULL that is not in the array, and a value that is assigned to it is lost\&. 
+.SS "void MlePtrArray::remove (void * ptr)"
+
+.PP
+Removes the element with the pointer value argument\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIptr\fP The element to remove from the array\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "int MlePtrArray::m_allocSize\fR [protected]\fP"
+
+.SS "void** MlePtrArray::m_array\fR [protected]\fP"
+
+.SS "int MlePtrArray::m_n\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

@@ -1,0 +1,69 @@
+.TH "mle/MlePq.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MlePq.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBmlePQItem\fP"
+.br
+.ti -1c
+.RI "class \fBMlePQ\fP"
+.br
+.RI "\fBMlePQ\fP is a priority queue\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMAXINT\fP   INT_MAX"
+.br
+.ti -1c
+.RI "#define \fBMLE_MAX_QPRIORITY\fP   \fBMAXINT\fP"
+.br
+.ti -1c
+.RI "#define \fBMLE_MIN_QPRIORITY\fP   ~\fBMAXINT\fP"
+.br
+.ti -1c
+.RI "#define \fBMLE_INC_QSIZE\fP   64"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fBmlePQItem\fP \fBMlePQItem\fP"
+.br
+.ti -1c
+.RI "typedef MlBoolean(* \fBMlePQCallback\fP) (\fBMlePQItem\fP &item, void *clientData)"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MAXINT   INT_MAX"
+
+.SS "#define MLE_INC_QSIZE   64"
+
+.SS "#define MLE_MAX_QPRIORITY   \fBMAXINT\fP"
+
+.SS "#define MLE_MIN_QPRIORITY   ~\fBMAXINT\fP"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef MlBoolean(* MlePQCallback) (\fBMlePQItem\fP &item, void *clientData)"
+
+.SS "typedef struct \fBmlePQItem\fP \fBMlePQItem\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

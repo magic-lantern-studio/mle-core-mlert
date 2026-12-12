@@ -1,0 +1,64 @@
+.TH "mle/MleLoader.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleLoader.h \- The interface between the Runtime Engine and the library that loads sets and workprint items\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_MleLoader\fP"
+.br
+.RI "The functions of a loader\&. "
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef struct \fB_MleLoader\fP \fBMleLoader\fP"
+.br
+.RI "The functions of a loader\&. "
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "void \fBmlSetLoader\fP (const \fBMleLoader\fP *loader)"
+.br
+.RI "Install a loader, or remove it with NULL\&. "
+.ti -1c
+.RI "const \fBMleLoader\fP * \fBmlGetLoader\fP ()"
+.br
+.RI "The installed loader, or NULL\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+The interface between the Runtime Engine and the library that loads sets and workprint items\&. 
+
+The engine has no loader of its own: the title installs one (mlLoadersInit of mle-loaders, for example) before it loads anything\&. 
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_MleLoader\fP \fBMleLoader\fP"
+
+.PP
+The functions of a loader\&. A loader leaves NULL in the members that its delivery form does not have\&. The table must exist as long as it is installed\&. 
+.SH "Function Documentation"
+.PP 
+.SS "const \fBMleLoader\fP * mlGetLoader ()\fR [extern]\fP"
+
+.PP
+The installed loader, or NULL\&. 
+.SS "void mlSetLoader (const \fBMleLoader\fP * loader)\fR [extern]\fP"
+
+.PP
+Install a loader, or remove it with NULL\&. 
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

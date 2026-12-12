@@ -1,0 +1,142 @@
+.TH "MlePlatformData" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MlePlatformData
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MlePlatformData\&.h>\fP
+.PP
+Inherited by \fBMleIvPlatformData\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMlePlatformData\fP ()"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MlePlatformData\fP ()"
+.br
+.RI "Destructor\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBhasKeyboardManager\fP ()"
+.br
+.RI "Test for registered keyboard manager\&. "
+.ti -1c
+.RI "virtual void \fBsetKeyboardManager\fP (MlBoolean flag)"
+.br
+.RI "Set flag indicating that a keyboad manager is present\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBhasMouseManager\fP ()"
+.br
+.RI "Test for registered mouse manager\&. "
+.ti -1c
+.RI "virtual void \fBsetMouseManager\fP (MlBoolean flag)"
+.br
+.RI "Set flag indicating that a mouse manager is present\&. "
+.ti -1c
+.RI "virtual MlBoolean \fBhasJoystickManager\fP ()"
+.br
+.RI "Test for registered joystick manager\&. "
+.ti -1c
+.RI "virtual void \fBsetJoystickManager\fP (MlBoolean flag)"
+.br
+.RI "Set flag indicating that a joystick manager is present\&. "
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MlePlatformData::MlePlatformData ()\fR [inline]\fP"
+
+.PP
+Default constructor\&. 
+.SS "virtual MlePlatformData::~MlePlatformData ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual MlBoolean MlePlatformData::hasJoystickManager ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Test for registered joystick manager\&. 
+.PP
+\fBReturns\fP
+.RS 4
+ML_TRUE will be returned if the platform supports a joystick\&. Otherwise, ML_FALSE will be returned\&. 
+.RE
+.PP
+
+.PP
+Reimplemented in \fBMleIvPlatformData\fP\&.
+.SS "virtual MlBoolean MlePlatformData::hasKeyboardManager ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Test for registered keyboard manager\&. 
+.PP
+\fBReturns\fP
+.RS 4
+ML_TRUE will be returned if the platform supports a keyboard\&. Otherwise, ML_FALSE will be returned\&. 
+.RE
+.PP
+
+.PP
+Reimplemented in \fBMleIvPlatformData\fP\&.
+.SS "virtual MlBoolean MlePlatformData::hasMouseManager ()\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Test for registered mouse manager\&. 
+.PP
+\fBReturns\fP
+.RS 4
+ML_TRUE will be returned if the platform supports a mouse\&. Otherwise, ML_FALSE will be returned\&. 
+.RE
+.PP
+
+.PP
+Reimplemented in \fBMleIvPlatformData\fP\&.
+.SS "virtual void MlePlatformData::setJoystickManager (MlBoolean flag)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Set flag indicating that a joystick manager is present\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP Use ML_TRUE to indicate that the platform supports a joystick\&. Use ML_FALSE to indicate that the platform does not support a joystick\&. 
+.RE
+.PP
+
+.PP
+Reimplemented in \fBMleIvPlatformData\fP\&.
+.SS "virtual void MlePlatformData::setKeyboardManager (MlBoolean flag)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Set flag indicating that a keyboad manager is present\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP Use ML_TRUE to indicate that the platform supports a keyboard\&. Use ML_FALSE to indicate that the platform does not support a keyboard\&. 
+.RE
+.PP
+
+.PP
+Reimplemented in \fBMleIvPlatformData\fP\&.
+.SS "virtual void MlePlatformData::setMouseManager (MlBoolean flag)\fR [inline]\fP, \fR [virtual]\fP"
+
+.PP
+Set flag indicating that a mouse manager is present\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP Use ML_TRUE to indicate that the platform supports a mouse\&. Use ML_FALSE to indicate that the platform does not support a mouse\&. 
+.RE
+.PP
+
+.PP
+Reimplemented in \fBMleIvPlatformData\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

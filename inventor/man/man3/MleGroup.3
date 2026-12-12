@@ -1,0 +1,241 @@
+.TH "MleGroup" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleGroup \- \fBMleGroup\fP is the base class for run time actor groups\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleGroup\&.h>\fP
+.PP
+Inherits \fBMlePtrContainer< MleActor * >\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleGroup\fP (int size)"
+.br
+.RI "Construct a group with an initially sized array of actor pointers\&. "
+.ti -1c
+.RI "\fBMleGroup\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleGroup\fP (void)"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.RI "Initialize the group\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "virtual const char * \fBgetTypeName\fP (void) const"
+.br
+.ti -1c
+.RI "virtual int \fBisa\fP (const char *type) const"
+.br
+.ti -1c
+.RI "const \fBMleGroupClass\fP * \fBgetClass\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBregisterInstance\fP (const char *name)"
+.br
+.ti -1c
+.RI "virtual void \fBunregisterInstance\fP ()"
+.br
+.ti -1c
+.RI "virtual \fBMleGroup\fP * \fBload\fP (MleDwpGroup *wpGroup)"
+.br
+.ti -1c
+.RI "virtual \fBMleGroup\fP * \fBload\fP (const char *id)"
+.br
+.in -1c
+
+Public Member Functions inherited from \fBMlePtrContainer< MleActor * >\fP
+.in +1c
+.ti -1c
+.RI "\fBMlePtrContainer\fP (void)"
+.br
+.RI "Constructor of default array size eight (8)\&. "
+.ti -1c
+.RI "\fBMlePtrContainer\fP (int initSize)"
+.br
+.RI "Constructor of user-specified array size\&. "
+.ti -1c
+.RI "virtual \fB~MlePtrContainer\fP (void)"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "void \fBclear\fP (const int index)"
+.br
+.RI "Clear the specified element from the array\&. "
+.ti -1c
+.RI "void \fBclear\fP (\fBMleActor\fP * ptr)"
+.br
+.RI "Clear by pointer value\&. "
+.ti -1c
+.RI "int \fBfind\fP (const \fBMleActor\fP * ptr)"
+.br
+.RI "Find the element in the container\&. "
+.ti -1c
+.RI "\fBMleActor\fP * \fBfind\fP (const char *id)"
+.br
+.ti -1c
+.RI "char * \fBgetName\fP (void)"
+.br
+.RI "Get the container's name\&. "
+.ti -1c
+.RI "void \fBsetName\fP (char *nm)"
+.br
+.RI "Set the container's name\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBinitClass\fP (void)"
+.br
+.ti -1c
+.RI "static MleDwpStrKeyDict * \fBgetInstanceRegistry\fP ()"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "const \fBMleGroupClass\fP * \fBm_groupClass\fP"
+.br
+.in -1c
+
+Protected Attributes inherited from \fBMlePtrContainer< MleActor * >\fP
+.in +1c
+.ti -1c
+.RI "char * \fBm_name\fP"
+.br
+.in -1c
+.SS "Static Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "static MleDwpStrKeyDict \fBg_instanceRegistry\fP"
+.br
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Public Attributes inherited from \fBMlePtrContainer< MleActor * >\fP
+.in +1c
+.ti -1c
+.RI "MleDwpStrKeyDict \fBm_dictionary\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMleGroup\fP is the base class for run time actor groups\&. 
+
+
+.br
+.PP
+Base class for run time actor Groups\&. The group is the minimal unit of actor loading at run time\&. A group may contain one or more actors and every actor must be loaded as part of a group defined in a MleWpGroup structure in the workprint\&. A group may be loaded directly at runtime by calling the mleLoadGroup() function\&.
+.PP
+At run time the \fBMleGroup\fP object holds an array of pointers to all the actors it has loaded\&. When the group is deleted, it deletes all actors it refers to\&. Similarly, an \fBMleGroup\fP loaded as part of an \fBMleScene\fP is deleted when the containing scene is deleted\&.
+.PP
+REHEARSAL PLAYER
+.PP
+The \fBMleGroup\fP class may be subclassed by the title author provided that the workprint names the subclassed type and includes a MleWpHeaderFile object that refers to the subclass header\&. At runtime the subclassed object's \fBinit()\fP method will be called to invoke group-dependent operations\&. The subclassed group must use the MLE_GROUP_HEADER and MLE_GROUP_SOURCE macros and must invoke the mleRegisterGroupClass() macro in the \fBinitClass()\fP method\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleScene\fP 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleGroup::MleGroup (int size)"
+
+.PP
+Construct a group with an initially sized array of actor pointers\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIsize\fP The size of the actor array\&. 
+.RE
+.PP
+
+.SS "MleGroup::MleGroup (void)"
+
+.PP
+Default constructor\&. Construct a group with a default sized array of actor pointers\&. 
+.SS "virtual MleGroup::~MleGroup (void)\fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "const \fBMleGroupClass\fP * MleGroup::getClass (void)"
+
+.SS "static MleDwpStrKeyDict * MleGroup::getInstanceRegistry ()\fR [inline]\fP, \fR [static]\fP"
+
+.SS "virtual const char * MleGroup::getTypeName (void) const\fR [virtual]\fP"
+
+.SS "virtual void MleGroup::init (void)\fR [virtual]\fP"
+
+.PP
+Initialize the group\&. The class-specific initialization to be called after the group is loaded and its actors' \fBinit()\fP methods are called\&. 
+.PP
+Implements \fBMlePtrContainer< MleActor * >\fP\&.
+.SS "static void MleGroup::initClass (void)\fR [static]\fP"
+
+.SS "virtual int MleGroup::isa (const char * type) const\fR [virtual]\fP"
+
+.SS "virtual \fBMleGroup\fP * MleGroup::load (const char * id)\fR [virtual]\fP"
+
+.SS "virtual \fBMleGroup\fP * MleGroup::load (MleDwpGroup * wpGroup)\fR [virtual]\fP"
+
+.SS "void MleGroup::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleGroup::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual void MleGroup::registerInstance (const char * name)\fR [virtual]\fP"
+
+.SS "virtual void MleGroup::unregisterInstance ()\fR [virtual]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "MleDwpStrKeyDict MleGroup::g_instanceRegistry\fR [static]\fP, \fR [protected]\fP"
+
+.SS "const \fBMleGroupClass\fP* MleGroup::m_groupClass\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.
