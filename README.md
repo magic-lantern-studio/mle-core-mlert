@@ -23,6 +23,7 @@ Actions Unit Tests for Ubuntu 24.04 LTS 64bit:
 # Documentation
 Documentation on the Magic Lantern Runtime Engine library can be found at:
 
+  * [mle-core-mlert API reference](https://magic-lantern-studio.github.io/mle-core-mlert/) (the public headers of the runtime, rehearsal and inventor libraries, also as Unix manual pages)
   * [mle-core-mlert wiki](https://github.com/magic-lantern-studio/mle-core-mlert/wiki)
   * [mle-documentation project wiki](https://github.com/magic-lantern-studio/mle-documentation/wiki)
 
