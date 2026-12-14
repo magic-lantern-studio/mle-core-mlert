@@ -1,6 +1,17 @@
 QT += widgets
 
+# The Debug library is named libmlertd, so that both can be installed.
 TARGET = mlert
+CONFIG(debug, debug|release) {
+    TARGET = mlertd
+    DEFINES += MLE_DEBUG DEBUG
+}
+VERSION = 1.0.0
+
+# MLE_ROOT, /opt/MagicLantern if not set, has the other libraries and takes
+# the install.
+MLE_ROOT = $$(MLE_ROOT)
+isEmpty(MLE_ROOT): MLE_ROOT = /opt/MagicLantern
 TEMPLATE = lib
 DEFINES += LIBMLERT_INVENTOR_LIBRARY
 
@@ -22,11 +33,14 @@ INCLUDEPATH += \
     $$PWD/../../common/src/foundation \
     $$PWD/../../common/src/input \
     $$PWD/../../linux/include \
-    /opt/MagicLantern/include \
+    $$MLE_ROOT/include \
     /usr/local/include
 
 DEFINES += \
-    MLE_NOT_DLL \
+    MLE_NOT_UTIL_DLL \
+    MLE_NOT_MATH_DLL \
+    MLE_NOT_DWP_DLL \
+    MLE_NOT_RUNTIME_DLL \
     MLE_INTERNAL \
     MLE_DIGITAL_WORKPRINT \
     ML_MATH_DEBUG=0 \
@@ -119,11 +133,23 @@ HEADERS += \
 HEADERS += \
     $$PWD/../../linux/include/mle/mlPlatformData.h
 
-# Default rules for deployment.
+# As in the CMake build, the library records no dependency on the other Magic
+# Lantern libraries: a program links with all that it needs.
+# Make the static library too, from the objects of the shared one.
 unix {
-    target.path = /opt/MagicLantern/lib/mle/inventor
-    headers.path = /opt/MagicLantern/include/mle
-    headers.files = $$HEADERS
-    INSTALLS += target headers
+    STATIC_LIB = lib$${TARGET}.a
+    QMAKE_POST_LINK = $(DEL_FILE) $$STATIC_LIB && $(AR) $$STATIC_LIB $(OBJECTS)
+    QMAKE_CLEAN += $$STATIC_LIB
 }
-#!isEmpty(target.path): INSTALLS += target
+
+# Default rules for deployment, into MLE_ROOT, where the CMake build installs too:
+# install one build or the other, not both.
+unix {
+    target.path = $$MLE_ROOT/lib/inventor
+    staticlib.path = $$MLE_ROOT/lib/inventor
+    staticlib.files = $$OUT_PWD/$$STATIC_LIB
+    staticlib.CONFIG += no_check_exist
+    headers.path = $$MLE_ROOT/include/mle
+    headers.files = $$HEADERS
+    INSTALLS += target staticlib headers
+}
