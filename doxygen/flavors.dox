@@ -1,0 +1,126 @@
+// How the flavors differ, added to the classes and files that differ.
+// Declarations that only some flavors have are marked by flavor-filter.py.
+
+/** \class MleActor
+    \par Flavors
+    In the rehearsal and inventor flavors an actor has a name, information about
+    its class and a place in the instance registry, so that a Digital Workprint
+    can refer to it, edit its properties and move it. In the runtime flavor it
+    has none of these. */
+
+/** \class MleRole
+    \par Flavors
+    Only the rehearsal and inventor flavors know the type name of a role and can
+    give it an identifier. */
+
+/** \class MleSet
+    \par Flavors
+    The rehearsal and inventor flavors name and register sets. The rehearsal
+    flavor adds picking, actor layering, render modes and the functions that an
+    authoring tool asks for. The versions in MleSet do nothing; a set provides
+    what it supports. */
+
+/** \class MleStage
+    \par Flavors
+    The rehearsal and inventor flavors name and register stages. The rehearsal
+    flavor adds the interface for editing: edit mode, the window, callbacks,
+    manipulators, viewers, render modes and set layering. MleStage keeps the
+    edit mode and the callbacks; most of the rest does nothing until a stage
+    provides it. */
+
+/** \class MleGroup
+    \par Flavors
+    The rehearsal and inventor flavors load a group by name or from its Workprint
+    item, and register it by name. The runtime flavor loads it by its index in
+    the Playprint. */
+
+/** \class MleScene
+    \par Flavors
+    The rehearsal and inventor flavors load a scene by name or from its Workprint
+    item, and register it by name. The runtime flavor loads it by its index in
+    the Playprint. */
+
+/** \class MleMediaRef
+    \par Flavors
+    In the rehearsal and inventor flavors MlMediaRef is a string (char *) and
+    load() takes the targets of a Workprint media reference. In the runtime
+    flavor MlMediaRef is a signed long and load() reads from a Playprint. */
+
+/** \class MleObject
+    \par Flavors
+    In the rehearsal flavor MleObject derives from MleMonitor, so that others are
+    notified when an object is deleted. In the runtime and inventor flavors it
+    has no base class. */
+
+/** \class MleScheduler
+    \par Flavors
+    In the rehearsal flavor the scheduler removes the items of a tag when the
+    object of the tag is deleted. In the other flavors, remove them before you
+    delete the object. */
+
+/** \class MlePtrContainer
+    \par Flavors
+    In the rehearsal and inventor flavors the container has a name and finds an
+    item by name. In the runtime flavor it finds an item by index. */
+
+/** \struct _MleLoader
+    \par Flavors
+    The rehearsal and inventor flavors call the functions for a Digital Workprint
+    and loadSetByName(). The runtime flavor calls loadSetByIndex(). */
+
+/** \class MleActorClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \class MleGroupClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \class MleMediaRefClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \class MleRoleClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \class MleSceneClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \class MleSetClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \class MleStageClass
+    \par Flavors
+    The runtime flavor installs this header but its library does not implement
+    the class. */
+
+/** \file MleEvent.h
+    \par Flavors
+    The inventor library does not implement mleMakeId(), mleGetGroupId() and
+    mleGetEventId(). */
+
+/** \file MleLoad.h
+    \par Flavors
+    In the rehearsal and inventor flavors the reference macros, such as
+    mlGroupRefToLoad(), give the name of the item as a string. In the runtime
+    flavor they give its index in the Playprint. */
+
+/** \file MleStageFuncs.h
+    \par Flavors
+    The header declares nothing unless MLE_REHEARSAL is defined. */
+
+/** \file player.h
+    \par Flavors
+    Only the rehearsal flavor installs this header. */
+
+/** \typedef MlMediaRef
+    The runtime flavor defines it as signed long. */

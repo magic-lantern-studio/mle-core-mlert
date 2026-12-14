@@ -1,0 +1,1122 @@
+.TH "MleStage" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleStage \- The base class for all stages\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleStage\&.h>\fP
+.PP
+Inherits \fBMleObject\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleStage\fP ()"
+.br
+.RI "Base class destructor does nothing; here for subclassing\&. "
+.ti -1c
+.RI "virtual \fB~MleStage\fP ()"
+.br
+.RI "Destructor\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "virtual void \fBgetSize\fP (int *width, int *height)"
+.br
+.RI "Get the size of the stage\&. "
+.ti -1c
+.RI "virtual MleSchedulerItem * \fBaddSet\fP (void(*\fBrender\fP)(\fBMleSet\fP *), \fBMleSet\fP *set)"
+.br
+.RI "Add a set to the stage\&. "
+.ti -1c
+.RI "virtual void \fBremoveSet\fP (\fBMleSet\fP *set)"
+.br
+.RI "Remove a set from the stage\&. "
+.ti -1c
+.RI "virtual void \fBinit\fP (void)"
+.br
+.ti -1c
+.RI "virtual const char * \fBgetTypeName\fP (void) const"
+.br
+.ti -1c
+.RI "virtual int \fBisa\fP (const char *type) const"
+.br
+.ti -1c
+.RI "const \fBMleStageClass\fP * \fBgetClass\fP (void)"
+.br
+.ti -1c
+.RI "int \fBpoke\fP (const char *property, MleDwpDataUnion *value)"
+.br
+.ti -1c
+.RI "virtual void \fBresolveEdit\fP (const char *property=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "char * \fBgetName\fP () const"
+.br
+.ti -1c
+.RI "virtual void \fBsetName\fP (char *newName)"
+.br
+.ti -1c
+.RI "virtual int \fBdoSelect\fP (int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *userTimeOut)"
+.br
+.ti -1c
+.RI "virtual void \fBsetEditing\fP (int mode)"
+.br
+.ti -1c
+.RI "virtual int \fBgetEditing\fP (void) const"
+.br
+.ti -1c
+.RI "virtual void \fBedit\fP (void)"
+.br
+.ti -1c
+.RI "virtual int \fBsetSize\fP (int width, int height)"
+.br
+.ti -1c
+.RI "virtual Window \fBgetWindow\fP (void)"
+.br
+.ti -1c
+.RI "virtual Display * \fBgetDisplay\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBsetOffscreen\fP (int flag)"
+.br
+.ti -1c
+.RI "virtual void \fBrender\fP (void)"
+.br
+.ti -1c
+.RI "virtual void \fBactivateManipulator\fP (\fBMleActor\fP *actor, int invokeCallback=0)"
+.br
+.ti -1c
+.RI "virtual void \fBdeactivateManipulator\fP (\fBMleActor\fP *actor, int invokeCallback=0)"
+.br
+.ti -1c
+.RI "virtual void \fBmoveToTarget\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBnudge\fP (int dir, int numPixels)"
+.br
+.ti -1c
+.RI "void \fBsetPickCallback\fP (void(*\fBpickCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetUnpickCallback\fP (void(*\fBunpickCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetOpenCallback\fP (void(*\fBopenCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetLaunchCallback\fP (void(*\fBlaunchCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetStartManipCallback\fP (void(*\fBmanipCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetManipCallback\fP (void(*\fBmanipCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetFinishManipCallback\fP (void(*\fBmanipCB\fP)(\fBMleActor\fP *actor, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "void \fBsetRightMouseCallback\fP (void(*\fBrightMouseCB\fP)(XEvent *e, void *clientData), void *clientData=\fBNULL\fP)"
+.br
+.ti -1c
+.RI "virtual int \fBgetFD\fP ()"
+.br
+.ti -1c
+.RI "virtual const char ** \fBgetFunctions\fP ()"
+.br
+.ti -1c
+.RI "virtual const char ** \fBgetFunctionAttributes\fP (char *functionName)"
+.br
+.ti -1c
+.RI "virtual int \fBsetViewer\fP (const char *viewerName)"
+.br
+.ti -1c
+.RI "virtual const char * \fBgetViewer\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBsetEditMode\fP (char *editMode)"
+.br
+.ti -1c
+.RI "virtual char * \fBgetEditMode\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBsetRenderMode\fP (char *renderMode)"
+.br
+.ti -1c
+.RI "virtual const char * \fBgetRenderMode\fP () const"
+.br
+.ti -1c
+.RI "virtual int \fBhasSnappingTarget\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBsetSnapping\fP (int value)"
+.br
+.ti -1c
+.RI "virtual int \fBgetSnapping\fP ()"
+.br
+.ti -1c
+.RI "virtual int \fBpushSet\fP (\fBMleSet\fP *set)"
+.br
+.ti -1c
+.RI "virtual int \fBpushSetToBottom\fP (\fBMleSet\fP *set)"
+.br
+.ti -1c
+.RI "virtual int \fBpopSet\fP (\fBMleSet\fP *set)"
+.br
+.ti -1c
+.RI "virtual int \fBpopSetToTop\fP (\fBMleSet\fP *set)"
+.br
+.ti -1c
+.RI "virtual void \fBsetBgndColor\fP (float *color)"
+.br
+.ti -1c
+.RI "virtual void \fBgetBgndColor\fP (float *color)"
+.br
+.ti -1c
+.RI "virtual void \fBsetHorizonGrid\fP (int onOff)"
+.br
+.ti -1c
+.RI "virtual int \fBgetHorizonGrid\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBopenPrefsDialog\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBviewAll\fP ()"
+.br
+.ti -1c
+.RI "virtual void \fBshowDecoration\fP (int onOff)"
+.br
+.ti -1c
+.RI "virtual void \fBreparentWindow\fP (Window parentWindow)"
+.br
+.ti -1c
+.RI "virtual void \fBrecalcAutoClipPlanes\fP ()"
+.br
+.in -1c
+
+Public Member Functions inherited from \fBMleObject\fP
+.in +1c
+.ti -1c
+.RI "\fBMleObject\fP (void)"
+.br
+.RI "Default constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleObject\fP ()"
+.br
+.RI "Destructor\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleMonitor\fP
+.in +1c
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBinitClass\fP (void)"
+.br
+.in -1c
+
+Static Public Member Functions inherited from \fBMleObject\fP
+.in +1c
+.ti -1c
+.RI "static void \fBgetProperty\fP (\fBMleObject\fP *, const char *, unsigned char **value)"
+.br
+.RI "Default property get accessor\&. "
+.ti -1c
+.RI "static void \fBsetProperty\fP (\fBMleObject\fP *, const char *, unsigned char *)"
+.br
+.RI "Default property set accessor\&. "
+.in -1c
+.SS "Static Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleStage\fP * \fBg_theStage\fP"
+.br
+.RI "This static member variable holds the stage pointer\&. "
+.in -1c
+
+Static Public Attributes inherited from \fBMleMonitor\fP
+.in +1c
+.ti -1c
+.RI "static \fBMleNotifier\fP \fBg_deleteNotifier\fP"
+.br
+.RI "The delete notifier\&. "
+.in -1c
+.SS "Static Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static int \fBcheckForDoubleClick\fP (XButtonEvent *event)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "void(* \fBpickCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBunpickCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBopenCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBlaunchCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBstartManipCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBmanipCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBfinishManipCB\fP )(\fBMleActor\fP *actor, void *clientData)"
+.br
+.ti -1c
+.RI "void(* \fBrightMouseCB\fP )(XEvent *e, void *clientData)"
+.br
+.ti -1c
+.RI "void * \fBm_pickClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_unpickClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_openClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_launchClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_startManipClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_manipClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_finishManipClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_cameraClientData\fP"
+.br
+.ti -1c
+.RI "void * \fBm_rightMouseClientData\fP"
+.br
+.ti -1c
+.RI "int \fBm_editMode\fP"
+.br
+.ti -1c
+.RI "const \fBMleStageClass\fP * \fBm_stageClass\fP"
+.br
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Protected Member Functions inherited from \fBMleMonitor\fP
+.in +1c
+.ti -1c
+.RI "virtual \fB~MleMonitor\fP ()"
+.br
+.RI "The destructor\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+The base class for all stages\&. 
+
+
+.PP
+\fBFlavors\fP
+.RS 4
+The rehearsal and inventor flavors name and register stages\&. The rehearsal flavor adds the interface for editing: edit mode, the window, callbacks, manipulators, viewers, render modes and set layering\&. \fBMleStage\fP keeps the edit mode and the callbacks; most of the rest does nothing until a stage provides it\&. 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleStage::MleStage ()"
+
+.PP
+Base class destructor does nothing; here for subclassing\&. 
+.SS "virtual MleStage::~MleStage ()\fR [virtual]\fP"
+
+.PP
+Destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void MleStage::activateManipulator (\fBMleActor\fP * actor, int invokeCallback = \fR0\fP)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual MleSchedulerItem * MleStage::addSet (void(*)(\fBMleSet\fP *) render, \fBMleSet\fP * set)\fR [virtual]\fP"
+
+.PP
+Add a set to the stage\&. A set adds itself when it is initialized, so that it need not know the class of the stage\&. The base class does nothing\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIrender\fP The function that renders the set, or NULL if the stage renders it\&. 
+.br
+\fIset\fP The set to add\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The scheduler item of the render function, or NULL\&. 
+.RE
+.PP
+
+.SS "static int MleStage::checkForDoubleClick (XButtonEvent * event)\fR [static]\fP, \fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::deactivateManipulator (\fBMleActor\fP * actor, int invokeCallback = \fR0\fP)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::doSelect (int nfds, fd_set * readfds, fd_set * writefds, fd_set * exceptfds, struct timeval * userTimeOut)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::edit (void)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::getBgndColor (float * color)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "const \fBMleStageClass\fP * MleStage::getClass (void)"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual Display * MleStage::getDisplay (void)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::getEditing (void) const\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual char * MleStage::getEditMode ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::getFD ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual const char ** MleStage::getFunctionAttributes (char * functionName)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual const char ** MleStage::getFunctions ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::getHorizonGrid ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "char * MleStage::getName () const\fR [inline]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual const char * MleStage::getRenderMode () const\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::getSize (int * width, int * height)\fR [virtual]\fP"
+
+.PP
+Get the size of the stage\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIwidth\fP A pointer to the width of the stage\&. 
+.br
+\fIheight\fP A pointer to the height of the stage\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The size of stage's window is returned\&. Magic Lantern 1\&.0 supports one window per stage: this is the default window\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::getSnapping ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual const char * MleStage::getTypeName (void) const\fR [virtual]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual const char * MleStage::getViewer ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual Window MleStage::getWindow (void)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::hasSnappingTarget ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::init (void)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "static void MleStage::initClass (void)\fR [static]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::isa (const char * type) const\fR [virtual]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::moveToTarget ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::nudge (int dir, int numPixels)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::openPrefsDialog ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleStage::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "int MleStage::poke (const char * property, MleDwpDataUnion * value)"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::popSet (\fBMleSet\fP * set)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::popSetToTop (\fBMleSet\fP * set)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::pushSet (\fBMleSet\fP * set)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::pushSetToBottom (\fBMleSet\fP * set)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::recalcAutoClipPlanes ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::removeSet (\fBMleSet\fP * set)\fR [virtual]\fP"
+
+.PP
+Remove a set from the stage\&. A set removes itself when it is deleted\&. It does nothing in the base class, and nothing for a set that was not added\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIset\fP The set to remove\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::render (void)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::reparentWindow (Window parentWindow)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::resolveEdit (const char * property = \fR\fBNULL\fP\fP)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setBgndColor (float * color)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setEditing (int mode)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::setEditMode (char * editMode)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setFinishManipCallback (void(*)(\fBMleActor\fP *actor, void *clientData) manipCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setHorizonGrid (int onOff)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setLaunchCallback (void(*)(\fBMleActor\fP *actor, void *clientData) launchCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setManipCallback (void(*)(\fBMleActor\fP *actor, void *clientData) manipCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setName (char * newName)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setOffscreen (int flag)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setOpenCallback (void(*)(\fBMleActor\fP *actor, void *clientData) openCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setPickCallback (void(*)(\fBMleActor\fP *actor, void *clientData) pickCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setRenderMode (char * renderMode)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setRightMouseCallback (void(*)(XEvent *e, void *clientData) rightMouseCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::setSize (int width, int height)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::setSnapping (int value)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setStartManipCallback (void(*)(\fBMleActor\fP *actor, void *clientData) manipCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void MleStage::setUnpickCallback (void(*)(\fBMleActor\fP *actor, void *clientData) unpickCB, void * clientData = \fR\fBNULL\fP\fP)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual int MleStage::setViewer (const char * viewerName)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::showDecoration (int onOff)\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "virtual void MleStage::viewAll ()\fR [virtual]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "void(* MleStage::finishManipCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "\fBMleStage\fP* MleStage::g_theStage\fR [static]\fP"
+
+.PP
+This static member variable holds the stage pointer\&. This currently restricts each process to a single stage\&. 
+.SS "void(* MleStage::launchCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_cameraClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "int MleStage::m_editMode\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_finishManipClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_launchClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_manipClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_openClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_pickClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_rightMouseClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "const \fBMleStageClass\fP* MleStage::m_stageClass\fR [protected]\fP"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_startManipClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void* MleStage::m_unpickClientData\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void(* MleStage::manipCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void(* MleStage::openCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void(* MleStage::pickCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void(* MleStage::rightMouseCB) (XEvent *e, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void(* MleStage::startManipCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void(* MleStage::unpickCB) (\fBMleActor\fP *actor, void *clientData)\fR [protected]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

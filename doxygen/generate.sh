@@ -17,14 +17,12 @@ cd "$root"
 find . -mindepth 1 -maxdepth 1 \
     ! -name .git ! -name .nojekyll ! -name README.md ! -name doxygen -exec rm -rf {} +
 
-for flavor in runtime rehearsal inventor; do
-    mkdir "$flavor"
-    cat doxygen/Doxyfile "doxygen/$flavor.cfg" | MLERT_SRC="$src/mlert" doxygen -
-    # Doxygen writes the font \fC, which groff cannot select for a terminal.
-    find "$flavor/man/man3" -type f -exec sed -i 's/\\fC/\\fR/g' {} +
-    # Doxygen names the page of a directory after its full path on this system.
-    rm -f "$flavor"/man/man3/_[!_]*_.3
-    tar --owner=0 --group=0 --numeric-owner --sort=name \
-        -czf "$flavor/mlert-$flavor-man-pages.tar.gz" -C "$flavor/man" man3
-done
-cp doxygen/index.html index.html
+MLERT_SRC="$src/mlert" doxygen doxygen/Doxyfile
+# Doxygen writes the font \fC, which groff cannot select for a terminal.
+find man/man3 -type f -exec sed -i 's/\\fC/\\fR/g' {} +
+# Doxygen names the page of a directory after its full path on this system.
+rm -f man/man3/_[!_]*_.3
+# Doxygen makes an empty page of the main page. Put the overview in its place.
+rm -f man/man3/overview.md.3
+cp doxygen/mle-core-mlert.3 man/man3/mle-core-mlert.3
+tar --owner=0 --group=0 --numeric-owner --sort=name -czf mlert-man-pages.tar.gz -C man man3

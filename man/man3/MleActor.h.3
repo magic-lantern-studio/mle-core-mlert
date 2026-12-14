@@ -1,0 +1,374 @@
+.TH "mle/MleActor.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleActor.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <stdio\&.h>\fP
+.br
+\fR#include <string\&.h>\fP
+.br
+\fR#include 'mle/mlAssert\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+\fR#include 'mle/MleObject\&.h'\fP
+.br
+\fR#include 'mle/mlErrno\&.h'\fP
+.br
+\fR#include 'mle/MleActorClass\&.h'\fP
+.br
+\fR#include 'mle/MlePropDataset\&.h'\fP
+.br
+\fR#include 'mle/MlePtrArray\&.h'\fP
+.br
+\fR#include 'mle/MleMonitor\&.h'\fP
+.br
+\fR#include 'mle/DwpStrKeyDict\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleActor\fP"
+.br
+.RI "\fBMleActor\fP is the base class for all Magic Lantern actors\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_ACTOR_TRANSLATION\fP   0x1"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_ROTATION\fP   0x2"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_SCALE\fP   0x4"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_AFFINE\fP   0x7"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_PROPERTY\fP(TYPE,  NAME,  GETTER,  SETTER)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_DYNAMIC_PROPERTY\fP(TYPE,  NAME,  GETTER,  SETTER)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_ARRAY_PROPERTY\fP(TYPE,  NAME,  GETTER,  SETTER)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_PROPERTY_SOURCE\fP()"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_SOURCE\fP(C,  S)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_ABSTRACT_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_ABSTRACT_SOURCE\fP(C,  S)"
+.br
+.ti -1c
+.RI "#define \fBmleRegisterActorClass\fP(ACTOR,  SUPERCLASS)"
+.br
+.ti -1c
+.RI "#define \fBmleRegisterActorClassWithEditors\fP(ACTOR,  SUPERCLASS,  EDITOR,  CONTENT_EDITOR)"
+.br
+.ti -1c
+.RI "#define \fBmleRegisterActorMember\fP(ACTOR,  MEMBER,  TYPE)"
+.br
+.ti -1c
+.RI "#define \fBmleRegisterActorMemberDataset\fP(ACTOR,  MEMBER,  DATASET)       \fBMleActorClass::find\fP(#ACTOR)\->addMemberDataset(#MEMBER,DATASET)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_ABSTRACT_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_SOURCE\fP(C,  S)       \fBMleActor\fP *_mlCreate##C(void) { return new C; }"
+.br
+.ti -1c
+.RI "#define \fBMLE_ACTOR_ABSTRACT_SOURCE\fP(C,  S)"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_ACTOR_ABSTRACT_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    virtual const char *getTypeName(void) const = 0; \\
+    virtual int isa(const char *type) const; \\
+    static C *cast(MleActor *actor) { \\
+        MLE_ASSERT(actor); MLE_ASSERT(actor\->isa(#C)); return (C *) actor; } \\
+    static void initClass(void)
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_ABSTRACT_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    static C *cast(MleActor *actor) { return (C *) actor; } \\
+    friend class _mleDummy
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_ABSTRACT_SOURCE(C, S)"
+\fBValue:\fP.PP
+.nf
+    int C::isa(const char *type) const { \\
+    if ( !strcmp(type,#C) ) return 1; \\
+    else return S::isa(type); \\
+    } \\
+    MleActor *_mlCreate##C(void) { return NULL; }
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_ABSTRACT_SOURCE(C, S)"
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_AFFINE   0x7"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_ARRAY_PROPERTY(TYPE, NAME, GETTER, SETTER)"
+\fBValue:\fP.PP
+.nf
+  public:                                                   \\
+    MleArray<TYPE> NAME;                                    \\
+    virtual const MleArray<TYPE> *GETTER() {return &NAME;}  \\
+    virtual void SETTER(MleArray<TYPE> &value) {            \\
+        this\->NAME\&.resize(value\&.size());                    \\
+        for (int i = 0; i < value\&.size(); i++)              \\
+            this\->NAME[i] = value[i]; }                     \\
+    int NAME##IsOfArrayType(const char *type) {             \\
+        if (strcmp(#TYPE, type) == 0) return 1;             \\
+        else return 0; }
+.fi
+
+.SS "#define MLE_ACTOR_DYNAMIC_PROPERTY(TYPE, NAME, GETTER, SETTER)"
+\fBValue:\fP.PP
+.nf
+  public:                                                   \\
+    TYPE NAME;                                              \\
+    virtual const TYPE GETTER() {return NAME;}              \\
+    virtual void SETTER(const TYPE value, size_t size) {    \\
+        if (this\->NAME != NULL) mlFree(this\->NAME);         \\
+        this\->NAME = (TYPE) mlMalloc(size);                 \\
+        memcpy(this\->NAME, value, size); }                  \\
+    int NAME##IsOfType(const char *type) {                  \\
+        if (strcmp(#TYPE, type) == 0) return 1;             \\
+        else return 0; }
+.fi
+
+.SS "#define MLE_ACTOR_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    virtual const char *getTypeName(void) const; \\
+    virtual int isa(const char *type) const; \\
+    static C *cast(MleActor *actor) { \\
+        MLE_ASSERT(actor); MLE_ASSERT(actor\->isa(#C)); return (C *) actor; } \\
+    static void initClass(void)
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    static C *cast(MleActor *actor) { return (C *) actor; } \\
+    friend class _mleDummy
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_PROPERTY(TYPE, NAME, GETTER, SETTER)"
+\fBValue:\fP.PP
+.nf
+  public:                                                   \\
+    TYPE NAME;                                              \\
+    virtual TYPE GETTER() {return NAME;}                    \\
+    virtual void SETTER(TYPE value) {this\->NAME = value;}   \\
+    int NAME##IsOfType(const char *type) {                  \\
+        if (strcmp(#TYPE, type) == 0) return 1;             \\
+        else return 0; }
+.fi
+
+.SS "#define MLE_ACTOR_PROPERTY_SOURCE()"
+\fBValue:\fP.PP
+.nf
+  public:                                                                                \\
+    static void getProperty(MleObject *object, const char *name, unsigned char **value); \\
+    static void setProperty(MleObject *object, const char *name, unsigned char *value);
+.fi
+
+.SS "#define MLE_ACTOR_ROTATION   0x2"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_SCALE   0x4"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_SOURCE(C, S)"
+\fBValue:\fP.PP
+.nf
+    const char *C::getTypeName(void) const { return #C; } \\
+    int C::isa(const char *type) const { \\
+    if ( !strcmp(type,#C) ) return 1; \\
+    else return S::isa(type); \\
+    } \\
+    MleActor *_mlCreate##C(void) { return new C; }
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_SOURCE(C, S)       \fBMleActor\fP *_mlCreate##C(void) { return new C; }"
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_ACTOR_TRANSLATION   0x1"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define mleRegisterActorClass(ACTOR, SUPERCLASS)"
+\fBValue:\fP.PP
+.nf
+    static int _mleActorClassInited = 0; \\
+    if ( _mleActorClassInited ) return; \\
+    _mleActorClassInited = 1; \\
+    SUPERCLASS::initClass(); \\
+    new MleActorClass(#ACTOR,_mlCreate##ACTOR,#SUPERCLASS)
+.fi
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define mleRegisterActorClassWithEditors(ACTOR, SUPERCLASS, EDITOR, CONTENT_EDITOR)"
+\fBValue:\fP.PP
+.nf
+    static int _mleActorClassInited = 0; \\
+    if ( _mleActorClassInited ) return; \\
+    _mleActorClassInited = 1; \\
+    SUPERCLASS::initClass(); \\
+    new MleActorClass(#ACTOR,_mlCreate##ACTOR,#SUPERCLASS, #EDITOR, #CONTENT_EDITOR)
+.fi
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define mleRegisterActorMember(ACTOR, MEMBER, TYPE)"
+\fBValue:\fP.PP
+.nf
+    static MlePropertyEntry entryFor##MEMBER##Storage; \\
+    MlePropertyEntry *entryFor##MEMBER = &entryFor##MEMBER##Storage; \\
+    entryFor##MEMBER\->name = #MEMBER; \\
+    entryFor##MEMBER\->getProperty = ACTOR::getProperty; \\
+    entryFor##MEMBER\->setProperty = ACTOR::setProperty; \\
+    MleActorClass::find(#ACTOR)\->addMember(#MEMBER,#TYPE,entryFor##MEMBER)
+.fi
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define mleRegisterActorMemberDataset(ACTOR, MEMBER, DATASET)       \fBMleActorClass::find\fP(#ACTOR)\->addMemberDataset(#MEMBER,DATASET)"
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

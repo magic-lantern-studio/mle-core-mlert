@@ -1,9 +1,14 @@
 # mle-core-mlert API pages
 
-This branch holds the GitHub Pages site of the mle-core-mlert public API: an HTML reference and Unix manual pages for each of the runtime, rehearsal and inventor flavors, and a front page to choose between them. Don't edit the generated files. To generate them again, with a checkout of the `master` branch:
+This branch holds the GitHub Pages site of the mle-core-mlert public API: an HTML reference and Unix manual pages. The runtime, rehearsal and inventor flavors are documented together, with their differences called out where they occur. Don't edit the generated files. To generate them again, with a checkout of the `master` branch:
 
 ```sh
 doxygen/generate.sh /path/to/mle-core-mlert
 ```
 
-The front page is `doxygen/index.html`, the overviews are `doxygen/<flavor>.md`, and the headers of each flavor are listed in `doxygen/<flavor>.cfg`. The pages were generated with Doxygen 1.9.8.
+- `doxygen/Doxyfile` lists the headers and definitions.
+- `doxygen/flavor-filter.py` makes every branch of the flavor conditionals visible to Doxygen, and marks what only some flavors declare.
+- `doxygen/flavors.dox` describes the other differences, class by class.
+- `doxygen/overview.md` is the front page, and `doxygen/mle-core-mlert.3` the same overview as a manual page. Keep them in step.
+
+The pages were generated with Doxygen 1.9.8.

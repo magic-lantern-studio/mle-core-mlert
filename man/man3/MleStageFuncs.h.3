@@ -1,0 +1,399 @@
+.TH "mle/MleStageFuncs.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleStageFuncs.h
+.SH SYNOPSIS
+.br
+.PP
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBSTAGE_OBJTYPE\fP   'MleStage'"
+.br
+.ti -1c
+.RI "#define \fBSET_OBJTYPE\fP   'MleSet'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_MOVE_TO_TARGET\fP   'MleMoveToTarget'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_SNAPPING_TARGET\fP   'MleSnapTarget'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_BGND_COLOR\fP   'MleBgndColor'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_MULTIPLE_SELECTION\fP   'MleMultiSelect'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_VIEW_ALL\fP   'MleViewAll'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_EDIT_MODES\fP   'MleEditModes'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_VIEWERS\fP   'MleViewers'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_EDIT_MODE_PLAY\fP   'MlePlayMode'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_EDIT_MODE_PICK\fP   'MlePickMode'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_EDIT_MODE_NAV\fP   'MleNavMode'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_EDIT_MODE_SEEK\fP   'MleSeekMode'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_ATTR_GLOBAL_RENDER_MODES\fP   'MleGlobalRenderModes'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_VIEWER_EXAMINER\fP   'Examiner Viewer'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_VIEWER_FLY\fP   'Fly Viewer'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_VIEWER_WALK\fP   'Walk Viewer'"
+.br
+.ti -1c
+.RI "#define \fBSTAGE_VIEWER_PLANE\fP   'Plane Viewer'"
+.br
+.ti -1c
+.RI "#define \fBSET_LAYERED_ACTORS\fP   'MleLayeredActors'"
+.br
+.ti -1c
+.RI "#define \fBSET_ATTR_RENDER_MODES\fP   'MleRenderModes'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_AS_IS\fP   'as is'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_HIDDEN_LINE\fP   'hidden line'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_NO_TEXTURE\fP   'no textures'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_LOWRES\fP   'low res'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_WIREFRAME\fP   'wireframe'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_POINTS\fP   'points'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_BBOX\fP   'bounding box'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_FULL\fP   'full'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_EDGES\fP   'edges'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_BBOX_POINTS\fP   'bounding box points'"
+.br
+.ti -1c
+.RI "#define \fBRENDER_BBOX_FACES\fP   'bounding box faces'"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+
+.PP
+\fBFlavors\fP
+.RS 4
+The header declares nothing unless MLE_REHEARSAL is defined\&.
+.RE
+.PP
+
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define RENDER_AS_IS   'as is'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_BBOX   'bounding box'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_BBOX_FACES   'bounding box faces'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_BBOX_POINTS   'bounding box points'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_EDGES   'edges'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_FULL   'full'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_HIDDEN_LINE   'hidden line'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_LOWRES   'low res'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_NO_TEXTURE   'no textures'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_POINTS   'points'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define RENDER_WIREFRAME   'wireframe'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define SET_ATTR_RENDER_MODES   'MleRenderModes'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define SET_LAYERED_ACTORS   'MleLayeredActors'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define SET_OBJTYPE   'MleSet'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_EDIT_MODE_NAV   'MleNavMode'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_EDIT_MODE_PICK   'MlePickMode'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_EDIT_MODE_PLAY   'MlePlayMode'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_EDIT_MODE_SEEK   'MleSeekMode'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_EDIT_MODES   'MleEditModes'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_GLOBAL_RENDER_MODES   'MleGlobalRenderModes'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_ATTR_VIEWERS   'MleViewers'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_BGND_COLOR   'MleBgndColor'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_MOVE_TO_TARGET   'MleMoveToTarget'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_MULTIPLE_SELECTION   'MleMultiSelect'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_OBJTYPE   'MleStage'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_SNAPPING_TARGET   'MleSnapTarget'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_VIEW_ALL   'MleViewAll'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_VIEWER_EXAMINER   'Examiner Viewer'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_VIEWER_FLY   'Fly Viewer'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_VIEWER_PLANE   'Plane Viewer'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "#define STAGE_VIEWER_WALK   'Walk Viewer'"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

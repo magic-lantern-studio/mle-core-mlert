@@ -1,0 +1,394 @@
+.TH "MleActorClass" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleActorClass \- This is an object that holds information about an Actor class\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleActorClass\&.h>\fP
+.PP
+Inherits MleDwpStrKeyDict\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleActorClass\fP (const char *name, \fBMleActor\fP *(*\fBcreate\fP)(void), const char *superclass)"
+.br
+.RI "A constructor that initializes the Actor's class name, a creation function pointer, and immediate superclass\&. "
+.ti -1c
+.RI "\fBMleActorClass\fP (const char *name, \fBMleActor\fP *(*\fBcreate\fP)(void), const char *superclass, const char *editor, const char *contentEditor)"
+.br
+.RI "A constructor that initializes the Actor's class name, a creation function pointer, and immediate superclass\&. "
+.ti -1c
+.RI "\fB~MleActorClass\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "\fBMleActor\fP * \fBcreateInstance\fP (void) const"
+.br
+.RI "Creates a new instance of the class\&. "
+.ti -1c
+.RI "void \fBaddMember\fP (const char *name, const char *type, \fBMlePropertyEntry\fP *entry)"
+.br
+.RI "Adds a new property given the property name, the property type (given as a string so it can be used to look up a type object), and the property entry\&. "
+.ti -1c
+.RI "\fBMlePropertyEntry\fP * \fBremoveMember\fP (const char *name)"
+.br
+.RI "Removes an existing property, give the propert name\&. "
+.ti -1c
+.RI "const \fBMleActorMember\fP * \fBfindMember\fP (const char *name) const"
+.br
+.RI "Finds the member object of a given name\&. "
+.ti -1c
+.RI "void \fBaddMemberDataset\fP (const char *name, const char *propDatasetName)"
+.br
+.RI "Add the member into a property dataset\&. "
+.ti -1c
+.RI "\fBMlePtrArray\fP * \fBgetPropNames\fP (const char *propDatasetName) const"
+.br
+.RI "Get an array of property names related to propDatasetName\&. "
+.ti -1c
+.RI "const char * \fBgetName\fP ()"
+.br
+.RI "Get the name of the Actor class\&. "
+.ti -1c
+.RI "const char * \fBgetEditorName\fP ()"
+.br
+.RI "Get the name of the editor associated with this Actor class\&. "
+.ti -1c
+.RI "const char * \fBgetContentEditorName\fP ()"
+.br
+.RI "Get the name of the content editor associated with this Actor class\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleActorClass\fP * \fBfind\fP (const char *name)"
+.br
+.RI "A static member function that looks up an Actor class object from a string name\&. "
+.in -1c
+.SS "Static Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "static MleDSOLoader \fBg_loader\fP"
+.br
+.RI "The Actor class loader\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual MleDwpDictEntry * \fBmakeEntry\fP (void)"
+.br
+.RI "This is a MleDwpDict virtual override that creates entries that can delete the member when the entry is deleted\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleActor\fP *(* \fBcreate\fP )(void)"
+.br
+.RI "The instance creation function pointer\&. "
+.ti -1c
+.RI "MleDwpStrKeyDict \fBm_propDatasetDict\fP"
+.br
+.ti -1c
+.RI "bool \fBm_registered\fP"
+.br
+.RI "True while this class is the one in the registry\&. "
+.ti -1c
+.RI "char * \fBm_name\fP"
+.br
+.RI "The name of the Actor class\&. "
+.ti -1c
+.RI "char * \fBm_editorName\fP"
+.br
+.RI "The name of the Actor class editor\&. "
+.ti -1c
+.RI "char * \fBm_contentEditorName\fP"
+.br
+.RI "The name of the Actor editor\&. "
+.in -1c
+.SS "Static Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleActorClassDict\fP \fBg_registry\fP"
+.br
+.in -1c
+.SS "Friends"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleActorMemberIter\fP"
+.br
+.ti -1c
+.RI "class \fBMleActorClassDictEntry\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is an object that holds information about an Actor class\&. 
+
+It contains a function pointer that knows how to create an instance of the Actor class, and it is a dictionary of Actor members (properties)\&. It has a static \fBfind()\fP function that can be used to look up an Actor class by name\&.
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor installs this header but its library does not implement the class\&. 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleActorClass::MleActorClass (const char * name, \fBMleActor\fP *(*)(void) create, const char * superclass)"
+
+.PP
+A constructor that initializes the Actor's class name, a creation function pointer, and immediate superclass\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The class name\&. 
+.br
+\fIcreate\fP An instance creation function pointer\&. 
+.br
+\fIsuperclass\fP The name of the immediate superclass\&. 
+.RE
+.PP
+
+.SS "MleActorClass::MleActorClass (const char * name, \fBMleActor\fP *(*)(void) create, const char * superclass, const char * editor, const char * contentEditor)"
+
+.PP
+A constructor that initializes the Actor's class name, a creation function pointer, and immediate superclass\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The class name\&. 
+.br
+\fIcreate\fP An instance creation function pointer\&. 
+.br
+\fIsuperclass\fP The name of the immediate superclass\&. 
+.br
+\fIeditor\fP The Actor class editor\&. 
+.br
+\fIcontentEditor\fP The Actor editor\&. 
+.RE
+.PP
+
+.SS "MleActorClass::~MleActorClass ()"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleActorClass::addMember (const char * name, const char * type, \fBMlePropertyEntry\fP * entry)"
+
+.PP
+Adds a new property given the property name, the property type (given as a string so it can be used to look up a type object), and the property entry\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the property\&. 
+.br
+\fItype\fP The property type\&. 
+.br
+\fIentry\fP A pointer to a property entry containing meta-data such as the Actor's setter and getter functions\&. 
+.RE
+.PP
+
+.SS "void MleActorClass::addMemberDataset (const char * name, const char * propDatasetName)"
+
+.PP
+Add the member into a property dataset\&. A new property dataset is created if it hasn't been created yet\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIThe\fP name of the property\&. 
+.br
+\fIThe\fP name of the property dataset\&. 
+.RE
+.PP
+
+.SS "\fBMleActor\fP * MleActorClass::createInstance (void) const"
+
+.PP
+Creates a new instance of the class\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the new instance is returned\&. 
+.RE
+.PP
+
+.SS "static \fBMleActorClass\fP * MleActorClass::find (const char * name)\fR [static]\fP"
+
+.PP
+A static member function that looks up an Actor class object from a string name\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the Actor class\&.
+.br
+\fIA\fP pointer to the found \fBMleActorClass\fP is returned\&. 
+.RE
+.PP
+
+.SS "const \fBMleActorMember\fP * MleActorClass::findMember (const char * name) const"
+
+.PP
+Finds the member object of a given name\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the member to find\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the Actor member is returned\&. 
+.RE
+.PP
+
+.SS "const char * MleActorClass::getContentEditorName ()\fR [inline]\fP"
+
+.PP
+Get the name of the content editor associated with this Actor class\&. This editor is used to edit the Actor's content\&.
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the content editor's name is returned\&. 
+.RE
+.PP
+
+.SS "const char * MleActorClass::getEditorName ()\fR [inline]\fP"
+
+.PP
+Get the name of the editor associated with this Actor class\&. This editor is used to edit the Actor's class\&.
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the editor's name is returned\&. 
+.RE
+.PP
+
+.SS "const char * MleActorClass::getName ()\fR [inline]\fP"
+
+.PP
+Get the name of the Actor class\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the class name is returned\&. 
+.RE
+.PP
+
+.SS "\fBMlePtrArray\fP * MleActorClass::getPropNames (const char * propDatasetName) const"
+
+.PP
+Get an array of property names related to propDatasetName\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpropDatasetName\fP The name of the property dataset\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A \fBMlePtrArray\fP * is returned where each of its member is a char *\&. 
+.RE
+.PP
+
+.SS "virtual MleDwpDictEntry * MleActorClass::makeEntry (void)\fR [protected]\fP, \fR [virtual]\fP"
+
+.PP
+This is a MleDwpDict virtual override that creates entries that can delete the member when the entry is deleted\&. @reutnr A pointer to the new dictionary entry is returned\&. 
+.SS "void MleActorClass::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleActorClass::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "\fBMlePropertyEntry\fP * MleActorClass::removeMember (const char * name)"
+
+.PP
+Removes an existing property, give the propert name\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP A pointer to the name of the property to remove\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the value of the named property is returned\&. This value can be used to finish cleaing up the property\&. 
+.RE
+.PP
+
+.SH "Friends And Related Symbol Documentation"
+.PP 
+.SS "friend class MleActorClassDictEntry\fR [friend]\fP"
+
+.SS "friend class \fBMleActorMemberIter\fP\fR [friend]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleActor\fP *(* MleActorClass::create) (void)\fR [protected]\fP"
+
+.PP
+The instance creation function pointer\&. 
+.SS "MleDSOLoader MleActorClass::g_loader\fR [static]\fP"
+
+.PP
+The Actor class loader\&. 
+.SS "\fBMleActorClassDict\fP MleActorClass::g_registry\fR [static]\fP, \fR [protected]\fP"
+
+.SS "char* MleActorClass::m_contentEditorName\fR [protected]\fP"
+
+.PP
+The name of the Actor editor\&. 
+.SS "char* MleActorClass::m_editorName\fR [protected]\fP"
+
+.PP
+The name of the Actor class editor\&. 
+.SS "char* MleActorClass::m_name\fR [protected]\fP"
+
+.PP
+The name of the Actor class\&. 
+.SS "MleDwpStrKeyDict MleActorClass::m_propDatasetDict\fR [protected]\fP"
+
+.SS "bool MleActorClass::m_registered\fR [protected]\fP"
+
+.PP
+True while this class is the one in the registry\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

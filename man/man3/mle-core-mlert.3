@@ -1,0 +1,71 @@
+.\" The overview of the manual pages. Keep it in step with overview.md.
+.TH mle-core-mlert 3 "" "Version 1.0.0" "mle-core-mlert"
+.SH NAME
+mle-core-mlert \- the Magic Lantern Runtime Engine API
+.SH SYNOPSIS
+.nf
+#include "mle/MleActor.h"
+.fi
+.SH DESCRIPTION
+libmlert is the Runtime Engine of Magic Lantern: the core that loads a title and
+runs it, frame by frame.
+The headers are installed in $MLE_ROOT/include/mle.
+Define the macros of a flavor and link with the libmlert of that flavor
+(libmlertd for a Debug build).
+.SH FLAVORS
+The library is built in three flavors. They share one set of headers.
+.TP
+.B Runtime
+Plays a mastered title from a Digital Playprint.
+Define MLE_DIGITAL_PLAYPRINT.
+The library is in $MLE_ROOT/lib/runtime.
+.TP
+.B Rehearsal
+Plays a title while it is being authored, with an authoring tool, from a
+Digital Workprint.
+Define MLE_REHEARSAL and MLE_DIGITAL_WORKPRINT.
+The library is in $MLE_ROOT/lib/rehearsal.
+.TP
+.B Inventor
+The Open Inventor version of the engine, which loads a Digital Workprint.
+Define MLE_DIGITAL_WORKPRINT.
+The library is in $MLE_ROOT/lib/inventor.
+.SH "DIFFERENCES BETWEEN THE FLAVORS"
+A declaration that only some flavors have says so where it is described, and is
+listed in
+.BR runtimeonly (3),
+.BR workprintonly (3)
+(rehearsal and inventor) or
+.BR rehearsalonly (3).
+Where the flavors differ otherwise, the page of the class says so under
+\fBFlavors\fR.
+.PP
+The runtime library does not implement the class information classes
+(MleActorClass, MleGroupClass, MleMediaRefClass, MleRoleClass, MleSceneClass,
+MleSetClass and MleStageClass).
+Only the runtime library reads Playprints.
+The inventor library does not implement mleMakeId(), mleGetGroupId() and
+mleGetEventId().
+.PP
+The class macros (MLE_ACTOR_HEADER and the like), the reference macros of
+MleLoad.h and the type MlMediaRef differ between the runtime flavor and the
+others.
+.PP
+Members that only some flavors declare change the size of the classes, and
+MleObject has another base class in the rehearsal flavor.
+Compile an application with the macros of the library that it links with.
+.PP
+The runtime flavor installs its own copy of mlPlatformData.h, which is the one
+described. It also supports GTK (MLE_GTK).
+.SH "SEE ALSO"
+.BR MleActor (3),
+.BR MleRole (3),
+.BR MleSet (3),
+.BR MleStage (3),
+.BR MleGroup (3),
+.BR MleScene (3),
+.BR MleScheduler (3),
+.BR MleEventDispatcher (3),
+.BR MleMediaRef (3)
+.PP
+https://magic\-lantern\-studio.github.io/mle\-core\-mlert/

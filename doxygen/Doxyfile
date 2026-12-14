@@ -1,7 +1,5 @@
-# Doxygen configuration common to the three flavors of the mle-core-mlert API
-# pages. generate.sh adds <flavor>.cfg to it, sets MLERT_SRC (the mlert
-# directory of a checkout of the sources) and runs doxygen from the root of the
-# gh-pages branch.
+# The three flavors are documented together: flavor-filter.py marks what only
+# some of them declare.
 
 PROJECT_NAME           = "mle-core-mlert"
 PROJECT_NUMBER         = 1.0.0
@@ -9,18 +7,14 @@ PROJECT_NUMBER         = 1.0.0
 STRIP_FROM_PATH        = . \
                          $(MLERT_SRC)/common/src/foundation \
                          $(MLERT_SRC)/common/src/input \
-                         $(MLERT_SRC)/linux/include \
-                         $(MLERT_SRC)/rehearsal/include
+                         $(MLERT_SRC)/linux/include
 
-# Document everything that the headers declare, whether it has a comment or not.
 EXTRACT_ALL            = YES
 JAVADOC_AUTOBRIEF      = YES
 
 ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
-# MLE_DEBUG: include what only a Debug build declares. <flavor>.cfg adds the
-# definitions of its flavor.
 PREDEFINED             = __linux__ \
                          __cplusplus \
                          MLE_DEBUG \
@@ -36,9 +30,64 @@ SEARCHENGINE           = YES
 GENERATE_MAN           = YES
 MAN_OUTPUT             = man
 MAN_EXTENSION          = .3
-# A page for each function and member, such as "man MleStage".
 MAN_LINKS              = YES
 
 GENERATE_LATEX         = NO
 HAVE_DOT               = NO
 QUIET                  = YES
+PROJECT_BRIEF          = "Magic Lantern Runtime Engine API"
+OUTPUT_DIRECTORY       = .
+FILTER_PATTERNS        = "*.h=python3 doxygen/flavor-filter.py"
+ALIASES                = runtimeonly="\xrefitem runtimeonly \"Runtime flavor only\" \"Runtime flavor only\" Not declared in the rehearsal and inventor flavors." \
+                         workprintonly="\xrefitem workprintonly \"Rehearsal and inventor flavors only\" \"Rehearsal and inventor flavors only\" Not declared in the runtime flavor." \
+                         rehearsalonly="\xrefitem rehearsalonly \"Rehearsal flavor only\" \"Rehearsal flavor only\" Not declared in the runtime and inventor flavors." \
+                         flavordefinitions="\par Flavors^^The runtime flavor defines this differently from the rehearsal and inventor flavors. Where both definitions are listed, theirs comes first, as in the header."
+USE_MDFILE_AS_MAINPAGE = doxygen/overview.md
+INPUT                  = doxygen/overview.md \
+                         doxygen/flavors.dox \
+                         $(MLERT_SRC)/common/src/foundation/mle/3danim.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/3dchar.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleActorClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleActorGC.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleActor.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleDirector.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleDso.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleEvent.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleEventDispatcher.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleGroupClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleGroup.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleLoad.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleLoader.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/player.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleMediaRefClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleMediaRefConverter.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleMediaRef.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleMonitor.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleNotifier.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleOpcode.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleObject.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MlePq.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleProperty.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MlePropDataset.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MlePtrArray.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MlePtrContainer.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MlePtrDict.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleRoleClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleRole.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleRuntime.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleSceneClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleScene.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleScheduler.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleSetClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleSet.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleStageClass.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleStageFuncs.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleStage.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleTables.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MlePlatformData.h \
+                         $(MLERT_SRC)/common/src/input/mle/MleKeyboardEvent.h \
+                         $(MLERT_SRC)/common/src/input/mle/MleKeyboardPolled.h \
+                         $(MLERT_SRC)/common/src/input/mle/MleKeyMap.h \
+                         $(MLERT_SRC)/common/src/input/mle/MleMouseEvent.h \
+                         $(MLERT_SRC)/common/src/input/mle/MleMousePolled.h \
+                         $(MLERT_SRC)/linux/include/mle/mlPlatformData.h

@@ -1,0 +1,251 @@
+.TH "mle/player.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/player.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+\fR#include 'mle/DwpItem\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fB_playerStruct\fP"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef MleDwpItem *(* \fBPlayerSendGetDwpItem\fP) (const char *)"
+.br
+.ti -1c
+.RI "typedef struct \fB_playerStruct\fP \fBMlePlayerStruct\fP"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "MlBoolean \fBmlInitPlayer\fP ()"
+.br
+.ti -1c
+.RI "MlBoolean \fBmlClosePlayer\fP ()"
+.br
+.ti -1c
+.RI "\fBMlePlayerStruct\fP * \fBmlGetPlayer\fP ()"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintGroup\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintGroup\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintGroup\fP (const char *)"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintScene\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintScene\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintScene\fP (const char *)"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintSet\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintSet\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintSet\fP (const char *)"
+.br
+.ti -1c
+.RI "void \fBmlAddGetWorkprintMediaRef\fP (\fBPlayerSendGetDwpItem\fP)"
+.br
+.ti -1c
+.RI "void \fBmlClearGetWorkprintMediaRef\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBmlGetWorkprintMediaRef\fP (const char *)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+
+.PP
+\fBFlavors\fP
+.RS 4
+Only the rehearsal flavor installs this header\&.
+.RE
+.PP
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef struct \fB_playerStruct\fP \fBMlePlayerStruct\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "typedef MleDwpItem *(* PlayerSendGetDwpItem) (const char *)"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SH "Function Documentation"
+.PP 
+.SS "void mlAddGetWorkprintGroup (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlAddGetWorkprintMediaRef (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlAddGetWorkprintScene (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlAddGetWorkprintSet (\fBPlayerSendGetDwpItem\fP)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlClearGetWorkprintGroup ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlClearGetWorkprintMediaRef ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlClearGetWorkprintScene ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "void mlClearGetWorkprintSet ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "MlBoolean mlClosePlayer ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "\fBMlePlayerStruct\fP * mlGetPlayer ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * mlGetWorkprintGroup (const char *)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * mlGetWorkprintMediaRef (const char *)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * mlGetWorkprintScene (const char *)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * mlGetWorkprintSet (const char *)\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SS "MlBoolean mlInitPlayer ()\fR [extern]\fP"
+
+.PP
+\fBRehearsal flavor only\fP
+.RS 4
+Not declared in the runtime and inventor flavors\&. 
+.RE
+.PP
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

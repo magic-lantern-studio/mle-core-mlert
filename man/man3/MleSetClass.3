@@ -1,0 +1,272 @@
+.TH "MleSetClass" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleSetClass \- This is an object that holds information about a Set class\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleSetClass\&.h>\fP
+.PP
+Inherits MleDwpStrKeyDict\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleSetClass\fP (const char *name, \fBMleSet\fP *(*\fBcreate\fP)(void), const char *superclass)"
+.br
+.RI "A constructor that initializes the Set's class name, a creation function pointer, and immediate superclass\&. "
+.ti -1c
+.RI "\fBMleSetClass\fP (const char *name, \fBMleSet\fP *(*\fBcreate\fP)(void), const char *superclass, const char *editor, const char *contentEditor)"
+.br
+.RI "A constructor that initializes the Set's class name, a creation function pointer, and immediate superclass\&. "
+.ti -1c
+.RI "\fB~MleSetClass\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "\fBMleSet\fP * \fBcreateInstance\fP (void) const"
+.br
+.RI "Creates a new instance of the class\&. "
+.ti -1c
+.RI "void \fBaddMember\fP (const char *name, const char *type, \fBMlePropertyEntry\fP *entry)"
+.br
+.RI "Adds a new property given the property name, the property type (given as a string so it can be used to look up a type object), and the offset in bytes of this property in an actor instance\&. "
+.ti -1c
+.RI "const \fBMleSetMember\fP * \fBfindMember\fP (const char *name) const"
+.br
+.RI "Finds the member object of a given name\&. "
+.ti -1c
+.RI "char * \fBgetEditorName\fP ()"
+.br
+.ti -1c
+.RI "char * \fBgetContentEditorName\fP ()"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleSetClass\fP * \fBfind\fP (const char *name)"
+.br
+.RI "A static member function that looks up a Set class object from a string name\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual MleDwpDictEntry * \fBmakeEntry\fP (void)"
+.br
+.RI "This is a MleDwpDict virtual override that creates entries that can delete the member when the entry is deleted\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMleSet\fP *(* \fBcreate\fP )(void)"
+.br
+.RI "The instance creation function pointer\&. "
+.ti -1c
+.RI "char * \fBm_editorName\fP"
+.br
+.RI "The name of the Set class editor\&. "
+.ti -1c
+.RI "char * \fBm_contentEditorName\fP"
+.br
+.RI "The name of the Set editor\&. "
+.in -1c
+.SS "Static Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "static \fBMleSetClassDict\fP \fBg_registry\fP"
+.br
+.ti -1c
+.RI "static MleDSOLoader \fBg_loader\fP"
+.br
+.RI "The Set class loader\&. "
+.in -1c
+.SS "Friends"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleSetMemberIter\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is an object that holds information about a Set class\&. 
+
+It contains a function pointer that knows how to create an instance of the Set class, and it is a dictionary of Set members (properties)\&. It has a static \fBfind()\fP function that can be used to look up a Set class by name\&.
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor installs this header but its library does not implement the class\&. 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleSetClass::MleSetClass (const char * name, \fBMleSet\fP *(*)(void) create, const char * superclass)"
+
+.PP
+A constructor that initializes the Set's class name, a creation function pointer, and immediate superclass\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The class name\&. 
+.br
+\fIcreate\fP An instance creation function pointer\&. 
+.br
+\fIsuperclass\fP The name of the immediate superclass\&. 
+.RE
+.PP
+
+.SS "MleSetClass::MleSetClass (const char * name, \fBMleSet\fP *(*)(void) create, const char * superclass, const char * editor, const char * contentEditor)"
+
+.PP
+A constructor that initializes the Set's class name, a creation function pointer, and immediate superclass\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The class name\&. 
+.br
+\fIcreate\fP An instance creation function pointer\&. 
+.br
+\fIsuperclass\fP The name of the immediate superclass\&. 
+.br
+\fIeditor\fP The Set class editor\&. 
+.br
+\fIcontentEditor\fP The Set editor\&. 
+.RE
+.PP
+
+.SS "MleSetClass::~MleSetClass ()"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleSetClass::addMember (const char * name, const char * type, \fBMlePropertyEntry\fP * entry)"
+
+.PP
+Adds a new property given the property name, the property type (given as a string so it can be used to look up a type object), and the offset in bytes of this property in an actor instance\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the property\&. 
+.br
+\fItype\fP The property type\&. 
+.br
+\fIentry\fP A pointer to a property entry containing meta-data such as the Set's setter and getter functions\&. 
+.RE
+.PP
+
+.SS "\fBMleSet\fP * MleSetClass::createInstance (void) const"
+
+.PP
+Creates a new instance of the class\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the new instance is returned\&. 
+.RE
+.PP
+
+.SS "static \fBMleSetClass\fP * MleSetClass::find (const char * name)\fR [static]\fP"
+
+.PP
+A static member function that looks up a Set class object from a string name\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the Set class\&.
+.br
+\fIA\fP pointer to the found \fBMleSetClass\fP is returned\&. 
+.RE
+.PP
+
+.SS "const \fBMleSetMember\fP * MleSetClass::findMember (const char * name) const"
+
+.PP
+Finds the member object of a given name\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The name of the member to find\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the Set member is returned\&. 
+.RE
+.PP
+
+.SS "char * MleSetClass::getContentEditorName ()\fR [inline]\fP"
+
+.SS "char * MleSetClass::getEditorName ()\fR [inline]\fP"
+
+.SS "virtual MleDwpDictEntry * MleSetClass::makeEntry (void)\fR [protected]\fP, \fR [virtual]\fP"
+
+.PP
+This is a MleDwpDict virtual override that creates entries that can delete the member when the entry is deleted\&. @reutnr A pointer to the new dictionary entry is returned\&. 
+.SS "void MleSetClass::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleSetClass::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SH "Friends And Related Symbol Documentation"
+.PP 
+.SS "friend class \fBMleSetMemberIter\fP\fR [friend]\fP"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBMleSet\fP *(* MleSetClass::create) (void)\fR [protected]\fP"
+
+.PP
+The instance creation function pointer\&. 
+.SS "MleDSOLoader MleSetClass::g_loader\fR [static]\fP, \fR [protected]\fP"
+
+.PP
+The Set class loader\&. 
+.SS "\fBMleSetClassDict\fP MleSetClass::g_registry\fR [static]\fP, \fR [protected]\fP"
+
+.SS "char* MleSetClass::m_contentEditorName\fR [protected]\fP"
+
+.PP
+The name of the Set editor\&. 
+.SS "char* MleSetClass::m_editorName\fR [protected]\fP"
+
+.PP
+The name of the Set class editor\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

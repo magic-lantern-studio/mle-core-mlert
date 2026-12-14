@@ -1,0 +1,148 @@
+.TH "mle/MleScene.h" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/MleScene.h
+.SH SYNOPSIS
+.br
+.PP
+\fR#include 'mle/MleRuntime\&.h'\fP
+.br
+\fR#include 'mle/MlePtrContainer\&.h'\fP
+.br
+\fR#include 'mle/MleGroup\&.h'\fP
+.br
+\fR#include 'mle/MleSceneClass\&.h'\fP
+.br
+\fR#include 'mle/DwpScene\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "class \fBMleScene\fP"
+.br
+.RI "\fBMleScene\fP is the base class for runtime scenes\&. "
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_SCENE_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_SCENE_SOURCE\fP(C,  S)"
+.br
+.ti -1c
+.RI "#define \fBmlRegisterSceneClass\fP(SCENE,  SUPERCLASS)"
+.br
+.ti -1c
+.RI "#define \fBmlRegisterSceneClassWithEditors\fP(SCENE,  SUPERCLASS,  EDITOR,  CONTENT_EDITOR)"
+.br
+.ti -1c
+.RI "#define \fBMLE_SCENE_HEADER\fP(C)"
+.br
+.ti -1c
+.RI "#define \fBMLE_SCENE_SOURCE\fP(C,  S)       \fBMleScene\fP *_mlCreate##C(void) { return new C; }"
+.br
+.in -1c
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_SCENE_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    virtual const char *getTypeName(void) const; \\
+    virtual int isa(const char *type) const; \\
+    static C *cast(MleScene *scene) { \\
+        MLE_ASSERT(scene); MLE_ASSERT(scene\->isa(#C)); return (C *) scene; } \\
+    static void initClass(void)
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_SCENE_HEADER(C)"
+\fBValue:\fP.PP
+.nf
+  public: \\
+    static C *cast(MleScene *scene) { return (C *) scene; } \\
+    friend class _mleDummy
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_SCENE_SOURCE(C, S)"
+\fBValue:\fP.PP
+.nf
+    const char *C::getTypeName(void) const { return #C; } \\
+    int C::isa(const char *type) const { \\
+    if ( !strcmp(type,#C) ) return 1; \\
+    else return S::isa(type); \\
+    } \\
+    MleScene *_mlCreate##C(void); MleScene *_mlCreate##C(void) { return new C; }
+.fi
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define MLE_SCENE_SOURCE(C, S)       \fBMleScene\fP *_mlCreate##C(void) { return new C; }"
+
+.PP
+\fBFlavors\fP
+.RS 4
+The runtime flavor defines this differently from the rehearsal and inventor flavors\&. Where both definitions are listed, theirs comes first, as in the header\&. 
+.RE
+.PP
+
+.SS "#define mlRegisterSceneClass(SCENE, SUPERCLASS)"
+\fBValue:\fP.PP
+.nf
+    static int _mlSceneClassInited = 0; \\
+    if ( _mlSceneClassInited ) return; \\
+    _mlSceneClassInited = 1; \\
+    SUPERCLASS::initClass(); \\
+    new MleSceneClass(#SCENE,_mlCreate##SCENE,#SUPERCLASS)
+.fi
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SS "#define mlRegisterSceneClassWithEditors(SCENE, SUPERCLASS, EDITOR, CONTENT_EDITOR)"
+\fBValue:\fP.PP
+.nf
+    static int _mlSceneClassInited = 0; \\
+    if ( _mlSceneClassInited ) return; \\
+    _mlSceneClassInited = 1; \\
+    SUPERCLASS::initClass(); \\
+    new MleSceneClass(#SCENE,_mlCreate##SCENE,#SUPERCLASS, #EDITOR, #CONTENT_EDITOR)
+.fi
+
+.PP
+\fBRehearsal and inventor flavors only\fP
+.RS 4
+Not declared in the runtime flavor\&. 
+.RE
+.PP
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.
