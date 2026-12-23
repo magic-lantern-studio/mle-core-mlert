@@ -19,12 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         configuration: [ Debug, Release ]
-        include:
-          # The Debug build is of the static libraries only. The rehearsal DLL
-          # needs the Debug DLL flavors of mlutil and DWP, which their builds
-          # do not make.
-          - configuration: Debug
-            targets: '/t:"mlert_win32;mlert_tools"'
 
     steps:
       - name: Checkout repository
@@ -54,7 +48,7 @@ jobs:
         shell: cmd
         run: |
           cd mlert\win32\build\msvc17
-          msbuild mlert.sln ${{ matrix.targets }} /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
+          msbuild mlert.sln /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

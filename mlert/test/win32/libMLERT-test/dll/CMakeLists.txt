@@ -6,8 +6,7 @@
 
 set(dll_lib ${root}/lib64/rehearsal/mlert)
 
-# The DLL is made in Release only by the CI build (there are no Debug DLL
-# flavors of mlutil and DWP), so each configuration is built if it is there.
+# Each configuration is built if its DLL is there.
 set(configs "")
 if (EXISTS ${dll_lib}d.lib)
   list(APPEND configs Debug)
@@ -15,8 +14,8 @@ endif()
 if (EXISTS ${dll_lib}.lib)
   list(APPEND configs Release)
 endif()
-if (MLERT_REQUIRE_DLL_TEST AND NOT "Release" IN_LIST configs)
-  message(FATAL_ERROR "Could not find the rehearsal DLL: ${dll_lib}.lib")
+if (MLERT_REQUIRE_DLL_TEST AND NOT configs)
+  message(FATAL_ERROR "Could not find the rehearsal DLL: ${dll_lib}[d].lib")
 endif()
 if (NOT configs)
   message(STATUS "No rehearsal DLL in ${root}/lib64/rehearsal: it is not tested")
