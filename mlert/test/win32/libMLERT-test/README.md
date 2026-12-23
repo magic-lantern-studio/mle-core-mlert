@@ -12,8 +12,14 @@ needs in addition is in `compat`.
 | `runtime` (default) | `lib64\runtime\cdecl\mlert[d].lib` | `mlert_win32` |
 | `rehearsal` | `lib64\tools\mlert[d].lib` (static) | `mlert_tools` |
 
-Windows has no inventor flavor. The rehearsal DLL (`mlert_rehearsal`) is not
-tested: it has the same sources as `mlert_tools`, but its own build settings.
+Windows has no inventor flavor.
+
+The rehearsal DLL (`mlert_rehearsal`) has the same sources as `mlert_tools`, but
+its own build settings. The tests above are not run against it. The one test of
+it, `rehearsal-dll-plugin` in `dll`, is part of the `rehearsal` flavor: a plugin
+DLL registers an actor class through `mlert.dll`, and the program finds it. It is
+run in the configurations whose DLL is in `MLE_ROOT\lib64\rehearsal` (the CI
+build makes Release only).
 
 ## Building and running
 

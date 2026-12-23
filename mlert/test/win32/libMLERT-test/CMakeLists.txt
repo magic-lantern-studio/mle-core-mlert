@@ -72,6 +72,13 @@ FetchContent_Declare(googletest
   GIT_SHALLOW ON)
 FetchContent_MakeAvailable(googletest)
 
+enable_testing()
+
+# Before the definitions below, which are for the static libraries.
+if (MLERT_FLAVOR STREQUAL "rehearsal")
+  add_subdirectory(dll)
+endif()
+
 set(TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../linux/libMLERT-test)
 cmake_path(NORMAL_PATH TEST_DIR)
 
@@ -240,8 +247,6 @@ target_compile_options(fuzzMlertLoad PRIVATE
   "/FI${CMAKE_CURRENT_SOURCE_DIR}/compat/win32Test.h")
 target_link_libraries(fuzzMlertLoad
   mlerttest ${MLERT_LIBRARIES} psapi user32 gdi32 GTest::gtest)
-
-enable_testing()
 
 # Register each test with ctest, so a failure is reported for the test that
 # failed and tests can be selected with "ctest -R".

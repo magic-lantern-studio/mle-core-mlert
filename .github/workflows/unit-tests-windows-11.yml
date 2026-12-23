@@ -59,7 +59,8 @@ jobs:
         shell: bash
         run: |
           cmake -S mlert/test/win32/libMLERT-test -B build/libMLERT-test -A x64 \
-            -DMLERT_FLAVOR=${{ matrix.flavor }}
+            -DMLERT_FLAVOR=${{ matrix.flavor }} \
+            -DMLERT_REQUIRE_DLL_TEST=${{ matrix.flavor == 'rehearsal' && matrix.configuration == 'Release' }}
           cmake --build build/libMLERT-test --config ${{ matrix.configuration }} --parallel 4
 
       - name: Run unit tests
