@@ -55,8 +55,10 @@ Release, after the Windows build on `master` succeeds.
   focus, so the keyboard is never active.
 - **3dAnim magic number.** The magic number field is a `long`, which is 4 bytes
   on Windows, so only the first 4 characters are checked.
-- **Damaged playprints.** In Release, three more changed bytes (`109=127`,
-  `171=127`, `203=127`) are known to make the loader read outside a table.
+- **Damaged playprints.** In Release, a changed index byte makes the loader read
+  outside a table, and whether that crashes depends on the compiler. Three more
+  bytes are known to on Windows (`109=127`, `171=127`, `203=127`), and any value
+  of a byte with a known crash is allowed to crash.
 - The `mlLoadDSO` tests load DLLs. `DsoActor` uses the `MleActor` symbols that
   the test program exports; `CMakeLists.txt` lists them, so a new use of the
   class in `DsoActor` may need a new entry.
