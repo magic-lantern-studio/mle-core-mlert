@@ -81,6 +81,12 @@ struct ChildResult
  */
 ChildResult runInChild(void (*fn)(void), unsigned int seconds = 5);
 
+#if defined(_WIN32)
+// On Windows each call of runInChild() runs the test again in a new process.
+// This is true in one that only passes over the next call.
+bool childSkipsNextCall();
+#endif
+
 /**
  * The bytes of the heap that are allocated now, to see that memory that was
  * made is given back. Chunks that were freed are kept by malloc for reuse and

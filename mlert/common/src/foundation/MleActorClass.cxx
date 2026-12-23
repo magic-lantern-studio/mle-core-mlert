@@ -56,16 +56,7 @@
 // (classes + members) and a hash table of 20 for both
 // actor classes and actor members.
 //
-#if defined(_WINDOWS)
-// Make sure that the registry can be shared if the library is
-// included as part of a DLL.
-#pragma data_seg( ".GLOBALS" )
-#endif
 MleActorClassDict MleActorClass::g_registry(20);
-#if defined(_WINDOWS)
-#pragma data_seg()
-#pragma comment(linker, "/section:.GLOBALS,rws")
-#endif
 
 
 // Declare the DSO loader for actor classes.
@@ -199,11 +190,13 @@ MleActorClass::~MleActorClass()
         // MlePropertyEntry *entry = member->getEntry();
         // ToDo - delete entry here?
 
-        // Remove the property type from the dictionary.
-        remove(iter.getName());
-
-        // Get the next member.
+        // Get the next member before the entry is removed: the iterator must
+        // not be at an entry that was deleted.
+        const char *name = iter.getName();
         iter.next();
+
+        // Remove the property type from the dictionary.
+        remove(name);
     }
 }
 

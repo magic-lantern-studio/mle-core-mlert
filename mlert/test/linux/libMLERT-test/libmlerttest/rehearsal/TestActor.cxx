@@ -77,27 +77,27 @@ TestActor::TestActor()
 {
 	s_live++;
 	// Initialize position Property.
-	position[0] = 100.0;
-	position[1] = 50.0;
-	position[2] = 250.0;
+	position[0] = ML_SCALAR(100.0);
+	position[1] = ML_SCALAR(50.0);
+	position[2] = ML_SCALAR(250.0);
 
 	// Initialize orientation Property.
 	orientation = MlRotation::identity();
 
 	// Initialize farClipping Property.
-	farClipping = 1.0;
+	farClipping = ML_SCALAR(1.0);
 
 	// Initialize nearClipping Property.
-	nearClipping = -1.0;
+	nearClipping = ML_SCALAR(-1.0);
 
 	// Initialize viewHeight Property.
-	viewHeight = 75.0;
+	viewHeight = ML_SCALAR(75.0);
 
 	// Initialize cameraType Property.
 	cameraType = 0;
 
 	// Initialize aspectRatio Property.
-	aspectRatio = 0.75;
+	aspectRatio = ML_SCALAR(0.75);
 }
 
 

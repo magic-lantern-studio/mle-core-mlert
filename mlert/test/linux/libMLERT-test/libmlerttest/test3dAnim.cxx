@@ -86,9 +86,15 @@ float frameValue(size_t s, size_t f, int row, int column)
     return (float)(1000 * s + 100 * f + 10 * row + column);
 }
 
+#if defined(_MSC_VER)
+#define MLERT_NOINLINE __declspec(noinline)
+#else
+#define MLERT_NOINLINE __attribute__((noinline))
+#endif
+
 // Copies a name into a name field of the registry. It is not inlined: the
 // compiler cannot see the size of the buffer that the field is in, and warns.
-__attribute__((noinline)) void putName(char *field, const char *name)
+MLERT_NOINLINE void putName(char *field, const char *name)
 {
     strncpy(field, name, MLE_NAME_LENGTH - 1);
     field[MLE_NAME_LENGTH - 1] = 0;
@@ -130,7 +136,7 @@ std::vector<char> makeRegistry(const std::vector<AnimationSpec> &animations)
             for (size_t f = 0; f < a.numFrames; f++)
                 for (int row = 0; row < 4; row++)
                     for (int column = 0; column < 3; column++)
-                        sequence->m_frame[f][row][column] = frameValue(s, f, row, column);
+                        sequence->m_frame[f][row][column] = ML_SCALAR(frameValue(s, f, row, column));
         }
     }
     return bytes;
@@ -206,8 +212,8 @@ TEST(AnimationTest, TheSequencesAreFoundByIndexAndByNameWithTheirFrames)
         for (int row = 0; row < 4; row++)
             for (int column = 0; column < 3; column++)
             {
-                EXPECT_FLOAT_EQ(frameValue(0, f, row, column), hip->m_frame[f][row][column]);
-                EXPECT_FLOAT_EQ(frameValue(1, f, row, column), knee->m_frame[f][row][column]);
+                EXPECT_FLOAT_EQ(frameValue(0, f, row, column), mlScalarToFloat(hip->m_frame[f][row][column]));
+                EXPECT_FLOAT_EQ(frameValue(1, f, row, column), mlScalarToFloat(knee->m_frame[f][row][column]));
             }
     EXPECT_EQ(knee, Mle3dAnimation::getSequence(walk, (char *)"knee"));
     EXPECT_TRUE(Mle3dAnimation::getSequence(walk, (char *)"elbow") == NULL);
@@ -216,7 +222,7 @@ TEST(AnimationTest, TheSequencesAreFoundByIndexAndByNameWithTheirFrames)
         Mle3dAnimationRegistry::getAnimation(registry, 1u), 0u);
     ASSERT_TRUE(arm != NULL);
     EXPECT_STREQ("arm", arm->m_name);
-    EXPECT_FLOAT_EQ(frameValue(0, 1, 3, 2), arm->m_frame[1][3][2]);
+    EXPECT_FLOAT_EQ(frameValue(0, 1, 3, 2), mlScalarToFloat(arm->m_frame[1][3][2]));
     mlFree(registry);
 }
 
@@ -269,7 +275,13 @@ TEST(AnimationReadTest, NoFileNameOrAFileThatIsNotThereGivesNull)
 TEST(AnimationReadTest, AFileWithAnotherMagicNumberGivesNull)
 {
     std::vector<char> bytes = makeRegistry(twoAnimations());
+#if defined(_WIN32)
+    // The magic number is a long, 4 bytes on Windows: only "MLEa" of it can be
+    // checked there.
+    memcpy(&bytes[0], "MLFa9", 5);
+#else
     memcpy(&bytes[0], "MLEa9", 5);
+#endif
     EXPECT_TRUE(readFile(writeRegistry(bytes)) == NULL);
 }
 

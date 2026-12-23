@@ -550,6 +550,7 @@ TEST(SchedulerMemoryTest, TheNameOfAnItemIsGivenBack)
         g_self = addFn(&s, p, removeSelfFn, a);
         s.go(p);
         s.remove(addFn(&s, p, logFn, a));
+        g_order.clear();    // logFn keeps each call: not the heap measured
     }
     EXPECT_LT(heapGrowthSince(before), kHeapNoise);
 }

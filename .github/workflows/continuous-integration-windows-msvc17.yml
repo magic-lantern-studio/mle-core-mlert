@@ -13,8 +13,12 @@ env:
 
 jobs:
   windows-build:
-    name: Windows Build
+    name: Windows Build (${{ matrix.configuration }})
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [ Debug, Release ]
 
     steps:
       - name: Checkout repository
@@ -32,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir %MLE_ROOT%
-          gh run download --repo magic-lantern-studio/mle-core-dpp --name mle-core-dpp-windows-Release --dir %MLE_ROOT%
+          gh run download --repo magic-lantern-studio/mle-core-dpp --name mle-core-dpp-windows-${{ matrix.configuration }} --dir %MLE_ROOT%
           dir /s /b %MLE_ROOT%
       # Recreate the %MLE_HOME%\Core\mlert layout that the projects expect.
       - name: Create MLE_HOME layout
@@ -44,9 +48,9 @@ jobs:
         shell: cmd
         run: |
           cd mlert\win32\build\msvc17
-          msbuild mlert.sln /p:Configuration=Release /p:Platform=x64
+          msbuild mlert.sln /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mle-core-mlert-windows-Release
+          name: mle-core-mlert-windows-${{ matrix.configuration }}
           path: ${{ env.MLE_ROOT }}

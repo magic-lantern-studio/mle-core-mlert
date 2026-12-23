@@ -82,6 +82,12 @@ namespace {
 // The input is written to this file: the loaders read files.
 std::string g_inputPath;
 
+#if defined(_WIN32)
+#define MLERT_NULL_DEVICE "NUL"
+#else
+#define MLERT_NULL_DEVICE "/dev/null"
+#endif
+
 #if defined(MLE_DIGITAL_WORKPRINT)
 MleGroup *createGroup() { return new MleGroup; }
 MleScene *createScene() { return new MleScene; }
@@ -136,7 +142,13 @@ void load()
 
 extern "C" int LLVMFuzzerInitialize(int *, char ***)
 {
+#if defined(_WIN32)
+    const char *temp = getenv("TEMP");
+    g_inputPath = std::string(temp != NULL ? temp : ".") + "/fuzzMlertLoad_" +
+        std::to_string(getpid()) + ".input";
+#else
     g_inputPath = "/tmp/fuzzMlertLoad_" + std::to_string(getpid()) + ".input";
+#endif
 
     // As the unit tests do (it registers the datatypes of the workprint).
     initMlertTest();
@@ -166,7 +178,7 @@ extern "C" int LLVMFuzzerInitialize(int *, char ***)
 #endif
 
     // The chunk parser traces the opcodes on stdout.
-    if (freopen("/dev/null", "w", stdout) == NULL)
+    if (freopen(MLERT_NULL_DEVICE, "w", stdout) == NULL)
         return 1;
     return 0;
 }

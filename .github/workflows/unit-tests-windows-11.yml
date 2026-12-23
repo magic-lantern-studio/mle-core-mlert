@@ -1,0 +1,70 @@
+name: Unit Tests (Windows 11)
+
+# Run the unit tests after the Windows build has completed successfully.
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Windows, Visual Studio 2022)" ]
+    types: [ completed ]
+    branches: [ main, master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}\MagicLantern
+
+jobs:
+  unit-tests:
+    name: ${{ matrix.os }} Unit Tests (${{ matrix.flavor }}, ${{ matrix.configuration }})
+    # The only Windows 11 image that GitHub hosts runs on Arm, where Windows 11
+    # emulates x64. Windows Server 2022 runs the same x64 tests natively.
+    runs-on: ${{ matrix.os }}
+    # Skip the tests if the build failed or was cancelled.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-11-arm, windows-2022 ]
+        configuration: [ Debug, Release ]
+        # Windows has no inventor flavor.
+        flavor: [ runtime, rehearsal ]
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Show the Windows version
+        shell: pwsh
+        run: Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, OSArchitecture
+
+      # Download what the Windows build installed into MLE_ROOT: the libraries
+      # of mle-core-mlert, with mle-core-dpp, mle-core-dwp, mle-core-math and
+      # mle-core-util. When started manually, the latest successful build is
+      # used.
+      - name: Download mle-core-mlert artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-core-mlert-windows-${{ matrix.configuration }} \
+            --dir "$MLE_ROOT"
+          ls -R "$MLE_ROOT"
+
+      # The tests use Google Test, which CMake downloads.
+      - name: Build unit tests
+        shell: bash
+        run: |
+          cmake -S mlert/test/win32/libMLERT-test -B build/libMLERT-test -A x64 \
+            -DMLERT_FLAVOR=${{ matrix.flavor }} \
+            -DMLERT_REQUIRE_DLL_TEST=${{ matrix.flavor == 'rehearsal' }}
+          cmake --build build/libMLERT-test --config ${{ matrix.configuration }} --parallel 4
+
+      - name: Run unit tests
+        shell: bash
+        run: >
+          ctest --test-dir build/libMLERT-test -C ${{ matrix.configuration }}
+          --output-on-failure --parallel 4 --no-tests=error
