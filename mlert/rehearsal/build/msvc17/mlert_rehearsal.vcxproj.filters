@@ -22,6 +22,9 @@
     <ClCompile Include="..\..\..\common\src\foundation\MleGroup.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\src\foundation\MleEvent.cxx">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\common\src\foundation\MleEventDispatcher.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>

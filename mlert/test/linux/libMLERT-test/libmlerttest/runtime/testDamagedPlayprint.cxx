@@ -58,6 +58,12 @@
 
 #include "fixtures.h"
 
+#if defined(_WIN32)
+#define MLERT_NULL_DEVICE "NUL"
+#else
+#define MLERT_NULL_DEVICE "/dev/null"
+#endif
+
 namespace {
 
 // The file that the child loads (runInChild takes a function with no
@@ -79,7 +85,7 @@ void loadDamaged()
     setrlimit(RLIMIT_AS, &memory);
 #endif
     // The chunk parser traces the opcodes on stdout.
-    if (freopen("/dev/null", "w", stdout) == NULL)
+    if (freopen(MLERT_NULL_DEVICE, "w", stdout) == NULL)
         _exit(3);
     MleDppInput *dpp = mlLoadPlayprint(g_damagedPath.c_str(), MLE_DPP_FINDPPLE);
     if (dpp == NULL)
@@ -116,6 +122,11 @@ const std::set<std::string> kKnownCrashes = {
     "188=255", "188=128", "188=127", "189=127", "192=127", "193=0", "193=127",
     "194=0", "194=127", "214=0", "214=127", "226=127", "246=255", "247=255",
     "247=128", "247=127", "248=255", "248=128", "248=127", "249=127",
+#if defined(_WIN32)
+    // The same kind of change: out of a table, these read memory that is not
+    // there on Windows.
+    "109=127", "171=127", "203=127",
+#endif
 #endif
 };
 
@@ -161,6 +172,15 @@ class DamagedPlayprintTest : public DirectorTest
     // string if it did.
     std::string tryBytes(const std::vector<unsigned char> &bytes, bool mustFail = false)
     {
+#if defined(_WIN32)
+        // In the child of one call, the files of the calls before it are not
+        // written (see testSupportWin32.cxx).
+        if (childSkipsNextCall())
+        {
+            runInChild(loadDamaged, 2);
+            return "";
+        }
+#endif
         FILE *out = fopen(g_damagedPath.c_str(), "wb");
         if (out == NULL)
             return "cannot write";

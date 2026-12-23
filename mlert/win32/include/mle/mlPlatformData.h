@@ -59,6 +59,17 @@ class MleWin32PlatformData : public MlePlatformData
 {
   public:
 
+    /**
+     * @brief The constructor. There is no window and no input manager yet
+     * (a manager asserts that there is none when it is made).
+     */
+    MleWin32PlatformData()
+      : m_appInstance(NULL), m_appName(), m_appTitle(), m_playprint(),
+        m_winStyle(0), m_defaultWinWidth(0), m_defaultWinHeight(0),
+        m_widget(NULL), m_focusEventHandlerRefCount(0),
+        m_keyboardManager(FALSE), m_mouseManager(FALSE), m_joystickManager(FALSE)
+    {}
+
     HINSTANCE m_appInstance;       /* Passed in from WinMain   */
     char      m_appName[9];        /* Derived from appInstance */
     char      m_appTitle[41];      /* Derived from appInstance */

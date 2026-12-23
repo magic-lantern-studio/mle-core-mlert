@@ -159,33 +159,33 @@ TEST(MleActorTest, TestActorProperties) {
     EXPECT_EQ(4,ages->size());
 
     // Testing position property.
-    EXPECT_EQ(100.0,tActor->position[0]);
-    EXPECT_EQ(50.0,tActor->position[1]);
-    EXPECT_EQ(250.0,tActor->position[2]);
+    EXPECT_EQ(100.0,mlScalarToFloat(tActor->position[0]));
+    EXPECT_EQ(50.0,mlScalarToFloat(tActor->position[1]));
+    EXPECT_EQ(250.0,mlScalarToFloat(tActor->position[2]));
 
     // Test global setter.
-    MlVector3 newPosition(0.0, 0.0, 1.0);
+    MlVector3 newPosition(ML_SCALAR(0.0), ML_SCALAR(0.0), ML_SCALAR(1.0));
     TestActor::setProperty(tActor, "position", (unsigned char *)&newPosition);
     // Test direct access to member.
-    EXPECT_EQ(0.0,tActor->position[0]);
-    EXPECT_EQ(0.0,tActor->position[1]);
-    EXPECT_EQ(1.0,tActor->position[2]);
+    EXPECT_EQ(0.0,mlScalarToFloat(tActor->position[0]));
+    EXPECT_EQ(0.0,mlScalarToFloat(tActor->position[1]));
+    EXPECT_EQ(1.0,mlScalarToFloat(tActor->position[2]));
     // Test instance getter.
     MlVector3 positionResult = tActor->getPositionProperty();
-    EXPECT_EQ(0.0,positionResult[0]);
-    EXPECT_EQ(0.0,positionResult[1]);
-    EXPECT_EQ(1.0,positionResult[2]);
+    EXPECT_EQ(0.0,mlScalarToFloat(positionResult[0]));
+    EXPECT_EQ(0.0,mlScalarToFloat(positionResult[1]));
+    EXPECT_EQ(1.0,mlScalarToFloat(positionResult[2]));
     // Test instance setter.
-    newPosition[0] = 1.0;
+    newPosition[0] = ML_SCALAR(1.0);
     tActor->setPositionProperty(newPosition);
-    EXPECT_EQ(1.0,tActor->position[0]);
-    EXPECT_EQ(0.0,tActor->position[1]);
-    EXPECT_EQ(1.0,tActor->position[2]);
+    EXPECT_EQ(1.0,mlScalarToFloat(tActor->position[0]));
+    EXPECT_EQ(0.0,mlScalarToFloat(tActor->position[1]));
+    EXPECT_EQ(1.0,mlScalarToFloat(tActor->position[2]));
     // Test global getter.
     TestActor::getProperty(tActor, "position", (unsigned char **)&positionResult);
-    EXPECT_EQ(1.0,positionResult[0]);
-    EXPECT_EQ(0.0,positionResult[1]);
-    EXPECT_EQ(1.0,positionResult[2]);
+    EXPECT_EQ(1.0,mlScalarToFloat(positionResult[0]));
+    EXPECT_EQ(0.0,mlScalarToFloat(positionResult[1]));
+    EXPECT_EQ(1.0,mlScalarToFloat(positionResult[2]));
 
     // Testing orientation property.
     EXPECT_EQ(ML_SCALAR_ZERO,tActor->orientation[0]);
@@ -194,19 +194,19 @@ TEST(MleActorTest, TestActorProperties) {
     EXPECT_EQ(ML_SCALAR_ONE,tActor->orientation[3]);
 
     // Testing farClipping property.
-    EXPECT_EQ(1.0,tActor->farClipping);
+    EXPECT_EQ(1.0,mlScalarToFloat(tActor->farClipping));
 
     // Testing nearClipping property.
-    EXPECT_EQ(-1.0,tActor->nearClipping);
+    EXPECT_EQ(-1.0,mlScalarToFloat(tActor->nearClipping));
 
     // Testing aspectRatio property.
-    EXPECT_EQ(0.75,tActor->aspectRatio);
+    EXPECT_EQ(0.75,mlScalarToFloat(tActor->aspectRatio));
 
     // Testing cameraHeight property.
     EXPECT_EQ(0,tActor->cameraType);
 
     // Testing viewHeight property.
-    EXPECT_EQ(75.0,tActor->viewHeight);
+    EXPECT_EQ(75.0,mlScalarToFloat(tActor->viewHeight));
 
     delete tActor;
 }
@@ -220,25 +220,25 @@ TEST(MleActorTest, TestActorPropertiesUpdate) {
     EXPECT_TRUE(dwpVec3.isa(MleDwpVector3::typeId));
 
     MlVector3 vector;
-    vector[0] = 0.0f;
-    vector[1] = 0.0f;
-    vector[2] = 0.0f;
+    vector[0] = ML_SCALAR(0.0f);
+    vector[1] = ML_SCALAR(0.0f);
+    vector[2] = ML_SCALAR(0.0f);
     MleDwpDataUnion data;
     dwpVec3.set(&data, &vector);
     MlVector3 vtmp;
     dwpVec3.get(&data, &vtmp);
-    EXPECT_EQ(0.0, vtmp[0]);
-    EXPECT_EQ(0.0, vtmp[1]);
-    EXPECT_EQ(0.0, vtmp[2]);
+    EXPECT_EQ(0.0,mlScalarToFloat(vtmp[0]));
+    EXPECT_EQ(0.0,mlScalarToFloat(vtmp[1]));
+    EXPECT_EQ(0.0,mlScalarToFloat(vtmp[2]));
 
     TestActor *tActor = new TestActor();
     ASSERT_TRUE(tActor != NULL);
 
     tActor->poke("position", &data);
     MlVector3 position = tActor->getPositionProperty();
-    EXPECT_EQ(vector[0], position[0]);
-    EXPECT_EQ(vector[1], position[1]);
-    EXPECT_EQ(vector[2], position[2]);
+    EXPECT_EQ(mlScalarToFloat(vector[0]), mlScalarToFloat(position[0]));
+    EXPECT_EQ(mlScalarToFloat(vector[1]), mlScalarToFloat(position[1]));
+    EXPECT_EQ(mlScalarToFloat(vector[2]), mlScalarToFloat(position[2]));
 
     delete tActor;
 }
@@ -253,26 +253,26 @@ TEST(MleActorTest, TheTransformIsReadFromAndWrittenToTheProperties) {
 
 	MlTransform t;
 	actor->getTransform(t);
-	EXPECT_EQ(t[3][0], 100.0f);
-	EXPECT_EQ(t[3][1], 50.0f);
-	EXPECT_EQ(t[3][2], 250.0f);
-	EXPECT_EQ(t[0][0], 1.0f);
+	EXPECT_EQ(mlScalarToFloat(t[3][0]), 100.0f);
+	EXPECT_EQ(mlScalarToFloat(t[3][1]), 50.0f);
+	EXPECT_EQ(mlScalarToFloat(t[3][2]), 250.0f);
+	EXPECT_EQ(mlScalarToFloat(t[0][0]), 1.0f);
 
 	// A quarter turn about z, and a move.
 	MlTransform wanted;
 	wanted.makeIdentity();
-	wanted[0][0] = 0; wanted[0][1] = 1;
-	wanted[1][0] = -1; wanted[1][1] = 0;
-	wanted[3][0] = 1; wanted[3][1] = 2; wanted[3][2] = 3;
+	wanted[0][0] = ML_SCALAR(0); wanted[0][1] = ML_SCALAR(1);
+	wanted[1][0] = ML_SCALAR(-1); wanted[1][1] = ML_SCALAR(0);
+	wanted[3][0] = ML_SCALAR(1); wanted[3][1] = ML_SCALAR(2); wanted[3][2] = ML_SCALAR(3);
 	actor->setPropDataset(MLE_PROP_DATASET_TRANSFORM, &wanted);
-	EXPECT_EQ(actor->position[0], 1.0f);
-	EXPECT_EQ(actor->position[1], 2.0f);
-	EXPECT_EQ(actor->position[2], 3.0f);
+	EXPECT_EQ(mlScalarToFloat(actor->position[0]), 1.0f);
+	EXPECT_EQ(mlScalarToFloat(actor->position[1]), 2.0f);
+	EXPECT_EQ(mlScalarToFloat(actor->position[2]), 3.0f);
 
 	actor->getTransform(t);
 	for (int i = 0; i < 4; i++)
 		for (int j = 0; j < 3; j++)
-			EXPECT_NEAR(t[i][j], wanted[i][j], 1e-5) << i << "," << j;
+			EXPECT_NEAR(mlScalarToFloat(t[i][j]), mlScalarToFloat(wanted[i][j]), 1e-5) << i << "," << j;
 
 	delete actor;
 }

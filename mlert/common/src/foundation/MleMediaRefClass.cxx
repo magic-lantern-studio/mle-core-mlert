@@ -51,16 +51,7 @@
 // This registry is indexed by mediaref class names and holds a pointer
 // to a function that creates an instance of the mediaref class.
 //
-#if defined(_WINDOWS)
-// Make sure that the registry can be shared if the library is
-// included as part of a DLL.
-#pragma data_seg( ".GLOBALS" )
-#endif
 MleDwpStrKeyDict MleMediaRefClass::g_registry(20);
-#if defined(_WINDOWS)
-#pragma data_seg()
-#pragma comment(linker, "/section:.GLOBALS,rws")
-#endif
 
 // Declare the DSO loader for mediaref classes.
 MleDSOLoader MleMediaRefClass::g_loader;

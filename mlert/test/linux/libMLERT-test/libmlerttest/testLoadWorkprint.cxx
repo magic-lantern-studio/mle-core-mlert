@@ -200,17 +200,17 @@ TEST_F(LoadWorkprintTest, TheActorsHaveTheirPropertiesAndThoseOfTheirTemplate)
     ASSERT_TRUE(group != NULL);
     TestActor *first = (TestActor *)(*group)[0];
     EXPECT_EQ(3, first->cameraType);
-    EXPECT_FLOAT_EQ(10.0f, first->position[0]);
-    EXPECT_FLOAT_EQ(20.0f, first->position[1]);
-    EXPECT_FLOAT_EQ(30.0f, first->position[2]);
+    EXPECT_FLOAT_EQ(10.0f, mlScalarToFloat(first->position[0]));
+    EXPECT_FLOAT_EQ(20.0f, mlScalarToFloat(first->position[1]));
+    EXPECT_FLOAT_EQ(30.0f, mlScalarToFloat(first->position[2]));
     // Not set in the workprint: what the constructor gave.
     TestActor *second = (TestActor *)(*group)[1];
     EXPECT_EQ(4, second->cameraType);
-    EXPECT_FLOAT_EQ(100.0f, second->position[0]);
+    EXPECT_FLOAT_EQ(100.0f, mlScalarToFloat(second->position[0]));
     // The template is applied first, then the properties of the actor.
     TestActor *templated = (TestActor *)(*group)[3];
     EXPECT_EQ(77, templated->cameraType);
-    EXPECT_FLOAT_EQ(6.0f, templated->position[0]);
+    EXPECT_FLOAT_EQ(6.0f, mlScalarToFloat(templated->position[0]));
     delete group;
 }
 
@@ -237,9 +237,9 @@ TEST_F(LoadWorkprintTest, TheSetOfTheBindingIsLoadedOnceWithItsProperties)
     EXPECT_EQ(1, TestSet::s_initCount);
     TestSet *set = (TestSet *)MleSet::getInstanceRegistry()->find("theSet");
     ASSERT_TRUE(set != NULL);
-    EXPECT_FLOAT_EQ(1.0f, set->setPosition[0]);
-    EXPECT_FLOAT_EQ(2.0f, set->setPosition[1]);
-    EXPECT_FLOAT_EQ(640.0f, set->setSize[0]);
+    EXPECT_FLOAT_EQ(1.0f, mlScalarToFloat(set->setPosition[0]));
+    EXPECT_FLOAT_EQ(2.0f, mlScalarToFloat(set->setPosition[1]));
+    EXPECT_FLOAT_EQ(640.0f, mlScalarToFloat(set->setSize[0]));
     // The role of the actor is given the set while the group is loaded.
     EXPECT_EQ((MleSet *)set, (*group)[0]->getRole()->m_set);
     EXPECT_EQ((MleSet *)set, (*group)[1]->getRole()->m_set);

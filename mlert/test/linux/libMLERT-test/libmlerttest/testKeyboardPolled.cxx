@@ -55,13 +55,31 @@
 #include "mle/MleKeyboardPolled.h"
 #undef private
 
+#if defined(_MSC_VER)
+// The names that MSVC gives members have their access in them: these are the
+// public names that the tests use, for the private members of the library.
+#pragma comment(linker, "/alternatename:?keyWentDown@MleKeyboardPolled@@QEAAXI@Z=?keyWentDown@MleKeyboardPolled@@AEAAXI@Z")
+#pragma comment(linker, "/alternatename:?keyWentUp@MleKeyboardPolled@@QEAAXI@Z=?keyWentUp@MleKeyboardPolled@@AEAAXI@Z")
+#endif
+
 #include "fixtures.h"
 
+#if defined(_WIN32)
+// The keys are Windows virtual key codes, and the platform data of a Windows
+// title is MleWin32PlatformData.
+#if !defined(MLE_REHEARSAL)
+typedef MleWin32PlatformData MleIvPlatformData;
+#endif
+const unsigned int kKeyA = 0x41;
+const unsigned int kKeyB = 0x42;
+const unsigned int kKeyReturn = 0x0D;
+#else
 // The keys are X key symbols (MleKeyMap.h defines the MLE_KEY_ symbols only
 // for an Xt, Qt or Windows build).
 const unsigned int kKeyA = 0x41;
 const unsigned int kKeyB = 0x42;
 const unsigned int kKeyReturn = 0xFF0D;
+#endif
 
 namespace {
 
@@ -184,6 +202,10 @@ TEST_F(KeyboardTest, TheKeyboardIsActiveWhenThePlatformSaysSo)
 {
     MleKeyboardPolled keyboard;
     EXPECT_FALSE(keyboard.keyboardIsActive());
+#if defined(_WIN32)
+    // Windows asks which window has the focus, and there is none.
+    EXPECT_FALSE(keyboard.keyboardIsActive());
+#else
     m_platform->m_keyboardActive = TRUE;
 #if defined(MLE_REHEARSAL)
     // The rehearsal player sets it from the focus of its window.
@@ -191,6 +213,7 @@ TEST_F(KeyboardTest, TheKeyboardIsActiveWhenThePlatformSaysSo)
 #else
     // There is no window system in this build: it is never active.
     EXPECT_FALSE(keyboard.keyboardIsActive());
+#endif
 #endif
 }
 
@@ -205,8 +228,10 @@ TEST(KeyboardPlatformTest, ThePlatformDataHasNoManagerWhenItIsMade)
     EXPECT_FALSE(platform->hasMouseManager());
     EXPECT_FALSE(platform->hasJoystickManager());
     EXPECT_EQ(0, platform->m_focusEventHandlerRefCount);
+#if !defined(_WIN32) || defined(MLE_REHEARSAL)
     EXPECT_FALSE(platform->m_inFocus);
     EXPECT_FALSE(platform->m_keyboardActive);
+#endif
     EXPECT_TRUE(platform->m_widget == NULL);
     platform->~MleIvPlatformData();
 }

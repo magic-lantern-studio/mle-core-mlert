@@ -34,8 +34,10 @@
 #include <string.h>
 #include <signal.h>
 #include <unistd.h>
+#ifndef _WIN32
 #include <sys/resource.h>
 #include <sys/wait.h>
+#endif
 
 #include <malloc.h>
 
@@ -69,6 +71,9 @@ void DirectorTest::TearDown()
 }
 
 
+// Windows has no fork(): its runInChild() is in
+// ../../win32/libMLERT-test/compat/testSupportWin32.cxx.
+#ifndef _WIN32
 ChildResult runInChild(void (*fn)(void), unsigned int seconds)
 {
     ChildResult result = { false, -1, 0 };
@@ -107,6 +112,7 @@ ChildResult runInChild(void (*fn)(void), unsigned int seconds)
         result.signal = WTERMSIG(status);
     return result;
 }
+#endif
 
 
 size_t heapBytesInUse()

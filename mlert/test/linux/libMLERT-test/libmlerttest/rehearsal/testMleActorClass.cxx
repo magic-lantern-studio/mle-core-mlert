@@ -180,9 +180,9 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	MlePropertyEntry *memberEntry = positionMember->getEntry();
 	EXPECT_STREQ("position", memberEntry->name);
 	memberEntry->getProperty(tActor, memberEntry->name, (unsigned char **)&position);
-    EXPECT_EQ(100.0,position[0]);
-    EXPECT_EQ(50.0,position[1]);
-    EXPECT_EQ(250.0,position[2]);
+    EXPECT_EQ(100.0,mlScalarToFloat(position[0]));
+    EXPECT_EQ(50.0,mlScalarToFloat(position[1]));
+    EXPECT_EQ(250.0,mlScalarToFloat(position[2]));
 
 	// Test registered orientation member access.
 	const MleActorMember *orientationMember = tActorClass->findMember("orientation");
@@ -191,10 +191,10 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	memberEntry = orientationMember->getEntry();
 	EXPECT_STREQ("orientation", memberEntry->name);
 	memberEntry->getProperty(tActor, memberEntry->name, (unsigned char **)&orientation);
-	EXPECT_EQ(ML_SCALAR_ZERO,orientation[0]);
-	EXPECT_EQ(ML_SCALAR_ZERO,orientation[1]);
-	EXPECT_EQ(ML_SCALAR_ZERO,orientation[2]);
-	EXPECT_EQ(ML_SCALAR_ONE,orientation[3]);
+	EXPECT_EQ(mlScalarToFloat(ML_SCALAR_ZERO),mlScalarToFloat(orientation[0]));
+	EXPECT_EQ(mlScalarToFloat(ML_SCALAR_ZERO),mlScalarToFloat(orientation[1]));
+	EXPECT_EQ(mlScalarToFloat(ML_SCALAR_ZERO),mlScalarToFloat(orientation[2]));
+	EXPECT_EQ(mlScalarToFloat(ML_SCALAR_ONE),mlScalarToFloat(orientation[3]));
 
 	// Test registered nearClipping member access.
 	const MleActorMember *nearClippingMember = tActorClass->findMember("nearClipping");
@@ -203,7 +203,7 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	memberEntry = nearClippingMember->getEntry();
 	EXPECT_STREQ("nearClipping", memberEntry->name);
 	memberEntry->getProperty(tActor, memberEntry->name, (unsigned char **)&nearClipping);
-	EXPECT_EQ(-1.0,nearClipping);
+	EXPECT_EQ(-1.0,mlScalarToFloat(nearClipping));
 
 	// Test registered farClipping member access.
 	const MleActorMember *farClippingMember = tActorClass->findMember("farClipping");
@@ -212,7 +212,7 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	memberEntry = farClippingMember->getEntry();
 	EXPECT_STREQ("farClipping", memberEntry->name);
 	memberEntry->getProperty(tActor, memberEntry->name, (unsigned char **)&farClipping);
-	EXPECT_EQ(1.0,farClipping);
+	EXPECT_EQ(1.0,mlScalarToFloat(farClipping));
 
 	// Test registered aspectRatio member access.
 	const MleActorMember *aspectRatioMember = tActorClass->findMember("aspectRatio");
@@ -221,7 +221,7 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	memberEntry = aspectRatioMember->getEntry();
 	EXPECT_STREQ("aspectRatio", memberEntry->name);
 	memberEntry->getProperty(tActor, memberEntry->name, (unsigned char **)&aspectRatio);
-	EXPECT_EQ(0.75,aspectRatio);
+	EXPECT_EQ(0.75,mlScalarToFloat(aspectRatio));
 
 	// Test registered cameraType member access.
 	const MleActorMember *cameraTypeMember = tActorClass->findMember("cameraType");
@@ -239,7 +239,7 @@ TEST(MleActorClassTest, RegisterActorClass) {
 	memberEntry = viewHeightMember->getEntry();
 	EXPECT_STREQ("viewHeight", memberEntry->name);
 	memberEntry->getProperty(tActor, memberEntry->name, (unsigned char **)&viewHeight);
-	EXPECT_EQ(75,viewHeight);
+	EXPECT_EQ(75,mlScalarToFloat(viewHeight));
 
 	// Test for non-registered property
 	const MleActorMember *idMember = tActorClass->findMember("id");
