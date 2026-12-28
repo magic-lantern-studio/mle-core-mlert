@@ -149,7 +149,7 @@ public class SchedulerTest extends TestCase
         for (int i = 0; i < 3; i++)
         {
             String str1 = new String("Test Phase ");
-            Integer phaseId = new Integer(i+1);
+            Integer phaseId = Integer.valueOf(i+1);
             String name = str1.concat(phaseId.toString());
             MlePhase phase = new MlePhase(name,SchedulerTest.m_numTasks);
             MleTask task;
@@ -194,7 +194,7 @@ public class SchedulerTest extends TestCase
         for (int i = 0; i < 3; i++)
         {
             String str1 = new String("Test Phase ");
-            Integer phaseId = new Integer(i+1);
+            Integer phaseId = Integer.valueOf(i+1);
             String name = str1.concat(phaseId.toString());
             MlePhase phase = scheduler.getPhase(name);
             

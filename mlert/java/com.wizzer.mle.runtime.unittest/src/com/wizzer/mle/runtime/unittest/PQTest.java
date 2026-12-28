@@ -97,16 +97,16 @@ public class PQTest extends TestCase
 	    pq.addElement(new MlePQElement(3,null));
 	    IMleElement n3 = pq.getMaxElement();
 	    //System.out.println("3 /" + n3);
-	    TestCase.assertEquals(new Integer(3).toString(),n3.toString());
+	    TestCase.assertEquals(Integer.toString(3),n3.toString());
 	  
 	    pq.addElement(new MlePQElement(5,null));
 	    pq.addElement(new MlePQElement(2,null));
 	    MlePQElement n5 = (MlePQElement)pq.getMaxElement();
 	    //System.out.println("5 / " + n5);
-	    TestCase.assertEquals(new Integer(5).toString(),n5.toString());
+	    TestCase.assertEquals(Integer.toString(5),n5.toString());
 	    MlePQElement n2 = (MlePQElement)pq.getMaxElement();
 	    //System.out.println("2 / " + n2);
-	    TestCase.assertEquals(new Integer(2).toString(),n2.toString());
+	    TestCase.assertEquals(Integer.toString(2),n2.toString());
 	  
 	    pq.addElement(new MlePQElement(4,null));
 	    pq.addElement(new MlePQElement(7,null));
@@ -114,8 +114,8 @@ public class PQTest extends TestCase
 	    //System.out.println("4 / " + pq.getMaxElement());
 	    MlePQElement n7 = (MlePQElement)pq.getMaxElement();
 	    MlePQElement n4 = (MlePQElement)pq.getMaxElement();
-	    TestCase.assertEquals(new Integer(7).toString(),n7.toString());
-	    TestCase.assertEquals(new Integer(4).toString(),n4.toString());
+	    TestCase.assertEquals(Integer.toString(7),n7.toString());
+	    TestCase.assertEquals(Integer.toString(4),n4.toString());
 	}
 	
 	/**
@@ -138,7 +138,7 @@ public class PQTest extends TestCase
 	    {
 	        IMleElement element = pq.getMaxElement();
 	        //System.out.println(i + " / " + element.toString());
-	        TestCase.assertEquals(new Integer(i).toString(),element.toString());
+	        TestCase.assertEquals(Integer.toString(i),element.toString());
 	    }
 
 	}
@@ -211,11 +211,11 @@ public class PQTest extends TestCase
 	    pq.insert(new MlePQElement(5,null));
 	    
 	    IMleElement element = pq.remove();
-	    TestCase.assertEquals(new Integer(9).toString(),element.toString());
+	    TestCase.assertEquals(Integer.toString(9),element.toString());
 	    
 	    IMleElement[] elements = pq.remove(5);
 	    for (int i = 0; i < 5; i++)
-	        TestCase.assertEquals(new Integer(5).toString(),elements[i].toString());
+	        TestCase.assertEquals(Integer.toString(5),elements[i].toString());
 	}
 	
 	/**
@@ -238,7 +238,7 @@ public class PQTest extends TestCase
 	    result = MlePQ.join(pq1,pq2);
 	    
 	    IMleElement element = result.remove();
-	    TestCase.assertEquals(new Integer(34).toString(),element.toString());
+	    TestCase.assertEquals(Integer.toString(34),element.toString());
 	}
 	
 	/**
@@ -256,7 +256,7 @@ public class PQTest extends TestCase
 	    pq.changeItem(pq.findItem(5),56);
 	    
 	    IMleElement element = pq.remove();
-	    TestCase.assertEquals(new Integer(56).toString(),element.toString());
+	    TestCase.assertEquals(Integer.toString(56),element.toString());
 	}
 
 	
@@ -284,7 +284,7 @@ public class PQTest extends TestCase
 	    pq.destroy();
 	    
 	    IMleElement element = pq.remove();
-	    TestCase.assertEquals(new Integer(6).toString(),element.toString());
+	    TestCase.assertEquals(Integer.toString(6),element.toString());
 	}
 
 }
