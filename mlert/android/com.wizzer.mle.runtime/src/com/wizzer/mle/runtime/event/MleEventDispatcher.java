@@ -301,35 +301,23 @@ public class MleEventDispatcher
         {
             // It doesn't, so create a new one.
             node = new EventNode();
-            if (node != null)
-            {
-                // Initialize the node.
-                node.m_event = event;
-                node.m_callbacks = new MlePQ(MlePQ.MLE_INC_QSIZE);
-                node.m_isEnabled = true;
-                 
-                addEventNode(node);
-            } else {
-                throw new MleRuntimeException("MleEventDispatcher: Unable to install event callback.");
-            }
+            // Initialize the node.
+            node.m_event = event;
+            node.m_callbacks = new MlePQ(MlePQ.MLE_INC_QSIZE);
+            node.m_isEnabled = true;
+             
+            addEventNode(node);
         }
 
         // Install callback.
         EventCBNode cbNode = new EventCBNode();
-        if (cbNode != null)
-        {
-            cbNode.m_callback = callback;
-            cbNode.m_clientData = clientData;
-            cbNode.m_isEnabled = true;
+        cbNode.m_callback = callback;
+        cbNode.m_clientData = clientData;
+        cbNode.m_isEnabled = true;
 
-            // Add callback node to priority queue.
-            MlePQElement item = new MlePQElement(0,cbNode);
-            node.m_callbacks.insert(item);
-        } else
-        {
-            throw new MleRuntimeException("MleEventDispatcher: Unable to install event callback.");
-        }
-
+        // Add callback node to priority queue.
+        MlePQElement item = new MlePQElement(0,cbNode);
+        node.m_callbacks.insert(item);
         return(cbNode);
     }
 

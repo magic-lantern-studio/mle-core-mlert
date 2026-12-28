@@ -334,16 +334,12 @@ public class MleDppReader
         }
 
         newEntry = m_TOC.new MleDppTOCEntry();
-        if (newEntry != null)
-        {
-            // Add new entry to table of contents.
-            newEntry.m_label = label;
-            newEntry.m_offset = offset;
-            
-            m_TOC.m_entries.addElement(newEntry);
-            m_numTOCUsed++;
-        } else
-            throw new MleDppException("Unable to allocate a new DPP TOC entry.");
+        // Add new entry to table of contents.
+        newEntry.m_label = label;
+        newEntry.m_offset = offset;
+
+        m_TOC.m_entries.addElement(newEntry);
+        m_numTOCUsed++;
 
         return(retValue);
     }

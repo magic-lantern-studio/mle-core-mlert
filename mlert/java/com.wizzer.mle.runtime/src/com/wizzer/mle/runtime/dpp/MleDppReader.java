@@ -318,17 +318,13 @@ public class MleDppReader
             throw new MleDppException("Reserved DPP TOC entries are full.");
         }
 
+        // Add new entry to table of contents.
         newEntry = m_TOC.new MleDppTOCEntry();
-        if (newEntry != null)
-        {
-            // Add new entry to table of contents.
-            newEntry.m_label = label;
-            newEntry.m_offset = offset;
-            
-            m_TOC.m_entries.addElement(newEntry);
-            m_numTOCUsed++;
-        } else
-            throw new MleDppException("Unable to allocate a new DPP TOC entry.");
+        newEntry.m_label = label;
+        newEntry.m_offset = offset;
+
+        m_TOC.m_entries.addElement(newEntry);
+        m_numTOCUsed++;
 
         return(retValue);
     }
