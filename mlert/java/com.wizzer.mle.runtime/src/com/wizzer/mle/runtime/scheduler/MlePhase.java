@@ -56,7 +56,7 @@ import java.util.*;
 public class MlePhase extends Object
 {
     // The list of tasks.
-    private Vector m_tasks;
+    private Vector<MleTask> m_tasks;
     // The name of the phase.
     private String m_name;
 
@@ -66,7 +66,7 @@ public class MlePhase extends Object
     public MlePhase()
     {
         m_name = null;
-        m_tasks = new Vector();
+        m_tasks = new Vector<>();
     }
     
     /**
@@ -80,7 +80,7 @@ public class MlePhase extends Object
     public MlePhase(String name)
     {
         m_name = name;
-        m_tasks = new Vector();
+        m_tasks = new Vector<>();
     }
     
     /**
@@ -93,7 +93,7 @@ public class MlePhase extends Object
     public MlePhase(int numTasks)
     {
         m_name = null;
-        m_tasks = new Vector(numTasks);
+        m_tasks = new Vector<>(numTasks);
     }
     
     /**
@@ -110,7 +110,7 @@ public class MlePhase extends Object
     public MlePhase(String name,int numTasks)
     {
         m_name = name;
-        m_tasks = new Vector(numTasks);
+        m_tasks = new Vector<>(numTasks);
     }
     
     /**
@@ -246,7 +246,7 @@ public class MlePhase extends Object
         MleTask task;
         try
 		{
-            task = (MleTask) m_tasks.elementAt(n);
+            task = m_tasks.elementAt(n);
         } catch (IndexOutOfBoundsException e)
 		{
             task = null;
@@ -272,7 +272,7 @@ public class MlePhase extends Object
         MleTask task = null;
         for (int i = 0; i < m_tasks.size(); i++)
         {
-            MleTask curTask = (MleTask) m_tasks.elementAt(i);
+            MleTask curTask = m_tasks.elementAt(i);
             String curName = curTask.getName();
             if (name.compareTo(curName) == 0)
             {
@@ -300,7 +300,7 @@ public class MlePhase extends Object
         /* Invoke tasks which have been registered. */
         for (int i = 0; i < m_tasks.size(); i++)
         {
-            MleTask task = (MleTask) m_tasks.elementAt(i);
+            MleTask task = m_tasks.elementAt(i);
             task.invoke();
         }
         
@@ -311,7 +311,7 @@ public class MlePhase extends Object
         {
             for (int i = 0; i < m_tasks.size(); i++)
             {
-                MleTask task = (MleTask) m_tasks.elementAt(i);
+                MleTask task = m_tasks.elementAt(i);
                 if (task.isRunning())
                     continue waitForTaskCompletion;
             }

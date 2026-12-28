@@ -60,7 +60,7 @@ import java.util.Vector;
 public class MleScheduler extends Object
 {
     // The number of phases.
-    private Vector m_phases;
+    private Vector<MlePhase> m_phases;
     // Flag indicating that it is ok to exit.
     private boolean m_exitOK;
 
@@ -69,7 +69,7 @@ public class MleScheduler extends Object
      */
     public MleScheduler()
     {
-        m_phases = new Vector();
+        m_phases = new Vector<>();
         m_exitOK = false;
     }
     
@@ -82,7 +82,7 @@ public class MleScheduler extends Object
      */
     public MleScheduler(int numPhases)
     {
-        m_phases = new Vector(numPhases);
+        m_phases = new Vector<>(numPhases);
         m_exitOK = false;
     }
     
@@ -154,7 +154,7 @@ public class MleScheduler extends Object
         MlePhase phase;
         try
 		{
-            phase = (MlePhase) m_phases.elementAt(n);
+            phase = m_phases.elementAt(n);
         } catch (IndexOutOfBoundsException e)
 		{
             phase = null;
@@ -179,7 +179,7 @@ public class MleScheduler extends Object
         MlePhase phase = null;
         for (int i = 0; i < m_phases.size(); i++)
         {
-            MlePhase curPhase = (MlePhase) m_phases.elementAt(i);
+            MlePhase curPhase = m_phases.elementAt(i);
             String curName = curPhase.getName();
             if (name.compareTo(curName) == 0)
             {
@@ -269,7 +269,7 @@ public class MleScheduler extends Object
         for (int i = 0; i < m_phases.size(); i++)
         {
             /* Fork off tasks in task list scheduled for this phase. */ 
-            MlePhase phase = (MlePhase) m_phases.elementAt(i);
+            MlePhase phase = m_phases.elementAt(i);
 
             /* Wait for phase[i] to complete. */
             phase.run();

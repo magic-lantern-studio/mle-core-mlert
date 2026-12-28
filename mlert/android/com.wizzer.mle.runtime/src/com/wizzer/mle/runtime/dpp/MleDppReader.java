@@ -89,7 +89,7 @@ public class MleDppReader
         }
 
         /** The list of Table-of-Contents entries. */
-        public Vector m_entries = new Vector();
+        public Vector<MleDppTOCEntry> m_entries = new Vector<>();
         
         /**
          * The default constructor.

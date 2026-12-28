@@ -609,7 +609,7 @@ public class MleActorGC extends MleChunkReader
 		   	    	System.out.print("copyMediaRef ");
 		   	    }
 		   	    
-		   	    Integer mediaRef = new Integer((int)readIndex());
+		   	    Integer mediaRef = Integer.valueOf((int)readIndex());
 		   	    buf = mediaRef.toString().getBytes();
 		   	    
 		   	    try

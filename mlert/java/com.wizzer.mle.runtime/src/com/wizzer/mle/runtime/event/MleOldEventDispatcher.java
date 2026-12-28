@@ -132,7 +132,7 @@ public class MleOldEventDispatcher extends Object
     }
     
     // The collection of event callbacks by group.
-    private Hashtable m_eventCallbacks = null;
+    private Hashtable<Short, Hashtable<Short, EventCallbackObject>> m_eventCallbacks = null;
     // The event queue.
     private MlePQ m_eventQueue = null;
     
@@ -144,7 +144,7 @@ public class MleOldEventDispatcher extends Object
      */
     public MleOldEventDispatcher()
     {
-        m_eventCallbacks = new Hashtable();
+        m_eventCallbacks = new Hashtable<>();
         m_eventQueue = new MlePQ();
     }
 
@@ -157,7 +157,7 @@ public class MleOldEventDispatcher extends Object
      */
     public MleOldEventDispatcher(int numGroups)
     {
-        m_eventCallbacks = new Hashtable(numGroups);
+        m_eventCallbacks = new Hashtable<>(numGroups);
         m_eventQueue = new MlePQ();
     }
     
@@ -175,25 +175,25 @@ public class MleOldEventDispatcher extends Object
     public boolean addEventCallback(int id, IMleEventCallback cb, Object clientdata,int priority)
     {
         boolean retValue = false;
-        Hashtable cbs;
+        Hashtable<Short, EventCallbackObject> cbs;
 
         short groupId = MleEvent.getGroupId(id);
         short eventId = MleEvent.getEventId(id);
         
-        Short groupKey = new Short(groupId);
+        Short groupKey = Short.valueOf(groupId);
         if (! m_eventCallbacks.containsKey(groupKey))
         {
         	// Create a new collection of event callbacks for the group.
-        	cbs = new Hashtable();
+        	cbs = new Hashtable<>();
         	m_eventCallbacks.put(groupKey,cbs);
         } else
         {
         	// Get the collection of event callbacks for the specified group.
-        	cbs = (Hashtable)m_eventCallbacks.get(groupKey);
+        	cbs = m_eventCallbacks.get(groupKey);
         }
         
         // Check to see if the event has already been added or not.
-        Short eventKey = new Short(eventId);
+        Short eventKey = Short.valueOf(eventId);
         if (! cbs.containsKey(eventKey))
         {
         	// Add the event callback.
@@ -235,14 +235,14 @@ public class MleOldEventDispatcher extends Object
         short groupId = MleEvent.getGroupId(id);
         short eventId = MleEvent.getEventId(id);
 
-        Short groupKey = new Short(groupId);
+        Short groupKey = Short.valueOf(groupId);
         if (m_eventCallbacks.containsKey(groupKey))
         {
         	// Get the collection of callbacks for the specified group.
-        	Hashtable cbs = (Hashtable)m_eventCallbacks.get(groupKey);
+        	Hashtable<Short, EventCallbackObject> cbs = m_eventCallbacks.get(groupKey);
 
             // Check to see if the event callback exists in this group.
-        	Short eventKey = new Short(eventId);
+        	Short eventKey = Short.valueOf(eventId);
             if (cbs.containsKey(eventKey))
             {
             	// Remove the event callback.
@@ -270,18 +270,18 @@ public class MleOldEventDispatcher extends Object
         short groupId = MleEvent.getGroupId(id);
         short eventId = MleEvent.getEventId(id);
 
-        Short groupKey = new Short(groupId);
+        Short groupKey = Short.valueOf(groupId);
         if (m_eventCallbacks.containsKey(groupKey))
         {
         	// Get the collection of callbacks for the specified group.
-        	Hashtable cbs = (Hashtable)m_eventCallbacks.get(groupKey);
+        	Hashtable<Short, EventCallbackObject> cbs = m_eventCallbacks.get(groupKey);
 
             // Check to see if the event callback exists in this group.
-        	Short eventKey = new Short(eventId);
+        	Short eventKey = Short.valueOf(eventId);
             if (cbs.containsKey(eventKey))
             {
             	// Return the event callback object.
-            	eco = (EventCallbackObject)cbs.get(eventKey);
+            	eco = cbs.get(eventKey);
             }
         }
         

@@ -42,6 +42,9 @@ import java.util.EventObject;
  */
 public class MleEvent extends EventObject
 {
+    /** The serialization version identifier. */
+    private static final long serialVersionUID = 1L;
+
     /** The id is invalid. */
     public static final int MLE_EVENT_INVALID_ID = 0xffffffff;
     
@@ -51,7 +54,7 @@ public class MleEvent extends EventObject
     /** The event dispatch type. */
     protected short m_type = IMleEventCallback.MLE_EVENT_DELAYED;
     
-    /** Call data assoicated with the event. */
+    /** Call data associated with the event. */
     protected Object m_calldata = null;
 
 

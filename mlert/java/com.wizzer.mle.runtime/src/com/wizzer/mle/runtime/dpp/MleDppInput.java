@@ -438,7 +438,7 @@ public class MleDppInput extends MleDppReader
             throw new MleDppException("DPP TOC index out of range.");
 
         if (m_TOC != null)
-            entry = (MleDppTOC.MleDppTOCEntry)m_TOC.m_entries.elementAt((int)index);
+            entry = m_TOC.m_entries.elementAt((int)index);
         else
             return(-1);
 

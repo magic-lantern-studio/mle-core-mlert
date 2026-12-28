@@ -57,7 +57,7 @@ import java.util.Vector;
 public class MleGroup extends Object implements IMleGroup
 {
     // The collection of Actors belonging to this group.
-    private Vector m_actors;
+    private Vector<MleActor> m_actors;
 
     /**
      * A factory method for creating a Group.
@@ -75,7 +75,7 @@ public class MleGroup extends Object implements IMleGroup
     public MleGroup()
     {
         super();
-        m_actors = new Vector();
+        m_actors = new Vector<>();
     }
 
     /**
@@ -84,7 +84,7 @@ public class MleGroup extends Object implements IMleGroup
     public MleGroup(int size)
     {
         super();
-        m_actors = new Vector(size);
+        m_actors = new Vector<>(size);
     }
 
     /**

@@ -62,7 +62,7 @@ import java.util.Vector;
 public class MleScene implements IMleScene
 {
     // The collection of Groups belonging to this Scene.
-    private Vector m_groups;
+    private Vector<MleGroup> m_groups;
     // The global Scene.
     private static MleScene g_globalScene = null;
     // The current Scene.
@@ -84,7 +84,7 @@ public class MleScene implements IMleScene
     public MleScene()
     {
         super();
-        m_groups = new Vector();
+        m_groups = new Vector<>();
     }
     
     /**

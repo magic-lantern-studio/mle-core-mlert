@@ -5,18 +5,29 @@
 
 // COPYRIGHT_BEGIN
 //
-//  Copyright (C) 2000-2007  Wizzer Works
+// The MIT License (MIT)
 //
-//  Wizzer Works makes available all content in this file ("Content").
-//  Unless otherwise indicated below, the Content is provided to you
-//  under the terms and conditions of the Common Public License Version 1.0
-//  ("CPL"). A copy of the CPL is available at
+// Copyright (c) 2000-2026 Wizzer Works
 //
-//      http://opensource.org/licenses/cpl1.0.php
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
 //
-//  For purposes of the CPL, "Program" will mean the Content.
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
 //
-//  For information concerning this Makefile, contact Mark S. Millard,
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+//  For information concerning this header file, contact Mark S. Millard,
 //  of Wizzer Works at msm@wizzerworks.com.
 //
 //  More information concerning Wizzer Works may be found at
@@ -30,6 +41,7 @@ package com.wizzer.mle.runtime.core;
 
 // Import standard Java packages.
 import java.util.Vector;
+import java.lang.reflect.InvocationTargetException;
 import java.util.Observable;
 
 
@@ -45,23 +57,23 @@ public class MleTables extends Observable
     private static MleTables g_theTables = null;
     
     /** The collection of Actor properties. */
-    public static Vector g_mleRTActorProperties = null;
+    public static Vector<MleRTPropertyEntry> g_mleRTActorProperties = null;
     /** The collection of Set properties. */
-    public static Vector g_mleRTSetProperties = null;
+    public static Vector<MleRTPropertyEntry> g_mleRTSetProperties = null;
     /** The collection of Actor classes. */
-    public static Vector g_mleRTActorClass = null;
+    public static Vector<MleRTActorClassEntry> g_mleRTActorClass = null;
     /** The collection of Role classes. */
-    public static Vector g_mleRTRoleClass = null;
+    public static Vector<MleRTRoleClassEntry> g_mleRTRoleClass = null;
     /** The collection of Set classes. */
-    public static Vector g_mleRTSetClass = null;
+    public static Vector<MleRTSetClassEntry> g_mleRTSetClass = null;
     /** The collection of Sets. */
-    public static Vector g_mleRTSet = null;
+    public static Vector<MleRTSetEntry> g_mleRTSet = null;
     /** The collection of Group classes. */
-    public static Vector g_mleRTGroupClass = null;
+    public static Vector<MleRTGroupClassEntry> g_mleRTGroupClass = null;
     /** The collection of Scene classes. */
-    public static Vector g_mleRTSceneClass = null;
+    public static Vector<MleRTSceneClassEntry> g_mleRTSceneClass = null;
     /** The collection of MediaRefs. */
-    public static Vector g_mleRTMediaRef = null;
+    public static Vector<MleRTMediaRefEntry> g_mleRTMediaRef = null;
 	/**
 	 * This table gives the playprint chunk number for the corresponding
 	 * set in the mleRTSet table.
@@ -86,15 +98,15 @@ public class MleTables extends Observable
     private MleTables()
     {
         super();
-        g_mleRTActorProperties = new Vector();
-        g_mleRTSetProperties = new Vector();
-        g_mleRTActorClass = new Vector();
-        g_mleRTRoleClass = new Vector();
-        g_mleRTSetClass = new Vector();
-        g_mleRTSet = new Vector();
-        g_mleRTGroupClass = new Vector();
-        g_mleRTSceneClass = new Vector();
-        g_mleRTMediaRef = new Vector();
+        g_mleRTActorProperties = new Vector<>();
+        g_mleRTSetProperties = new Vector<>();
+        g_mleRTActorClass = new Vector<>();
+        g_mleRTRoleClass = new Vector<>();
+        g_mleRTSetClass = new Vector<>();
+        g_mleRTSet = new Vector<>();
+        g_mleRTGroupClass = new Vector<>();
+        g_mleRTSceneClass = new Vector<>();
+        g_mleRTMediaRef = new Vector<>();
     }
     
     /**
@@ -153,8 +165,8 @@ public class MleTables extends Observable
 	        Object actor = null;
 	        try
 	        {
-	            Class actorClass = Class.forName(m_classname);
-	            actor = actorClass.newInstance();
+	            Class<?> actorClass = Class.forName(m_classname);
+	            actor = actorClass.getDeclaredConstructor().newInstance();
 	        } catch (ClassNotFoundException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
@@ -164,6 +176,12 @@ public class MleTables extends Observable
 	        } catch (IllegalAccessException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
+	        } catch (InvocationTargetException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
+	        } catch (NoSuchMethodException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
 	        }
 	        return actor;
 	    }
@@ -190,8 +208,8 @@ public class MleTables extends Observable
 	        Object role = null;
 	        try
 	        {
-	            Class roleClass = Class.forName(m_classname);
-	            role = roleClass.newInstance();
+	            Class<?> roleClass = Class.forName(m_classname);
+	            role = roleClass.getDeclaredConstructor().newInstance();
 	            ((MleRole)role).setActor(actor);
 	        } catch (ClassNotFoundException ex)
 	        {
@@ -203,6 +221,12 @@ public class MleTables extends Observable
 	        } catch (IllegalAccessException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
+	        } catch (InvocationTargetException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
+	        } catch (NoSuchMethodException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
 	        }
 	        return role;
         }
@@ -228,8 +252,8 @@ public class MleTables extends Observable
 	        Object set = null;
 	        try
 	        {
-	            Class setClass = Class.forName(m_classname);
-	            set = setClass.newInstance();
+	            Class<?> setClass = Class.forName(m_classname);
+	            set = setClass.getDeclaredConstructor().newInstance();
 	        } catch (ClassNotFoundException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
@@ -239,6 +263,12 @@ public class MleTables extends Observable
 	        } catch (IllegalAccessException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
+	        } catch (InvocationTargetException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
+	        } catch (NoSuchMethodException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
 	        }
 	        return set;
 	    }
@@ -282,8 +312,8 @@ public class MleTables extends Observable
 	        Object group = null;
 	        try
 	        {
-	            Class groupClass = Class.forName(m_classname);
-	            group = groupClass.newInstance();
+	            Class<?> groupClass = Class.forName(m_classname);
+	            group = groupClass.getDeclaredConstructor().newInstance();
 	        } catch (ClassNotFoundException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
@@ -293,6 +323,12 @@ public class MleTables extends Observable
 	        } catch (IllegalAccessException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
+	        } catch (InvocationTargetException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
+	        } catch (NoSuchMethodException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
 	        }
 	        return group;
         }
@@ -317,8 +353,8 @@ public class MleTables extends Observable
 	        Object scene = null;
 	        try
 	        {
-	            Class sceneClass = Class.forName(m_classname);
-	            scene = sceneClass.newInstance();
+	            Class<?> sceneClass = Class.forName(m_classname);
+	            scene = sceneClass.getDeclaredConstructor().newInstance();
 	        } catch (ClassNotFoundException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
@@ -328,6 +364,12 @@ public class MleTables extends Observable
 	        } catch (IllegalAccessException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
+	        } catch (InvocationTargetException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
+	        } catch (NoSuchMethodException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
 	        }
 	        return scene;
         }
@@ -352,8 +394,8 @@ public class MleTables extends Observable
 	        Object mref = null;
 	        try
 	        {
-	            Class mrefClass = Class.forName(m_classname);
-	            mref = mrefClass.newInstance();
+	            Class<?> mrefClass = Class.forName(m_classname);
+	            mref = mrefClass.getDeclaredConstructor().newInstance();
 	        } catch (ClassNotFoundException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
@@ -363,6 +405,12 @@ public class MleTables extends Observable
 	        } catch (IllegalAccessException ex)
 	        {
 	            throw new MleRuntimeException(ex.getMessage());
+	        } catch (InvocationTargetException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
+	        } catch (NoSuchMethodException ex)
+	        {
+	        	throw new MleRuntimeException(ex.getMessage());
 	        }
 	        return mref;
 	    }

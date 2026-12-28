@@ -36,6 +36,9 @@ package com.wizzer.mle.runtime.dpp;
  */
 public class MleDppException extends Exception
 {
+	/** The serialization version identifier. */
+	private static final long serialVersionUID = 1L;
+
 	/**
 	 * Constructs a new exception with <b>null</b> as its detail message.
 	 * <p>

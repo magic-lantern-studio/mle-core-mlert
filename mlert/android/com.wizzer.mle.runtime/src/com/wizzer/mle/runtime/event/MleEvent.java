@@ -42,6 +42,9 @@ import java.util.EventObject;
  */
 public class MleEvent extends EventObject
 {
+    /** The serialization version identifier. */
+    private static final long serialVersionUID = 1L;
+
     /** The id is invalid. */
     public static final int MLE_EVENT_INVALID_ID = 0xffffffff;
     

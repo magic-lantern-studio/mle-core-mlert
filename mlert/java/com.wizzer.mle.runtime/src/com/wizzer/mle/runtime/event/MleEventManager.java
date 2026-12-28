@@ -252,7 +252,7 @@ public class MleEventManager
     public boolean hasEvent(int id)
     {
     	EventSetItem item = new EventSetItem();
-    	item.m_id = new Integer(id);
+    	item.m_id = Integer.valueOf(id);
     	item.m_name = null;
     	if (m_eventRegistry.contains(item))
     		return true;
@@ -290,7 +290,7 @@ public class MleEventManager
     public void addEvent(int id, String name) throws MleRuntimeException
     {
     	EventSetItem item = new EventSetItem();
-    	item.m_id = new Integer(id);
+    	item.m_id = Integer.valueOf(id);
     	item.m_name = name;
 
     	if (m_eventRegistry.contains(item))
@@ -349,7 +349,7 @@ public class MleEventManager
     public void removeEvent(int id)
     {
     	EventSetItem item = new EventSetItem();
-    	item.m_id = new Integer(id);
+    	item.m_id = Integer.valueOf(id);
 
     	if (m_eventRegistry.contains(item))
     	{

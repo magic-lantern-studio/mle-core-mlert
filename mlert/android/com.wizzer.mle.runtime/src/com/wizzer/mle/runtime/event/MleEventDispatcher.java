@@ -119,7 +119,8 @@ public class MleEventDispatcher
 
             // Find previous node.
             prevNode = findPrevEventNode(m_head,node);
-            if (prevNode != null)
+            if (prevNode == null)
+                // Node is not in the list.
                 return false;
 
             // Unlink node from linked-list.
@@ -138,7 +139,7 @@ public class MleEventDispatcher
                     m_tail = prevNode;
             }
 
-            return false;
+            return true;
         }
 
         // Find the event node in a linked list of nodes.
@@ -241,11 +242,11 @@ public class MleEventDispatcher
     } // end of EventQueueElement
     
     // The event callback nodes organized by groups.
-    private Hashtable m_eventGroups;
+    private Hashtable<Short, EventGroupNode> m_eventGroups;
     // The queued events.
     private MlePQ m_eventQueue;
     // Registry of event listeners.
-    private Vector m_eventListeners = new Vector();
+    private Vector<IMleEventListener> m_eventListeners = new Vector<>();
  
     /**
      * The default constructor.
@@ -256,7 +257,7 @@ public class MleEventDispatcher
     public MleEventDispatcher()
     {
         super();
-        m_eventGroups = new Hashtable(10);
+        m_eventGroups = new Hashtable<>(10);
         m_eventQueue = new MlePQ(MlePQ.MLE_INC_QSIZE);
     }
     
@@ -269,7 +270,7 @@ public class MleEventDispatcher
     public MleEventDispatcher(int capacity)
     {
         super();
-        m_eventGroups = new Hashtable(capacity);
+        m_eventGroups = new Hashtable<>(capacity);
         m_eventQueue = new MlePQ(MlePQ.MLE_INC_QSIZE);
     }
 
@@ -621,7 +622,7 @@ public class MleEventDispatcher
                     
                     // Notify listeners.
                     for (int j = 0; j < m_eventListeners.size(); j++)
-                        ((IMleEventListener)m_eventListeners.elementAt(j)).eventDispatched(event);
+                        m_eventListeners.elementAt(j).eventDispatched(event);
                 }
             }
         }
@@ -681,7 +682,7 @@ public class MleEventDispatcher
                     
                     // Notify listeners.
                     for (int i = 0; i < m_eventListeners.size(); i++)
-                        ((IMleEventListener)m_eventListeners.elementAt(i)).eventProcessed(event);
+                        m_eventListeners.elementAt(i).eventProcessed(event);
             	}
             } else if (type == IMleEventCallback.MLE_EVENT_DELAYED)
             {
@@ -727,16 +728,16 @@ public class MleEventDispatcher
         short groupId = MleEvent.getGroupId(node.m_event);
 
         // Get the associated group.
-        EventGroupNode group = (EventGroupNode)m_eventGroups.get(new Short(groupId));
+        EventGroupNode group = m_eventGroups.get(Short.valueOf(groupId));
         if (group == null)
         {
             // No group by this id, create a new one.
         	group = new EventGroupNode();
-        	m_eventGroups.put(new Short(groupId),group);
-         	
-        	node.m_group = group;
+        	m_eventGroups.put(Short.valueOf(groupId),group);
         }
-         
+
+        // Remember the group that owns the node.
+        node.m_group = group;
         group.linkEventNode(node);
     }
      
@@ -747,7 +748,7 @@ public class MleEventDispatcher
         short groupId = MleEvent.getGroupId(node.m_event);
 
         // Get the associated group.
-        EventGroupNode group = (EventGroupNode)m_eventGroups.get(new Short(groupId));
+        EventGroupNode group = m_eventGroups.get(Short.valueOf(groupId));
         if (group != null)
         {
             group.unlinkEventNode(node);
@@ -760,7 +761,7 @@ public class MleEventDispatcher
         EventNode node = null;
         short groupId = MleEvent.getGroupId(id);
          
-        EventGroupNode group = (EventGroupNode)m_eventGroups.get(new Short(groupId));
+        EventGroupNode group = m_eventGroups.get(Short.valueOf(groupId));
         if (group != null)
             node = group.findEventNode(id);
         
