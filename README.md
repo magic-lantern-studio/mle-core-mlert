@@ -27,3 +27,20 @@ Documentation on the Magic Lantern Runtime Engine library can be found at:
   * [mle-core-mlert wiki](https://github.com/magic-lantern-studio/mle-core-mlert/wiki)
   * [mle-documentation project wiki](https://github.com/magic-lantern-studio/mle-documentation/wiki)
 
+## Building the API reference locally
+
+With Doxygen installed, run the following from the repository root:
+
+```sh
+cmake -S mlert/linux -B build
+cmake --build build --target docs
+```
+
+The public API differs between flavors. To build just one reference, use
+`docs-runtime`, `docs-rehearsal` or `docs-inventor` in place of `docs`.
+For example, open `build/docs/runtime/html/index.html` or run
+`man -M "$PWD/build/docs/runtime/man" 3 MleScheduler` for the runtime flavor.
+Doxygen writes its diagnostics to `build/docs/<flavor>/warnings.log`.
+
+These targets read the headers directly. They do not build the libraries or
+require an installed Magic Lantern SDK. The default build skips the reference.

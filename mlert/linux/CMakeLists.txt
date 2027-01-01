@@ -91,3 +91,44 @@ foreach(flavor IN LISTS MLERT_FLAVORS)
     COMMENT "Uninstall the ${flavor} flavor"
     COMMAND ${CMAKE_COMMAND} --build ${flavor_build} --target uninstall)
 endforeach()
+
+# Generate the API reference from the public headers without building the libraries.
+find_package(Doxygen QUIET COMPONENTS doxygen)
+if(Doxygen_FOUND)
+  add_custom_target(docs)
+
+  # The flavors install different headers and expose different declarations.
+  function(add_mlert_docs flavor platform)
+    set(DOXYGEN_PROJECT_NAME "Magic Lantern Runtime Engine (${flavor})")
+    set(DOXYGEN_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/docs/${flavor}")
+    set(DOXYGEN_QUIET YES)
+    set(DOXYGEN_WARN_LOGFILE "${DOXYGEN_OUTPUT_DIRECTORY}/warnings.log")
+    set(DOXYGEN_GENERATE_TREEVIEW YES)
+    set(DOXYGEN_GENERATE_MAN YES)
+    set(DOXYGEN_MAN_LINKS YES)
+    set(DOXYGEN_EXTRACT_ALL YES)
+    set(DOXYGEN_JAVADOC_AUTOBRIEF YES)
+    set(DOXYGEN_MACRO_EXPANSION YES)
+    set(DOXYGEN_EXPAND_ONLY_PREDEF YES)
+    set(DOXYGEN_PREDEFINED __linux__ __cplusplus MLE_DEBUG ML_FIXED_POINT=0
+        MLE_RUNTIME_API= MLE_DWP_API= ${ARGN})
+    set(DOXYGEN_FILE_PATTERNS *.h *.dox)
+    if(NOT flavor STREQUAL "rehearsal")
+      set(DOXYGEN_EXCLUDE_PATTERNS */player.h)
+    endif()
+
+    doxygen_add_docs(docs-${flavor}
+      common/doc/mainpage.dox
+      common/src/foundation/mle
+      common/src/input/mle
+      ${platform}/include/mle
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+      COMMENT "Generating the ${flavor} HTML and man pages")
+    add_dependencies(docs docs-${flavor})
+    set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES "${DOXYGEN_OUTPUT_DIRECTORY}")
+  endfunction()
+
+  add_mlert_docs(runtime linux MLE_DIGITAL_PLAYPRINT)
+  add_mlert_docs(inventor rehearsal MLE_DIGITAL_WORKPRINT)
+  add_mlert_docs(rehearsal rehearsal MLE_DIGITAL_WORKPRINT MLE_REHEARSAL)
+endif()
