@@ -29,6 +29,11 @@
 package com.wizzer.mle.runtime.scheduler;
 
 // Import standard Java packages.
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * <code>MleTask</code> is a class that manages a named thread.
@@ -36,6 +41,9 @@ package com.wizzer.mle.runtime.scheduler;
  * MleTask encapsulates an autonamous action, using the
  * <code>java.lang.Thread</code> class, for the Magic Lantern scheduler,
  * <code>MleScheduler</code>.
+ * </p><p>
+ * A task does not need a phase or a scheduler. Any code may call
+ * <code>invoke</code>, and then <code>waitUntilDone</code> to wait for it.
  * </p>
  *
  * @see MlePhase
@@ -48,12 +56,18 @@ public class MleTask extends Object
 {
     // The runnable object.
     private Runnable m_task;
-    // A thread that executes the Runnable.
-    private Thread m_thread;
     // The name of the task.
     private String m_name = null;
-    // A flag indicating whether the task is running.
-    private boolean m_running;
+    // Opened when the latest invocation has ended; null before the first one.
+    private volatile CountDownLatch m_done = null;
+    // What ended the latest invocation early, or null.
+    private volatile Throwable m_exception = null;
+
+    // The threads that execute the tasks. They are reused, because starting a
+    // thread for each task in each frame is expensive. An idle thread ends
+    // after a second, so that it does not keep the title from exiting.
+    private static final ExecutorService g_threads = new ThreadPoolExecutor(
+        0,Integer.MAX_VALUE,1,TimeUnit.SECONDS,new SynchronousQueue<Runnable>());
 
     // Hide the default consructor.
     private MleTask()
@@ -70,7 +84,6 @@ public class MleTask extends Object
     public MleTask(Runnable task)
     {
         m_task = task;
-        m_running = false;
     }
 
     /**
@@ -87,7 +100,6 @@ public class MleTask extends Object
     {
         m_task = task;
         m_name = name;
-        m_running = false;
     }
 
     /**
@@ -103,17 +115,54 @@ public class MleTask extends Object
     }
     
     /**
-     * Executes task by starting a thread with the Runnable
-     * specified during construction.
+     * Executes the task on a thread of its own, with the Runnable
+     * specified during construction. This method does not wait for the task.
+     * It may be called by any code, not only by a phase.
+     *
+     * @see #waitUntilDone()
      */
     public void invoke()
     {
-        m_running = true;
-        if (m_name != null)
-            m_thread = new Thread(m_task,m_name);
-        else
-            m_thread = new Thread(m_task);
-        m_thread.start();
+        final CountDownLatch done = new CountDownLatch(1);
+        m_exception = null;
+        m_done = done;
+
+        Runnable invocation = new Runnable()
+        {
+            public void run()
+            {
+                // The thread is reused: always set the name.
+                Thread.currentThread().setName((m_name != null) ? m_name : "MleTask");
+                try
+                {
+                    if (m_task != null)
+                        m_task.run();
+                } catch (RuntimeException ex)
+                {
+                    m_exception = ex;
+                    throw ex;
+                } catch (Error ex)
+                {
+                    m_exception = ex;
+                    throw ex;
+                } finally
+                {
+                    done.countDown();
+                }
+            }
+        };
+
+        boolean started = false;
+        try
+        {
+            g_threads.execute(invocation);
+            started = true;
+        } finally
+        {
+            // Nobody is to wait for a task that could not be started.
+            if (! started)
+                done.countDown();
+        }
     }
     
     /**
@@ -125,23 +174,49 @@ public class MleTask extends Object
      */
     public boolean isRunning()
     {
-        boolean status;
-    
-        if (m_running == false)
+        CountDownLatch done = m_done;
+        return (done != null) && (done.getCount() > 0);
+    }
+
+    /**
+     * Waits until the latest invocation of this task has ended. Returns at
+     * once if the task is not running. A task must not wait for itself.
+     * <p>
+     * If the calling thread is interrupted, it goes on waiting, and is still
+     * marked as interrupted when this method returns.
+     * </p>
+     */
+    public void waitUntilDone()
+    {
+        CountDownLatch done = m_done;
+        if (done == null)
+            return;
+
+        boolean interrupted = false;
+        while (true)
         {
-            status = false;
-        } else
-        {
-            if (m_thread.isAlive())
+            try
             {
-                status = true;
-            } else
+                done.await();
+                break;
+            } catch (InterruptedException ex)
             {
-                m_running = false;
-                status = false;
+                interrupted = true;
             }
         }
-        return status;
+        if (interrupted)
+            Thread.currentThread().interrupt();
+    }
+
+    /**
+     * Gets the exception that ended the latest invocation of this task.
+     *
+     * @return The exception is returned, or <b>null</b> if the task ended
+     * normally, is still running or was not invoked.
+     */
+    public Throwable getException()
+    {
+        return m_exception;
     }
     
 }

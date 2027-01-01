@@ -28,6 +28,9 @@
 // Declare package.
 package com.wizzer.mle.runtime.unittest;
 
+// Import standard Java packages.
+import java.util.concurrent.atomic.AtomicInteger;
+
 // Import JUnit test.
 import junit.framework.TestCase;
 
@@ -333,4 +336,80 @@ public class EventDispatcherTest extends TestCase
 	    System.out.println("*** Test Prioritized Callbacks ***");
 	    m_machine.dispatchEvents();
 	}
+
+    /**
+     * Test that other threads can send events while the title dispatches them.
+     */
+    public void testEventsFromOtherThreads() throws Exception
+    {
+        final int numThreads = 4;
+        final int numEvents = 5000;
+        final int id = MleEvent.makeId((short)7,(short)1);
+        final MleEventDispatcher dispatcher = new MleEventDispatcher();
+        final AtomicInteger received = new AtomicInteger();
+        final AtomicInteger failed = new AtomicInteger();
+        MleEventCallback callback = new MleEventCallback()
+        {
+            public boolean dispatch(MleEvent event, Object clientData)
+            {
+                received.incrementAndGet();
+                return true;
+            }
+        };
+        dispatcher.installEventCB(id,callback,null);
+
+        Thread[] threads = new Thread[numThreads];
+        for (int i = 0; i < numThreads; i++)
+        {
+            threads[i] = new Thread()
+            {
+                public void run()
+                {
+                    try
+                    {
+                        for (int j = 0; j < numEvents; j++)
+                            dispatcher.processEvent(id,null,IMleEventCallback.MLE_EVENT_DELAYED);
+                    } catch (RuntimeException ex)
+                    {
+                        failed.incrementAndGet();
+                    }
+                }
+            };
+            threads[i].start();
+        }
+        boolean sending = true;
+        while (sending)
+        {
+            dispatcher.dispatchEvents();
+            sending = false;
+            for (int i = 0; i < numThreads; i++)
+                sending = sending || threads[i].isAlive();
+        }
+        dispatcher.dispatchEvents();
+
+        TestCase.assertEquals(0,failed.get());
+        TestCase.assertEquals(numThreads * numEvents,received.get());
+    }
+
+    /**
+     * Test an event whose only callback was uninstalled.
+     */
+    public void testEventWithoutCallbacks() throws Exception
+    {
+        int id = MleEvent.makeId((short)7,(short)2);
+        MleEventDispatcher dispatcher = new MleEventDispatcher();
+        MleEventCallback callback = new MleEventCallback()
+        {
+            public boolean dispatch(MleEvent event, Object clientData)
+            {
+                TestCase.fail("The callback was uninstalled.");
+                return true;
+            }
+        };
+        IMleCallbackId cbId = dispatcher.installEventCB(id,callback,null);
+        TestCase.assertTrue(dispatcher.uninstallEventCB(id,cbId));
+        TestCase.assertFalse(dispatcher.processEvent(id,null,IMleEventCallback.MLE_EVENT_IMMEDIATE));
+        dispatcher.processEvent(id,null,IMleEventCallback.MLE_EVENT_DELAYED);
+        dispatcher.dispatchEvents();
+    }
 }

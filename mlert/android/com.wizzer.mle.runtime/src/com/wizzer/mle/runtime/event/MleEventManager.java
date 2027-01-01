@@ -54,7 +54,8 @@ public class MleEventManager
     private static MleEventManager g_theEventManager = null;
     
     // Flag indicating whether it is Ok to exit.
-    private static boolean g_okToExit = false;
+    // It may be set by another thread than the one that runs the title.
+    private static volatile boolean g_okToExit = false;
     
     /**
      * Utility class used to manage named events.

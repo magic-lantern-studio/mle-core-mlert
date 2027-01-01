@@ -59,6 +59,9 @@ public class MlePhase extends Object
     private Vector<MleTask> m_tasks;
     // The name of the phase.
     private String m_name;
+    // Held while the phase runs. The lock of the phase itself is not, so that a
+    // task may use the phase it runs in.
+    private final Object m_runLock = new Object();
 
     /**
      * Creates a new MlePhase.
@@ -274,7 +277,7 @@ public class MlePhase extends Object
         {
             MleTask curTask = m_tasks.elementAt(i);
             String curName = curTask.getName();
-            if (name.compareTo(curName) == 0)
+            if (name.equals(curName))
             {
                 /* Names are equal */
                 task = curTask;
@@ -287,8 +290,13 @@ public class MlePhase extends Object
     /**
      * Executes the tasks registered with this phase. <code>run</code>
      * will not return unitl all tasks have been completed.
+     * <p>
+     * A task may add and delete tasks of this phase. A task that is added while
+     * the phase runs is executed the next time; one that is deleted may still
+     * be executed this time.
+     * </p>
      */
-    public synchronized void run()
+    public void run()
     {
         /*
         System.out.print("*** EXECTUING PHASE ");
@@ -297,25 +305,25 @@ public class MlePhase extends Object
         System.out.flush();
         */
         
-        /* Invoke tasks which have been registered. */
-        for (int i = 0; i < m_tasks.size(); i++)
+        synchronized (m_runLock)
         {
-            MleTask task = m_tasks.elementAt(i);
-            task.invoke();
-        }
-        
-        /* Wait for all tasks to complete before returning */
-        boolean tasksCompleted = false;
-        waitForTaskCompletion:
-        while (! tasksCompleted)
-        {
-            for (int i = 0; i < m_tasks.size(); i++)
+            MleTask[] tasks;
+            synchronized (this)
             {
-                MleTask task = m_tasks.elementAt(i);
-                if (task.isRunning())
-                    continue waitForTaskCompletion;
+                tasks = m_tasks.toArray(new MleTask[m_tasks.size()]);
             }
-            tasksCompleted = true;
+
+            try
+            {
+                /* Invoke tasks which have been registered. */
+                for (int i = 0; i < tasks.length; i++)
+                    tasks[i].invoke();
+            } finally
+            {
+                /* Wait for all tasks to complete before returning */
+                for (int i = 0; i < tasks.length; i++)
+                    tasks[i].waitUntilDone();
+            }
         }
     }
     

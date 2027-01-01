@@ -42,6 +42,11 @@ import com.wizzer.mle.runtime.util.MlePQElement;
 /**
  * <code>MleEventDispatcher</code> is used to synchronize the dispatching of
  * Magic Lantern runtime events.
+ * <p>
+ * All methods may be called from any thread. A callback runs on the thread that
+ * calls <code>dispatchEvents</code> or, for an immediate event,
+ * <code>processEvent</code>. No lock is held while it runs.
+ * </p>
  * 
  * @author Mark S. Millard
  */
@@ -55,7 +60,7 @@ public class MleEventDispatcher
         /** The associated client data. */
         public Object m_clientData = null;
         /** Flag indicating whether event is enabled. */
-        public boolean m_isEnabled = false;
+        public volatile boolean m_isEnabled = false;
 
         /**
          * Determine if the callback associated with this identifier is enabled or not.
@@ -288,7 +293,7 @@ public class MleEventDispatcher
      * @throws MleRuntimeException This exception is thrown if the
      * callback can not be installed successfully.
      */
-    public IMleCallbackId installEventCB(
+    public synchronized IMleCallbackId installEventCB(
          int event,
          IMleEventCallback callback,
          Object clientData)
@@ -333,7 +338,7 @@ public class MleEventDispatcher
      * @throws MleRuntimeException This exception is thrown if the callbacks
      * can not be removed from the priority queue.
      */
-    public boolean uninstallEvent(int event)
+    public synchronized boolean uninstallEvent(int event)
         throws MleRuntimeException
     {
         EventNode node;
@@ -371,7 +376,7 @@ public class MleEventDispatcher
      * @return <b>true</b> is returned if the event is succussfull enabled.
      * Otherwise, <b>false</b> will be returned.
      */
-    public boolean enableEvent(int event)
+    public synchronized boolean enableEvent(int event)
     {
         EventNode node;
 
@@ -392,7 +397,7 @@ public class MleEventDispatcher
      * @return <b>true</b> is returned if the event is succussfull disabled.
      * Otherwise, <b>false</b> will be returned.
      */
-    public boolean disableEvent(int event)
+    public synchronized boolean disableEvent(int event)
     {
         EventNode node;
 
@@ -415,7 +420,7 @@ public class MleEventDispatcher
      * @return <b>true</b> is returned if the callback is successfully uninstalled.
      * Otherwise, <b>false</b> will be returned.
      */
-    public boolean uninstallEventCB(int event,IMleCallbackId id)
+    public synchronized boolean uninstallEventCB(int event,IMleCallbackId id)
     {
         EventNode node;
 
@@ -451,7 +456,7 @@ public class MleEventDispatcher
      * @return <b>true</b> is returned if the callback is successfully enabled.
      * Otherwise, <b>false</b> will be returned.
      */
-    public boolean enableEventCB(int event,IMleCallbackId id)
+    public synchronized boolean enableEventCB(int event,IMleCallbackId id)
     {
         EventNode node;
         EventCBNode cbNode;
@@ -484,7 +489,7 @@ public class MleEventDispatcher
      * @return <b>true</b> is returned if the callback is successfully enabled.
      * Otherwise, <b>false</b> will be returned.
      */
-    public boolean disableEventCB(int event,IMleCallbackId id)
+    public synchronized boolean disableEventCB(int event,IMleCallbackId id)
     {
         EventNode node;
         EventCBNode cbNode;
@@ -517,7 +522,7 @@ public class MleEventDispatcher
      * <b>true</b> will be returned. Otherwise, <b>false</b> will be
      * returned.
      */
-    public boolean changeCBPriority(int event,IMleCallbackId id,int key)
+    public synchronized boolean changeCBPriority(int event,IMleCallbackId id,int key)
     {
         EventNode node;
         boolean result;
@@ -553,7 +558,7 @@ public class MleEventDispatcher
      * <b>true</b> will be returned. Otherwise, <b>false</b> will be
      * returned.
      */
-    public boolean changeEventPriority(int event,int key)
+    public synchronized boolean changeEventPriority(int event,int key)
     {
         EventNode node;
         boolean result = false;
@@ -577,7 +582,11 @@ public class MleEventDispatcher
     public void dispatchEvents()
     {
         // Retrieve the size of the queue.
-        int size = m_eventQueue.getNumElements();
+        int size;
+        synchronized (this)
+        {
+            size = m_eventQueue.getNumElements();
+        }
         
         // Dispatch all events currently on the queue.
         for (int i = 0; i < size; i++)
@@ -587,15 +596,13 @@ public class MleEventDispatcher
             {
             	MleEvent event = element.getEvent();
             	
-            	// Find the event node is our registry.
-            	EventNode node = findEventNode(element.getEvent().getId());
-                if ((node != null) && (node.m_isEnabled))
+            	// Find the event node is our registry and copy its callbacks
+            	// into a queue we can process.
+            	MlePQ processQ = copyCallbacks(event.getId());
+                if (processQ != null)
                 {
                     // Execute each callback that has been installed for this event
                     // a priori.
-                    
-                    // Copy the queue into one we can process.
-                    MlePQ processQ = new MlePQ(node.m_callbacks.copyQueue());
                     while (! processQ.isEmpty())
                     {
                         MlePQElement item = processQ.remove();
@@ -609,8 +616,9 @@ public class MleEventDispatcher
                     
                     
                     // Notify listeners.
-                    for (int j = 0; j < m_eventListeners.size(); j++)
-                        m_eventListeners.elementAt(j).eventDispatched(event);
+                    IMleEventListener[] listeners = copyListeners();
+                    for (int j = 0; j < listeners.length; j++)
+                        listeners[j].eventDispatched(event);
                 }
             }
         }
@@ -649,14 +657,11 @@ public class MleEventDispatcher
             if (type == IMleEventCallback.MLE_EVENT_IMMEDIATE)
             {
                 // Dispatch event immediately.
-            	EventNode node = findEventNode(id);
-            	if ((node != null) && (node.m_isEnabled))
+            	MlePQ processQ = copyCallbacks(id);
+            	if (processQ != null)
             	{
                     // Execute each callback that has been installed for this event
                     // a priori.
-
-            	    // Copy the queue into one we can process.
-                    MlePQ processQ = new MlePQ(node.m_callbacks.copyQueue());
                     while (! processQ.isEmpty())
             	    {
                         MlePQElement item = processQ.remove();
@@ -669,8 +674,9 @@ public class MleEventDispatcher
             	    }
                     
                     // Notify listeners.
-                    for (int i = 0; i < m_eventListeners.size(); i++)
-                        m_eventListeners.elementAt(i).eventProcessed(event);
+                    IMleEventListener[] listeners = copyListeners();
+                    for (int i = 0; i < listeners.length; i++)
+                        listeners[i].eventProcessed(event);
             	}
             } else if (type == IMleEventCallback.MLE_EVENT_DELAYED)
             {
@@ -756,6 +762,27 @@ public class MleEventDispatcher
         return node;
     }
 
+    // Copy the callbacks of an event, so that they can be called without the lock.
+    // Returns null if the event is not installed or not enabled.
+    private synchronized MlePQ copyCallbacks(int id)
+    {
+        EventNode node = findEventNode(id);
+        if ((node == null) || (! node.m_isEnabled))
+            return null;
+
+        MlePQElement[] callbacks = node.m_callbacks.copyQueue();
+        return (callbacks != null) ? new MlePQ(callbacks) : new MlePQ();
+    }
+
+    // Copy the listeners, so that they can be called without the lock.
+    private IMleEventListener[] copyListeners()
+    {
+        synchronized (m_eventListeners)
+        {
+            return m_eventListeners.toArray(new IMleEventListener[m_eventListeners.size()]);
+        }
+    }
+
     // Find the event callback node.
     private int findEventCBNode(EventNode node,EventCBNode id)
     {
@@ -785,7 +812,7 @@ public class MleEventDispatcher
      * then <b>true</b> will be returned. Otherwise <b>false</b> will be
      * returned.
      */
-    private boolean pushEvent(MleEvent event, Object calldata, int priority)
+    private synchronized boolean pushEvent(MleEvent event, Object calldata, int priority)
     {
         EventQueueElement queueElement = new EventQueueElement(event);
         m_eventQueue.insert(new MlePQElement(priority,queueElement));
@@ -799,7 +826,7 @@ public class MleEventDispatcher
      * then an <code>EventQueueElement</code> will be returned.
      * Otherwise <b>null</b> will be returned.
      */
-    private EventQueueElement popEvent()
+    private synchronized EventQueueElement popEvent()
     {
     	EventQueueElement element = null;
         
@@ -817,7 +844,7 @@ public class MleEventDispatcher
      * Flush the delayed dispatch queue. All pending events will be
      * ignored.
      */
-    public void flush()
+    public synchronized void flush()
     {
         m_eventQueue.clear();
     }

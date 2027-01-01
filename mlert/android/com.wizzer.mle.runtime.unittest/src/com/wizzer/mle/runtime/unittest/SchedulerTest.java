@@ -29,6 +29,14 @@
 // Declare packages.
 package com.wizzer.mle.runtime.unittest;
 
+// Import standard Java packages.
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
 // Import JUnit packages.
 import junit.framework.TestCase;
 
@@ -222,4 +230,241 @@ public class SchedulerTest extends TestCase
         scheduler.run();
 
 	}
+
+    // Make the task run on a thread of its own.
+    private static MleTask threaded(MleTask task)
+    {
+        task.useThread(true);
+        return task;
+    }
+
+    // Sleep for a while.
+    private static void pause(long milliseconds)
+    {
+        try
+        {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException ex)
+        {
+            TestCase.fail("Interrupted");
+        }
+    }
+
+    // Run one pass of the scheduler, and fail if it does not end.
+    private static void runWithin(final MleScheduler scheduler, long milliseconds)
+        throws InterruptedException
+    {
+        Thread title = new Thread()
+        {
+            public void run()
+            {
+                scheduler.run();
+            }
+        };
+        title.setDaemon(true);
+        title.start();
+        title.join(milliseconds);
+        TestCase.assertFalse("The scheduler hangs",title.isAlive());
+    }
+
+    /**
+     * Test that a task can stop the scheduler before the next phase.
+     */
+    public void testExitOkFromTask() throws Exception
+    {
+        final MleScheduler scheduler = new MleScheduler();
+        final AtomicInteger count = new AtomicInteger();
+        MlePhase first = new MlePhase("First");
+        MlePhase second = new MlePhase("Second");
+        scheduler.addPhase(first);
+        scheduler.addPhase(second);
+        first.addTask(threaded(new MleTask(new Runnable()
+        {
+            public void run()
+            {
+                scheduler.setExitOk();
+            }
+        },"Quit")));
+        second.addTask(threaded(new MleTask(new Runnable()
+        {
+            public void run()
+            {
+                count.incrementAndGet();
+            }
+        },"Never")));
+
+        runWithin(scheduler,10000);
+        TestCase.assertEquals(0,count.get());
+    }
+
+    /**
+     * Test that a task can add a task to its own phase and delete itself.
+     */
+    public void testChangePhaseFromTask() throws Exception
+    {
+        final MleScheduler scheduler = new MleScheduler();
+        final MlePhase phase = new MlePhase("Phase");
+        final AtomicInteger count = new AtomicInteger();
+        scheduler.addPhase(phase);
+        phase.addTask(threaded(new MleTask(new Runnable()
+        {
+            public void run()
+            {
+                phase.addTask(new MleTask(new Runnable()
+                {
+                    public void run()
+                    {
+                        count.incrementAndGet();
+                    }
+                },"Added"));
+                phase.deleteTask("Changer");
+            }
+        },"Changer")));
+
+        runWithin(scheduler,10000);
+        TestCase.assertEquals(0,count.get());
+        TestCase.assertEquals(1,phase.getNumberOfTasks());
+        TestCase.assertEquals("Added",phase.getTask(0).getName());
+        runWithin(scheduler,10000);
+        TestCase.assertEquals(1,count.get());
+    }
+
+    /**
+     * Test that the tasks of a phase run at the same time.
+     */
+    public void testTasksRunAtTheSameTime() throws Exception
+    {
+        final CountDownLatch met = new CountDownLatch(2);
+        final AtomicInteger count = new AtomicInteger();
+        MleScheduler scheduler = new MleScheduler();
+        MlePhase phase = new MlePhase("Phase");
+        scheduler.addPhase(phase);
+        for (int i = 0; i < 2; i++)
+        {
+            phase.addTask(threaded(new MleTask(new Runnable()
+            {
+                public void run()
+                {
+                    met.countDown();
+                    try
+                    {
+                        // Both tasks are here, or this fails.
+                        if (met.await(10,TimeUnit.SECONDS))
+                            count.incrementAndGet();
+                    } catch (InterruptedException ex)
+                    {
+                        // The count shows it.
+                    }
+                }
+            },"Meet")));
+        }
+        runWithin(scheduler,20000);
+        TestCase.assertEquals(2,count.get());
+    }
+
+    /**
+     * Test that a task can be used without a phase or a scheduler.
+     */
+    public void testTaskWithoutPhase()
+    {
+        final AtomicInteger count = new AtomicInteger();
+        MleTask task = threaded(new MleTask(new Runnable()
+        {
+            public void run()
+            {
+                pause(50);
+                count.incrementAndGet();
+            }
+        },"Alone"));
+        TestCase.assertFalse(task.isRunning());
+        // Not invoked: there is nothing to wait for.
+        task.waitUntilDone();
+        for (int i = 1; i <= 3; i++)
+        {
+            task.invoke();
+            TestCase.assertTrue(task.isRunning());
+            task.waitUntilDone();
+            TestCase.assertFalse(task.isRunning());
+            TestCase.assertEquals(i,count.get());
+            TestCase.assertNull(task.getException());
+        }
+    }
+
+    /**
+     * Test that the thread has the name of the task, and that threads are
+     * used again.
+     */
+    public void testThreadsAreNamedAndReused()
+    {
+        final Set<Thread> threads = Collections.synchronizedSet(new HashSet<Thread>());
+        final AtomicInteger named = new AtomicInteger();
+        for (int i = 0; i < 20; i++)
+        {
+            final String name = "Task " + i;
+            MleTask task = threaded(new MleTask(new Runnable()
+            {
+                public void run()
+                {
+                    threads.add(Thread.currentThread());
+                    if (name.equals(Thread.currentThread().getName()))
+                        named.incrementAndGet();
+                }
+            },name));
+            task.invoke();
+            task.waitUntilDone();
+            // Give the thread the time to become idle.
+            pause(10);
+        }
+        TestCase.assertEquals(20,named.get());
+        TestCase.assertTrue("Used " + threads.size() + " threads",threads.size() < 10);
+    }
+
+    /**
+     * Test that an exception in a task is kept, and does not stop the phase.
+     */
+    public void testExceptionInTask()
+    {
+        final RuntimeException failure = new IllegalStateException("Expected by testExceptionInTask");
+        final AtomicInteger count = new AtomicInteger();
+        MlePhase phase = new MlePhase("Phase");
+        MleTask bad = threaded(new MleTask(new Runnable()
+        {
+            public void run()
+            {
+                throw failure;
+            }
+        },"Bad"));
+        phase.addTask(bad);
+        phase.addTask(threaded(new MleTask(new Runnable()
+        {
+            public void run()
+            {
+                count.incrementAndGet();
+            }
+        },"Good")));
+        phase.run();
+        TestCase.assertSame(failure,bad.getException());
+        TestCase.assertFalse(bad.isRunning());
+        TestCase.assertEquals(1,count.get());
+    }
+
+    /**
+     * Test the search by name among unnamed tasks and phases.
+     */
+    public void testUnnamed()
+    {
+        MleTask named = new MleTask(new ThreadTest1(),"Named");
+        MlePhase phase = new MlePhase();
+        phase.addTask(new MleTask(new ThreadTest1()));
+        phase.addTask(named);
+        TestCase.assertSame(named,phase.getTask("Named"));
+        TestCase.assertNull(phase.getTask("Missing"));
+
+        MleScheduler scheduler = new MleScheduler();
+        MlePhase other = new MlePhase("Other");
+        scheduler.addPhase(phase);
+        scheduler.addPhase(other);
+        TestCase.assertSame(other,scheduler.getPhase("Other"));
+        TestCase.assertNull(scheduler.getPhase("Missing"));
+    }
 }

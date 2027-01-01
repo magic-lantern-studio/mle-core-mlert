@@ -62,7 +62,10 @@ public class MleScheduler extends Object
     // The number of phases.
     private Vector<MlePhase> m_phases;
     // Flag indicating that it is ok to exit.
-    private boolean m_exitOK;
+    private volatile boolean m_exitOK;
+    // Held while phases run. The lock of the scheduler itself is not, so that a
+    // task may use the scheduler that runs it.
+    private final Object m_runLock = new Object();
 
     /**
      * Creates a new MleScheduler.
@@ -87,9 +90,10 @@ public class MleScheduler extends Object
     }
     
     /**
-     * Flags scheduler that it is Ok to exit.
+     * Flags scheduler that it is Ok to exit. This may be called by a task, or
+     * by any other thread, while the scheduler runs.
      */
-    public synchronized void setExitOk()
+    public void setExitOk()
     {
         m_exitOK = true;
     }
@@ -181,7 +185,7 @@ public class MleScheduler extends Object
         {
             MlePhase curPhase = m_phases.elementAt(i);
             String curName = curPhase.getName();
-            if (name.compareTo(curName) == 0)
+            if (name.equals(curName))
             {
                 /** Names are equal */
                 phase = curPhase;
@@ -248,9 +252,8 @@ public class MleScheduler extends Object
      * tasks registered with that phase have completed and are no longer
      * running.
      * <p>
-     * When all phases have been processed, the execution continues again with
-     * the first phase. Thus the phases are executed using a round-robin
-     * algorithm.
+     * Each phase is executed once. A title calls this method repeatedly, once
+     * for each frame.
      * </p><p>
      * To discontinue execution, the scheduler must be flagged by specifying
      * that it is Ok to exit. This is done using the <code>setExitOk</code>
@@ -262,19 +265,29 @@ public class MleScheduler extends Object
      * the scheduler to start up again at the next phase if this method is
      * invoked again. <code>run</code> will always invalidate the exit Ok flag
      * and start at the first scheduled phase.
+     * </p><p>
+     * A phase that is added or deleted while the scheduler runs takes effect the
+     * next time.
+     * </p>
      */
-    public synchronized void run()
+    public void run()
     {
-        m_exitOK = false;
-        for (int i = 0; i < m_phases.size(); i++)
+        synchronized (m_runLock)
         {
-            /* Fork off tasks in task list scheduled for this phase. */ 
-            MlePhase phase = m_phases.elementAt(i);
+            MlePhase[] phases;
+            synchronized (this)
+            {
+                phases = m_phases.toArray(new MlePhase[m_phases.size()]);
+            }
 
-            /* Wait for phase[i] to complete. */
-            phase.run();
-            if (m_exitOK)
-                break;
+            m_exitOK = false;
+            for (int i = 0; i < phases.length; i++)
+            {
+                /* Execute the tasks of phase[i] and wait for them to complete. */
+                phases[i].run();
+                if (m_exitOK)
+                    break;
+            }
         }
     }
     
@@ -283,9 +296,12 @@ public class MleScheduler extends Object
      * 
      * @param phase The phase to execute.
      */
-    public synchronized void go(MlePhase phase)
+    public void go(MlePhase phase)
     {
-        phase.run();
+        synchronized (m_runLock)
+        {
+            phase.run();
+        }
     }
     
     /**
