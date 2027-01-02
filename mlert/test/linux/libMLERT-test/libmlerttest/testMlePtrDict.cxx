@@ -38,8 +38,6 @@
 // (it used size_t without declaring it).
 #include "mle/MlePtrDict.h"
 
-#include <malloc.h>
-
 #include "fixtures.h"
 
 static int g_keys[600];
@@ -204,14 +202,6 @@ TEST(MlePtrDictTest, ADeletedDictionaryReturnsItsEntriesToThePool)
     delete pool;
 }
 
-// Bytes that are allocated now, to see that memory is given back. (Under a
-// sanitizer, which replaces malloc, mallinfo2 gives nothing and the two
-// numbers are equal; a sanitizer reports a leak itself.)
-static size_t bytesInUse()
-{
-    return mallinfo2().uordblks;
-}
-
 static void makeAndDeleteDictionaries(int count)
 {
     for (int i = 0; i < count; i++)
@@ -225,16 +215,17 @@ static void makeAndDeleteDictionaries(int count)
 }
 
 // The pool and the buckets that a dictionary makes are given back when it is
-// deleted.
+// deleted. There are enough rounds that a leak of one byte in each is more than
+// kHeapNoise on Linux, where malloc takes at least 16 bytes for it.
 TEST(MlePtrDictTest, ADictionaryGivesBackWhatItMade)
 {
     testing::internal::CaptureStdout();
     makeAndDeleteDictionaries(1);    // the first use may allocate for itself
-    size_t before = bytesInUse();
-    makeAndDeleteDictionaries(500);
-    size_t after = bytesInUse();
+    size_t before = heapBytesInUse();
+    makeAndDeleteDictionaries(5000);
+    long growth = heapGrowthSince(before);
     testing::internal::GetCapturedStdout();
-    EXPECT_EQ(before, after);
+    EXPECT_LT(growth, kHeapNoise);
 }
 
 // A pool that the dictionary made can be shared by dictionaries that are
