@@ -53,6 +53,9 @@ struct MleSchedulerItem;
 // Phase control block
 struct MleSchedulerPhase;
 
+// Worker threads and posted functions. Its use is internal.
+struct MleSchedulerThreads;
+
 //
 // Define default scheduled phases that all of our general actors, 
 // delegates, forums, and stages can use.
@@ -67,6 +70,23 @@ struct MleSchedulerPhase;
  * the scheduler typically corresponds to a single frame of the title's
  * computation and display.  Each callback registered with the scheduler
  * typically corresponds to the update function of an actor in the title.
+ *
+ * The functions of a phase run one after the other on the thread that calls
+ * go() or goAll(), the title thread. A function can be marked with
+ * useThread() to run at the same time as others. go() then has three steps:
+ *   - The functions that are not marked run, in the order of insertion.
+ *   - The marked functions run on worker threads and on the title thread, in
+ *     no defined order. This step ends when all of them have ended.
+ *   - The functions that were given to post() run on the title thread.
+ *
+ * A marked function must follow these rules:
+ *   - Change only data that no other marked function of the same phase uses.
+ *   - Do not use roles, sets, the stage, widgets or Open Inventor nodes.
+ *   - Do not use the scheduler, except post(), or the event dispatcher.
+ *   - Do not create, delete or load Magic Lantern objects.
+ *   - Do not wait for the title thread: it waits for the function.
+ *
+ * For work that does not belong to a phase, see MleTask.
  */
 class MLE_RUNTIME_API MleScheduler
 {
@@ -85,6 +105,7 @@ class MLE_RUNTIME_API MleScheduler
     unsigned int m_maxPhases;          // maximum number of phases
     unsigned int m_inUsePhases;        // number of items in use
     int m_initSize;                    // initial itemMemory size
+    MleSchedulerThreads* m_threads;    // worker threads and posted functions
   
 
   // Declare member functions.
@@ -262,11 +283,59 @@ class MLE_RUNTIME_API MleScheduler
      * dependent on their interval.
 	 */
     void goAll(void);
+
+    /**
+     * @brief Choose whether a function may run on a worker thread.
+     *
+     * By default a function runs on the title thread. See the description of
+     * this class for the rules that a function on a worker thread must follow.
+     * An exception in such a function is logged, and the phase goes on.
+     *
+     * @param item A pointer to the MleSchedulerItem that was
+     * registered upon insertion.
+     * @param state <b>true</b> to run the function on a worker thread, or
+     * <b>false</b> to run it on the title thread.
+     */
+    void useThread(MleSchedulerItem* item, bool state = true);
+
+    /**
+     * @brief Set the number of worker threads.
+     *
+     * The default is one less than the number of cores, because the title
+     * thread works too. The threads are started when a phase first has two or
+     * more functions for them. Call this on the title thread, and not from a
+     * scheduled function that runs on a worker thread.
+     *
+     * @param count The number of threads. With 0, every function runs on the
+     * title thread.
+     */
+    void setWorkers(unsigned int count);
+
+    /**
+     * @brief Ask the title thread to call a function.
+     *
+     * The function is called once, at the end of the phase that is running or
+     * of the next one that runs. Functions are called in the order in which
+     * they were posted. A function that is posted by a posted function waits
+     * for the next phase. Functions that are still waiting when the scheduler
+     * is deleted are not called.
+     *
+     * This may be called by any thread, as long as the scheduler exists.
+     *
+     * @param func The function to call.
+     * @param data The argument of the function. It must stay valid until the
+     * function is called.
+     */
+    void post(void (*func)(void*), void* data);
     
   private:
   
 	// Allocate memory for an item.
     void makeItemMemory(void);
+
+    // The second and third step of go().
+    void runThreaded(MleSchedulerPhase* phase);
+    void runPosted(void);
 
 #ifdef MLE_REHEARSAL
     static void notify(void *key,MleScheduler *sched);

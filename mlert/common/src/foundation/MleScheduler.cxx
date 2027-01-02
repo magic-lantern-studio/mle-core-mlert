@@ -49,10 +49,20 @@
 #endif /* _WINDOWS */
 #endif /* MLE_DEBUG */
 
+#include <atomic>
+#include <condition_variable>
+#include <exception>
+#include <mutex>
+#include <system_error>
+#include <thread>
+#include <utility>
+#include <vector>
+
 // Include Magic Lantern header files.
 #include "mle/mlMacros.h"
 #include "mle/mlMalloc.h"
 #include "mle/mlAssert.h"
+#include "mle/mlLog.h"
 
 // Include Runtime Engine header files.
 #include "mle/MleDirector.h"
@@ -79,6 +89,8 @@ struct MleSchedulerItem {
     void* m_tag;
     unsigned int m_count;
     unsigned int m_interval;
+    bool m_useThread;   // may run on a worker thread
+    bool m_due;         // to be run by runThreaded()
 #if defined(MLE_DEBUG)
     char *m_name;
 #endif
@@ -91,6 +103,145 @@ struct MleSchedulerPhase {
     MleSchedulerItem* m_first;
 };
 
+// The worker threads, and the functions that wait for the title thread.
+struct MleSchedulerThreads
+{
+    typedef std::pair<void (*)(void*), void*> Call;
+
+    // Guards the members down to m_stop.
+    std::mutex m_lock;
+    std::condition_variable m_wake;     // the batch has an item to run, or stop
+    std::condition_variable m_done;     // the batch is complete
+    std::vector<MleSchedulerItem*> m_batch;
+    size_t m_next;                      // next item of the batch to run
+    size_t m_pending;                   // items that have not ended
+    bool m_stop;
+
+    // These are used by the title thread only.
+    std::vector<MleSchedulerItem*> m_due;
+    std::vector<std::thread> m_workers;
+    unsigned int m_count;               // number of workers to start
+
+    // A batch is running. It is only read by assertions.
+    std::atomic<bool> m_running;
+
+    // Guards m_posted.
+    std::mutex m_postLock;
+    std::vector<Call> m_posted;
+
+    MleSchedulerThreads()
+      : m_next(0), m_pending(0), m_stop(false), m_running(false)
+    {
+        // The title thread works too, so it takes one of the cores.
+        unsigned int cores = std::thread::hardware_concurrency();
+        m_count = (cores > 1) ? cores - 1 : 0;
+    }
+
+    ~MleSchedulerThreads()
+    {
+        stop();
+    }
+
+    // Start the workers that are missing.
+    void start()
+    {
+        try
+        {
+            while (m_workers.size() < m_count)
+                m_workers.push_back(std::thread(&MleSchedulerThreads::work, this));
+        } catch (const std::system_error &ex)
+        {
+            // Go on with the workers that there are. The title thread can
+            // run a batch alone.
+            m_count = (unsigned int) m_workers.size();
+            MLE_LOG_WARN("mlert", "MleScheduler: using %u worker threads, cannot start more: %s",
+                m_count, ex.what());
+        }
+    }
+
+    // End all workers.
+    void stop()
+    {
+        {
+            std::lock_guard<std::mutex> lock(m_lock);
+            m_stop = true;
+        }
+        m_wake.notify_all();
+        for (size_t i = 0; i < m_workers.size(); i++)
+            m_workers[i].join();
+        m_workers.clear();
+        m_stop = false;
+    }
+
+    // The function of a worker.
+    void work()
+    {
+        std::unique_lock<std::mutex> lock(m_lock);
+        while (true)
+        {
+            while (! m_stop && m_next >= m_batch.size())
+                m_wake.wait(lock);
+            if (m_stop)
+                return;
+            runNext(lock);
+        }
+    }
+
+    // Take the next item of the batch and run it without the lock.
+    void runNext(std::unique_lock<std::mutex> &lock)
+    {
+        MleSchedulerItem *item = m_batch[m_next++];
+
+        lock.unlock();
+        // An exception that leaves a thread would end the program.
+        try
+        {
+            item->m_func(item->m_data);
+        } catch (const std::exception &ex)
+        {
+            MLE_LOG_ERROR("mlert", "MleScheduler: exception in a threaded function: %s", ex.what());
+        } catch (...)
+        {
+            MLE_LOG_ERROR("mlert", "MleScheduler: exception in a threaded function");
+        }
+        lock.lock();
+
+        if (--m_pending == 0)
+            m_done.notify_one();
+    }
+
+    // Run the items in m_due, and return when all of them have ended.
+    void runBatch()
+    {
+        if (m_due.size() > 1)
+            start();
+
+        m_running = true;
+        {
+            std::unique_lock<std::mutex> lock(m_lock);
+            // A worker may look at the batch at any time, so it is changed
+            // only with the lock.
+            m_batch.swap(m_due);
+            m_next = 0;
+            m_pending = m_batch.size();
+            if (m_batch.size() > 1)
+                m_wake.notify_all();
+
+            // The title thread works too, then waits for the workers.
+            while (m_next < m_batch.size())
+                runNext(lock);
+            while (m_pending > 0)
+                m_done.wait(lock);
+
+            m_batch.clear();
+            m_next = 0;
+        }
+        m_running = false;
+    }
+};
+
+// A function on a worker thread may not change the scheduler.
+#define MLE_ASSERT_NOT_THREADED() MLE_ASSERT(! m_threads->m_running)
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -123,10 +274,16 @@ MleScheduler::MleScheduler(unsigned int phases, unsigned int items)
     // NULL iterator indicates not within a call to go()
     m_iterator = NULL;
     m_deleteItem = NULL;
+
+    // No thread is started until a phase has threaded items to run.
+    m_threads = new MleSchedulerThreads;
 }
   
 MleScheduler::~MleScheduler()
 {
+    // Stop the workers before the items go.
+    m_threads->stop();
+
     // Delete the contents of the phase array first, then the
     // array itself
     
@@ -153,6 +310,7 @@ MleScheduler::~MleScheduler()
     }
 
     mlFree(m_phaseArray);
+    delete m_threads;
 
     while (m_memLink)
     {
@@ -219,6 +377,8 @@ MleSchedulerPhase*
 MleScheduler::insertPhase(MleSchedulerPhase* phase, MleSchedulerPhase* beforePhase)
 {
 
+    MLE_ASSERT_NOT_THREADED();
+
     // As a convenience, allocate a phase if the user does 
     // not provide one.
     if (NULL == phase) {
@@ -272,6 +432,8 @@ MleScheduler::removePhase(MleSchedulerPhase* phase)
 {
     unsigned int removePoint;
 
+    MLE_ASSERT_NOT_THREADED();
+
     // Find index of the location at which to remove this phase.
     for (removePoint=0; removePoint<m_inUsePhases; removePoint++) {
         if (m_phaseArray[removePoint] == phase) {
@@ -318,6 +480,7 @@ MleScheduler::go(MleSchedulerPhase *phase)
     
     // Assert that go() is not being called recursively
     MLE_ASSERT(m_iterator == NULL);
+    MLE_ASSERT_NOT_THREADED();
     
 #ifdef MLE_DEBUG
 // This conditional code checks that the 
@@ -351,7 +514,10 @@ MleScheduler::go(MleSchedulerPhase *phase)
         // Check if current item needs to be called
         if (--m_iterator->m_count == 0)
         {
-            m_iterator->m_func(m_iterator->m_data);
+            if (m_iterator->m_useThread)
+                m_iterator->m_due = true;
+            else
+                m_iterator->m_func(m_iterator->m_data);
             m_iterator->m_count = m_iterator->m_interval;
         }
         
@@ -377,6 +543,67 @@ MleScheduler::go(MleSchedulerPhase *phase)
             m_deleteItem = NULL;
         }
     }
+
+    runThreaded(phase);
+    runPosted();
+}
+
+// Run the threaded items of the phase that are due, and wait for all of them.
+// They are collected after the title thread's own functions have run, because
+// those may remove items.
+void
+MleScheduler::runThreaded(MleSchedulerPhase *phase)
+{
+    for (MleSchedulerItem *item = phase->m_first; item != NULL; item = item->m_next)
+    {
+        if (item->m_due)
+        {
+            item->m_due = false;
+            m_threads->m_due.push_back(item);
+        }
+    }
+    if (! m_threads->m_due.empty())
+        m_threads->runBatch();
+}
+
+// Run the posted functions. One that is posted by these waits for the next phase.
+void
+MleScheduler::runPosted(void)
+{
+    std::vector<MleSchedulerThreads::Call> posted;
+    {
+        std::lock_guard<std::mutex> lock(m_threads->m_postLock);
+        posted.swap(m_threads->m_posted);
+    }
+    for (size_t i = 0; i < posted.size(); i++)
+        posted[i].first(posted[i].second);
+}
+
+void
+MleScheduler::useThread(MleSchedulerItem *item, bool state)
+{
+    MLE_ASSERT(NULL != item);
+    MLE_ASSERT_NOT_THREADED();
+
+    item->m_useThread = state;
+}
+
+void
+MleScheduler::setWorkers(unsigned int count)
+{
+    MLE_ASSERT_NOT_THREADED();
+
+    m_threads->stop();
+    m_threads->m_count = count;
+}
+
+void
+MleScheduler::post(void (*func)(void*), void *data)
+{
+    MLE_ASSERT(NULL != func);
+
+    std::lock_guard<std::mutex> lock(m_threads->m_postLock);
+    m_threads->m_posted.push_back(MleSchedulerThreads::Call(func, data));
 }
 
 
@@ -407,6 +634,7 @@ MleSchedulerItem* MleScheduler::insertFunc(MleSchedulerPhase *phase,
                  )
 {
     MLE_ASSERT(NULL != phase);
+    MLE_ASSERT_NOT_THREADED();
     // A NULL function marks an item that was removed.
     MLE_ASSERT(NULL != func);
     
@@ -429,6 +657,8 @@ MleSchedulerItem* MleScheduler::insertFunc(MleSchedulerPhase *phase,
     ctrlBlk -> m_tag = tag;
     ctrlBlk -> m_interval = interval;
     ctrlBlk -> m_count = firstInterval;
+    ctrlBlk -> m_useThread = false;
+    ctrlBlk -> m_due = false;
 #if defined(MLE_DEBUG)
     if ( name != NULL ) {
 #if defined(_WINDOWS)
@@ -468,6 +698,7 @@ void MleScheduler::remove(MleSchedulerItem* ctrlBlk)
     // phase it was in.
     if (NULL == ctrlBlk || NULL == ctrlBlk->m_func)
         return;
+    MLE_ASSERT_NOT_THREADED();
 
 #ifdef MLE_REHEARSAL
     // The deletion monitor is not to call us for this item any more.
