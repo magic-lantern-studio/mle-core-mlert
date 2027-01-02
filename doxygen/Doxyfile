@@ -84,6 +84,7 @@ INPUT                  = doxygen/overview.md \
                          $(MLERT_SRC)/common/src/foundation/mle/MleStageFuncs.h \
                          $(MLERT_SRC)/common/src/foundation/mle/MleStage.h \
                          $(MLERT_SRC)/common/src/foundation/mle/MleTables.h \
+                         $(MLERT_SRC)/common/src/foundation/mle/MleTask.h \
                          $(MLERT_SRC)/common/src/foundation/mle/MlePlatformData.h \
                          $(MLERT_SRC)/common/src/input/mle/MleKeyboardEvent.h \
                          $(MLERT_SRC)/common/src/input/mle/MleKeyboardPolled.h \

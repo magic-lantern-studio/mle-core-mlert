@@ -41,6 +41,7 @@ Where the flavors differ otherwise, the class or file says so under **Flavors**.
 | MleScene.h, MleSceneClass.h | MleScene, the base class of scenes |
 | MleDirector.h | MleDirector |
 | MleScheduler.h | MleScheduler, which runs the work of each frame |
+| MleTask.h | MleTask, which runs a function on a thread of its own |
 | MlePq.h | MlePQ, a priority queue |
 | MleEventDispatcher.h, MleEvent.h | MleEventDispatcher and the events that it dispatches |
 | MleKeyboardEvent.h, MleKeyboardPolled.h, MleKeyMap.h | keyboard input, as events or polled |
