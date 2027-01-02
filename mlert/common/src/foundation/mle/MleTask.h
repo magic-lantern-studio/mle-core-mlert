@@ -63,7 +63,8 @@ struct MleTaskThread;
  *     and change only data that no other code uses before then.
  *   - Do not use actors, roles, sets, the stage, widgets or Open Inventor
  *     nodes.
- *   - Do not use the scheduler or the event dispatcher.
+ *   - Do not use the scheduler, except MleScheduler::post(), or the event
+ *     dispatcher.
  *   - Do not create, delete or load Magic Lantern objects.
  *   - Do not wait for this task, and do not delete it.
  *
