@@ -72,7 +72,8 @@ SOURCES += \
     $$PWD/../../common/src/foundation/MleScene.cxx \
     $$PWD/../../common/src/foundation/MleScheduler.cxx \
     $$PWD/../../common/src/foundation/MleSet.cxx \
-    $$PWD/../../common/src/foundation/MleStage.cxx
+    $$PWD/../../common/src/foundation/MleStage.cxx \
+    $$PWD/../../common/src/foundation/MleTask.cxx
 
 SOURCES += \
     $$PWD/../../common/src/input/MleKeyboardPolled.cxx
@@ -116,7 +117,8 @@ HEADERS += \
     $$PWD/../../common/src/foundation/mle/MleStageClass.h \
     $$PWD/../../common/src/foundation/mle/MleStageFuncs.h \
     $$PWD/../../common/src/foundation/mle/MleStage.h \
-    $$PWD/../../common/src/foundation/mle/MleTables.h
+    $$PWD/../../common/src/foundation/mle/MleTables.h \
+    $$PWD/../../common/src/foundation/mle/MleTask.h
 
 HEADERS += \
     $$PWD/../../common/src/input/mle/MleKeyboardPolled.h \

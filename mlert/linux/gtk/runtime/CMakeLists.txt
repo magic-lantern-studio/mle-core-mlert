@@ -56,6 +56,7 @@ find_package(MLUTIL REQUIRED)
 include(FindMLMATH)
 find_package(MLMATH REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(Threads REQUIRED)
 
 pkg_check_modules (
   GTK_GL2    # variable will be used by cmake
@@ -133,6 +134,7 @@ if(GTK2_FOUND)
     ../../../common/src/foundation/MleScheduler.cxx
     ../../../common/src/foundation/MleSet.cxx
     ../../../common/src/foundation/MleStage.cxx
+    ../../../common/src/foundation/MleTask.cxx
     ../../../common/src/input/MleKeyboardPolled.cxx)
 
   # Specify the static library
@@ -160,7 +162,12 @@ if(GTK2_FOUND)
     ../../../common/src/foundation/MleScheduler.cxx
     ../../../common/src/foundation/MleSet.cxx
     ../../../common/src/foundation/MleStage.cxx
+    ../../../common/src/foundation/MleTask.cxx
     ../../../common/src/input/MleKeyboardPolled.cxx)
+
+  # MleTask uses threads
+  target_link_libraries(mlertShared PRIVATE Threads::Threads)
+  target_link_libraries(mlertStatic PRIVATE Threads::Threads)
 
   # Specify the shared library properties
   set_target_properties(mlertShared PROPERTIES
@@ -243,6 +250,7 @@ if(GTK2_FOUND)
       ../../../common/src/foundation/mle/MleStageFuncs.h
       ../../../common/src/foundation/mle/MleStage.h
       ../../../common/src/foundation/mle/MleTables.h
+      ../../../common/src/foundation/mle/MleTask.h
       ../../../common/src/foundation/mle/MlePlatformData.h
       ../../../common/src/input/mle/MleKeyboardEvent.h
       ../../../common/src/input/mle/MleKeyboardPolled.h

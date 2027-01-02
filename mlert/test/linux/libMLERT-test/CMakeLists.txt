@@ -143,6 +143,7 @@ set(MLERT_COMMON_TESTS
   libmlerttest/testMlePtrDict.cxx
   libmlerttest/testMlePq.cxx
   libmlerttest/testMleSchedulerBehavior.cxx
+  libmlerttest/testMleTask.cxx
   libmlerttest/testEventDispatcherBehavior.cxx
   libmlerttest/testNotifier.cxx
   libmlerttest/testMonitor.cxx

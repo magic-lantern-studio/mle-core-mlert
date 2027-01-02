@@ -61,6 +61,7 @@ find_package(MLMATH REQUIRED)
 include(FindDWP)
 find_package(DWP REQUIRED)
 find_package(PkgConfig REQUIRED)
+find_package(Threads REQUIRED)
 
 # Check for Magic Lantern environment variables
 if (DEFINED ENV{MLE_ROOT})
@@ -120,6 +121,7 @@ set(libmlert_SOURCES
     ../../../common/src/foundation/MleSet.cxx
     ../../../common/src/foundation/MleSetClass.cxx
     ../../../common/src/foundation/MleStage.cxx
+    ../../../common/src/foundation/MleTask.cxx
     ../../../common/src/foundation/MleStageClass.cxx
     ../../../common/src/input/MleKeyboardPolled.cxx)
 
@@ -128,6 +130,10 @@ add_library(mlertShared SHARED ${libmlert_SOURCES})
 
 # Specify the static library
 add_library(mlertStatic STATIC ${libmlert_SOURCES})
+
+# MleTask uses threads
+target_link_libraries(mlertShared PRIVATE Threads::Threads)
+target_link_libraries(mlertStatic PRIVATE Threads::Threads)
 
 # Specify the shared library properties
 set_target_properties(mlertShared PROPERTIES
@@ -209,6 +215,7 @@ install(
       ../../../common/src/foundation/mle/MleStageFuncs.h
       ../../../common/src/foundation/mle/MleStage.h
       ../../../common/src/foundation/mle/MleTables.h
+      ../../../common/src/foundation/mle/MleTask.h
       ../../../common/src/foundation/mle/MlePlatformData.h
       ../../../common/src/input/mle/MleKeyboardEvent.h
       ../../../common/src/input/mle/MleKeyboardPolled.h

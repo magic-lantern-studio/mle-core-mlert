@@ -82,6 +82,9 @@
     <ClCompile Include="..\..\..\common\src\foundation\MleScheduler.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\src\foundation\MleTask.cxx">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\common\src\foundation\MleScene.cxx">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -199,6 +202,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleScheduler.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\common\src\foundation\mle\MleTask.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleSet.h">

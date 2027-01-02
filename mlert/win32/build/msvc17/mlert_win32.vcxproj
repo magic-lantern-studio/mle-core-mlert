@@ -932,6 +932,7 @@ xcopy /y $(MLE_HOME)\Core\mlert\win32\include\mle\* $(MLE_ROOT)\include\runtime\
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='FloatRelease|x64'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='FloatRelease|x64'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="..\..\..\common\src\foundation\MleTask.cxx" />
     <ClCompile Include="..\..\..\common\src\foundation\MleScheduler.cxx">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='CDECL FloatDebug|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='CDECL FloatDebug|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -1054,6 +1055,7 @@ xcopy /y $(MLE_HOME)\Core\mlert\win32\include\mle\* $(MLE_ROOT)\include\runtime\
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleRole.h" />
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleScene.h" />
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleScheduler.h" />
+    <ClInclude Include="..\..\..\common\src\foundation\mle\MleTask.h" />
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleSet.h" />
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleStage.h" />
     <ClInclude Include="..\..\..\common\src\foundation\mle\MleStageFuncs.h" />
