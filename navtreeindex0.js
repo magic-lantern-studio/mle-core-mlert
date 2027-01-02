@@ -29,7 +29,7 @@ var NAVTREEINDEX0 =
 "MleNotifier_8h.html":[4,0,17],
 "MleObject_8h.html":[4,0,19],
 "MleOpcode_8h.html":[4,0,18],
-"MlePlatformData_8h.html":[4,0,37],
+"MlePlatformData_8h.html":[4,0,38],
 "MlePq_8h.html":[4,0,20],
 "MlePropDataset_8h.html":[4,0,21],
 "MleProperty_8h.html":[6,0,1,23],
@@ -53,6 +53,7 @@ var NAVTREEINDEX0 =
 "MleStageFuncs_8h.html":[4,0,34],
 "MleStage_8h.html":[4,0,35],
 "MleTables_8h.html":[4,0,36],
+"MleTask_8h.html":[4,0,37],
 "annotated.html":[5,0],
 "classMle3dAnimation.html":[5,0,15],
 "classMle3dAnimation.html#a13fe12e0e6b86fdacd913fad938c85e5":[5,0,15,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "classMleMediaRef.html#a1ce19cca5440b291c106e75e77c8e2d3":[5,0,37,13],
 "classMleMediaRef.html#a2d1e539e03723315d8890bea06e9dec3":[5,0,37,3],
 "classMleMediaRef.html#a31327b81448ab3afc0b52cb4630f615e":[5,0,37,14],
-"classMleMediaRef.html#a42c2f6e22ec296684651a5b97b6bdb4a":[5,0,37,2],
-"classMleMediaRef.html#a4534863d0ef904604d9b609ee63fc134":[5,0,37,17]
+"classMleMediaRef.html#a42c2f6e22ec296684651a5b97b6bdb4a":[5,0,37,2]
 };

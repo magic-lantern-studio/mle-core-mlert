@@ -39,5 +39,6 @@ var dir_4bbd5307952b77120835e6a24a7425de =
     [ "MleStageClass.h", "MleStageClass_8h.html", "MleStageClass_8h" ],
     [ "MleStageFuncs.h", "MleStageFuncs_8h.html", "MleStageFuncs_8h" ],
     [ "MleTables.h", "MleTables_8h.html", "MleTables_8h" ],
+    [ "MleTask.h", "MleTask_8h.html", "MleTask_8h" ],
     [ "player.h", "player_8h.html", "player_8h" ]
 ];

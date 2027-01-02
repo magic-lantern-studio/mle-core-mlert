@@ -76,6 +76,7 @@ var hierarchy =
     [ "MleSchedulerIterator", "classMleSchedulerIterator.html", null ],
     [ "MleSetMember", "classMleSetMember.html", null ],
     [ "MleStageMember", "classMleStageMember.html", null ],
+    [ "MleTask", "classMleTask.html", null ],
     [ "MleTPtrArray", null, [
       [ "MlePtrContainer< MleActor * >", "classMlePtrContainer.html", [
         [ "MleGroup", "classMleGroup.html", null ]

@@ -1,0 +1,140 @@
+.TH "MleTask" 3 "Version 1.0.0" "mle-core-mlert" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleTask \- \fBMleTask\fP runs a function on a thread of its own\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <MleTask\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleTask\fP (void(*func)(void *), void *data, const char *name=\fBNULL\fP)"
+.br
+.RI "The constructor\&. "
+.ti -1c
+.RI "virtual \fB~MleTask\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "bool \fBinvoke\fP ()"
+.br
+.RI "Run the function on a new thread, without waiting for it\&. "
+.ti -1c
+.RI "bool \fBisRunning\fP () const"
+.br
+.RI "Determine whether the task is running\&. "
+.ti -1c
+.RI "void \fBwaitUntilDone\fP ()"
+.br
+.RI "Wait until the task is not running\&. "
+.ti -1c
+.RI "std::exception_ptr \fBgetException\fP () const"
+.br
+.RI "Get the exception that ended the function\&. "
+.ti -1c
+.RI "const char * \fBgetName\fP () const"
+.br
+.RI "Get the name of the task\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBMleTask\fP runs a function on a thread of its own\&. 
+
+Any code can use a task\&. It does not need a scheduler, a phase or a title\&.
+.PP
+The rest of the Runtime Engine is made for one thread\&. The function of a task must therefore follow these rules:
+.IP "\(bu" 2
+Use only data that no other code changes before the task has ended, and change only data that no other code uses before then\&.
+.IP "\(bu" 2
+Do not use actors, roles, sets, the stage, widgets or Open Inventor nodes\&.
+.IP "\(bu" 2
+Do not use the scheduler, except \fBMleScheduler::post()\fP, or the event dispatcher\&.
+.IP "\(bu" 2
+Do not create, delete or load Magic Lantern objects\&.
+.IP "\(bu" 2
+Do not wait for this task, and do not delete it\&.
+.PP
+.PP
+The function may use other tasks, allocate memory and write log messages\&.
+.PP
+The functions of this class may be called by any thread, but the task must not be deleted while another thread uses it\&. Do not make a task a static object: on Windows, waiting for a thread while a DLL is unloaded can hang\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleTask::MleTask (void(*)(void *) func, void * data, const char * name = \fR\fBNULL\fP\fP)"
+
+.PP
+The constructor\&. It does not run the function\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP The function to run\&. 
+.br
+\fIdata\fP The argument of the function\&. 
+.br
+\fIname\fP The name of the task, for log messages\&. It is copied, and may be NULL\&. 
+.RE
+.PP
+
+.SS "virtual MleTask::~MleTask ()\fR [virtual]\fP"
+
+.PP
+The destructor\&. It waits until the function has ended\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "std::exception_ptr MleTask::getException () const"
+
+.PP
+Get the exception that ended the function\&. It is also logged\&.
+.PP
+\fBReturns\fP
+.RS 4
+The exception is returned, or a null pointer if the function returned normally, is still running or was not invoked\&. 
+.RE
+.PP
+
+.SS "const char * MleTask::getName () const"
+
+.PP
+Get the name of the task\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The name is returned\&. It is empty if the task has none\&. 
+.RE
+.PP
+
+.SS "bool MleTask::invoke ()"
+
+.PP
+Run the function on a new thread, without waiting for it\&. A task can be invoked again when it has ended\&.
+.PP
+\fBReturns\fP
+.RS 4
+\fBtrue\fP is returned if the function was started\&. If the task is still running, or no thread can be started, then nothing is done and \fBfalse\fP is returned\&. 
+.RE
+.PP
+
+.SS "bool MleTask::isRunning () const"
+
+.PP
+Determine whether the task is running\&. 
+.PP
+\fBReturns\fP
+.RS 4
+\fBtrue\fP is returned from a successful \fBinvoke()\fP until the function has ended\&. 
+.RE
+.PP
+
+.SS "void MleTask::waitUntilDone ()"
+
+.PP
+Wait until the task is not running\&. This returns at once if it is not\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-mlert from the source code\&.

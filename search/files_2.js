@@ -42,5 +42,6 @@ var searchData=
   ['mlestageclass_2eh_39',['MleStageClass.h',['../MleStageClass_8h.html',1,'']]],
   ['mlestagefuncs_2eh_40',['MleStageFuncs.h',['../MleStageFuncs_8h.html',1,'']]],
   ['mletables_2eh_41',['MleTables.h',['../MleTables_8h.html',1,'']]],
-  ['mlplatformdata_2eh_42',['mlPlatformData.h',['../mlPlatformData_8h.html',1,'']]]
+  ['mletask_2eh_42',['MleTask.h',['../MleTask_8h.html',1,'']]],
+  ['mlplatformdata_2eh_43',['mlPlatformData.h',['../mlPlatformData_8h.html',1,'']]]
 ];

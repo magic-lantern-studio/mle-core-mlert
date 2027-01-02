@@ -71,5 +71,6 @@ var annotated_dup =
     [ "MleStageClass", "classMleStageClass.html", "classMleStageClass" ],
     [ "MleStageClassDict", "classMleStageClassDict.html", "classMleStageClassDict" ],
     [ "MleStageMember", "classMleStageMember.html", "classMleStageMember" ],
-    [ "MleStageMemberIter", "classMleStageMemberIter.html", "classMleStageMemberIter" ]
+    [ "MleStageMemberIter", "classMleStageMemberIter.html", "classMleStageMemberIter" ],
+    [ "MleTask", "classMleTask.html", "classMleTask" ]
 ];

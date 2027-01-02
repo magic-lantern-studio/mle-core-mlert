@@ -37,5 +37,6 @@ var group__MleFoundation =
     [ "MleStageFuncs.h", "MleStageFuncs_8h.html", null ],
     [ "MleStage.h", "MleStage_8h.html", null ],
     [ "MleTables.h", "MleTables_8h.html", null ],
+    [ "MleTask.h", "MleTask_8h.html", null ],
     [ "MlePlatformData.h", "MlePlatformData_8h.html", null ]
 ];
