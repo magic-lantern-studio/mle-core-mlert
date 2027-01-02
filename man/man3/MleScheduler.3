@@ -64,6 +64,18 @@ MleScheduler \- The \fBMleScheduler\fP class implements the Magic Lantern runtim
 .RI "void \fBgoAll\fP (void)"
 .br
 .RI "Execute all registered phases\&. "
+.ti -1c
+.RI "void \fBuseThread\fP (MleSchedulerItem *item, bool state=true)"
+.br
+.RI "Choose whether a function may run on a worker thread\&. "
+.ti -1c
+.RI "void \fBsetWorkers\fP (unsigned int count)"
+.br
+.RI "Set the number of worker threads\&. "
+.ti -1c
+.RI "void \fBpost\fP (void(*func)(void *), void *data)"
+.br
+.RI "Ask the title thread to call a function\&. "
 .in -1c
 .SS "Friends"
 
@@ -77,6 +89,30 @@ MleScheduler \- The \fBMleScheduler\fP class implements the Magic Lantern runtim
 The \fBMleScheduler\fP class implements the Magic Lantern runtime engine scheduler\&. 
 
 The \fBMleScheduler\fP class implements the Magic Lantern runtime engine scheduler\&. A scheduler object executes a sequence of \fBphases\fP, calling a sequence of scheduled callbacks in each phase\&. Each complete pass of the scheduler typically corresponds to a single frame of the title's computation and display\&. Each callback registered with the scheduler typically corresponds to the update function of an actor in the title\&.
+.PP
+The functions of a phase run one after the other on the thread that calls \fBgo()\fP or \fBgoAll()\fP, the title thread\&. A function can be marked with \fBuseThread()\fP to run at the same time as others\&. \fBgo()\fP then has three steps:
+.IP "\(bu" 2
+The functions that are not marked run, in the order of insertion\&.
+.IP "\(bu" 2
+The marked functions run on worker threads and on the title thread, in no defined order\&. This step ends when all of them have ended\&.
+.IP "\(bu" 2
+The functions that were given to \fBpost()\fP run on the title thread\&.
+.PP
+.PP
+A marked function must follow these rules:
+.IP "\(bu" 2
+Change only data that no other marked function of the same phase uses\&.
+.IP "\(bu" 2
+Do not use roles, sets, the stage, widgets or Open Inventor nodes\&.
+.IP "\(bu" 2
+Do not use the scheduler, except \fBpost()\fP, or the event dispatcher\&.
+.IP "\(bu" 2
+Do not create, delete or load Magic Lantern objects\&.
+.IP "\(bu" 2
+Do not wait for the title thread: it waits for the function\&.
+.PP
+.PP
+For work that does not belong to a phase, see MleTask\&.
 .PP
 \fBFlavors\fP
 .RS 4
@@ -191,6 +227,21 @@ Override operator new\&.
 .RE
 .PP
 
+.SS "void MleScheduler::post (void(*)(void *) func, void * data)"
+
+.PP
+Ask the title thread to call a function\&. The function is called once, at the end of the phase that is running or of the next one that runs\&. Functions are called in the order in which they were posted\&. A function that is posted by a posted function waits for the next phase\&. Functions that are still waiting when the scheduler is deleted are not called\&.
+.PP
+This may be called by any thread, as long as the scheduler exists\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP The function to call\&. 
+.br
+\fIdata\fP The argument of the function\&. It must stay valid until the function is called\&. 
+.RE
+.PP
+
 .SS "void MleScheduler::remove (MleSchedulerItem * item)"
 
 .PP
@@ -221,6 +272,30 @@ Remove a phase from the scheduler without deleting it\&.
 \fBParameters\fP
 .RS 4
 \fIThe\fP phase to delete\&. 
+.RE
+.PP
+
+.SS "void MleScheduler::setWorkers (unsigned int count)"
+
+.PP
+Set the number of worker threads\&. The default is one less than the number of cores, because the title thread works too\&. The threads are started when a phase first has two or more functions for them\&. Call this on the title thread, and not from a scheduled function that runs on a worker thread\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIcount\fP The number of threads\&. With 0, every function runs on the title thread\&. 
+.RE
+.PP
+
+.SS "void MleScheduler::useThread (MleSchedulerItem * item, bool state = \fRtrue\fP)"
+
+.PP
+Choose whether a function may run on a worker thread\&. By default a function runs on the title thread\&. See the description of this class for the rules that a function on a worker thread must follow\&. An exception in such a function is logged, and the phase goes on\&.
+.PP
+\fBParameters\fP
+.RS 4
+\fIitem\fP A pointer to the MleSchedulerItem that was registered upon insertion\&. 
+.br
+\fIstate\fP \fBtrue\fP to run the function on a worker thread, or \fBfalse\fP to run it on the title thread\&. 
 .RE
 .PP
 

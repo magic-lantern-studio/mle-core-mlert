@@ -24,7 +24,7 @@ var searchData=
   ['setpropdataset_21',['setPropDataset',['../classMleActor.html#ad6e3debcac4e4202b7de76fbd2969eac',1,'MleActor']]],
   ['setproperty_22',['setproperty',['../classMleActor.html#a324baffe8bd1083b511596a521bc94b0',1,'MleActor::setProperty()'],['../classMleObject.html#a116869893604b94efb3ecd84de957f02',1,'MleObject::setProperty()'],['../classMleSet.html#a7be3e0d3443e22162659577410f32e01',1,'MleSet::setProperty()']]],
   ['setreference_23',['setReference',['../classMleMediaRefConverter.html#a15b63010462f21f769f64a6eeb907c78',1,'MleMediaRefConverter']]],
-  ['setrendermode_24',['setrendermode',['../classMleStage.html#aedc849ad77e01f59b6558ece24c6ad99',1,'MleStage::setRenderMode()'],['../classMleSet.html#acf7890b8f6c3a658030bb28fe515066b',1,'MleSet::setRenderMode(char *mode)'],['../classMleSet.html#aa360450bca8d94690e29467e1b3f7129',1,'MleSet::setRenderMode(MleActor *actor, char *mode)']]],
+  ['setrendermode_24',['setrendermode',['../classMleSet.html#aa360450bca8d94690e29467e1b3f7129',1,'MleSet::setRenderMode(MleActor *actor, char *mode)'],['../classMleSet.html#acf7890b8f6c3a658030bb28fe515066b',1,'MleSet::setRenderMode(char *mode)'],['../classMleStage.html#aedc849ad77e01f59b6558ece24c6ad99',1,'MleStage::setRenderMode(char *renderMode)']]],
   ['setrightmousecallback_25',['setRightMouseCallback',['../classMleStage.html#a7520ae9e5abe374682bdaaff8f12afcc',1,'MleStage']]],
   ['setsensitivity_26',['setSensitivity',['../classMleMouseEvent.html#abbd45c03407a2207aab4d25746f4f77d',1,'MleMouseEvent']]],
   ['setsize_27',['setSize',['../classMleStage.html#acb57eee4a8b7f06a48976309283b4704',1,'MleStage']]],
@@ -34,6 +34,7 @@ var searchData=
   ['setunpickcallback_31',['setUnpickCallback',['../classMleStage.html#ac1a22d53e5a1999a65d51d6b3dc6a92f',1,'MleStage']]],
   ['setviewer_32',['setViewer',['../classMleStage.html#aedc4ffeeb16aec3dfc7b1e7772793370',1,'MleStage']]],
   ['setvisibility_33',['setvisibility',['../classMleMouseEvent.html#a7b13e354a03e3602f928129627aecbf5',1,'MleMouseEvent::setVisibility()'],['../classMleMousePolled.html#a4ab0078194b4c8e83628f9b1655bb187',1,'MleMousePolled::setVisibility()']]],
-  ['showdecoration_34',['showDecoration',['../classMleStage.html#ad0f2ccac89663f5190080fdc9ab7ef17',1,'MleStage']]],
-  ['sort_35',['sort',['../classMlePQ.html#a47dea3ed7820121fa1a8da4572aae611',1,'MlePQ']]]
+  ['setworkers_34',['setWorkers',['../classMleScheduler.html#a3d47d567be3c35ca2b29755635b4b2e8',1,'MleScheduler']]],
+  ['showdecoration_35',['showDecoration',['../classMleStage.html#ad0f2ccac89663f5190080fdc9ab7ef17',1,'MleStage']]],
+  ['sort_36',['sort',['../classMlePQ.html#a47dea3ed7820121fa1a8da4572aae611',1,'MlePQ']]]
 ];
